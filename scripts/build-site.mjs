@@ -42,7 +42,7 @@ const appVersion = hash(builtApp);
 await rm(output, { recursive: true, force: true });
 await mkdir(resolve(output, "data"), { recursive: true });
 
-for (const file of ["favicon.ico", "robots.txt", "sitemap.xml"]) {
+for (const file of ["favicon.ico", "robots.txt", "sitemap.xml", "sogousiteverification.txt"]) {
   await copyFile(resolve(root, file), resolve(output, file));
 }
 
