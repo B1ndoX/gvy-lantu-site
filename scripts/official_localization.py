@@ -259,13 +259,17 @@ def build_snapshot(raw: bytes, labels: dict, version: str, *, label_commit: str 
 def validate_snapshot(snapshot: dict, version: str) -> None:
     metadata = snapshot.get("metadata") or {}
     entries = snapshot.get("entries") or {}
+    if not isinstance(metadata, dict) or not isinstance(entries, dict):
+        raise RuntimeError("invalid NAS snapshot structure")
     if metadata.get("series") != series(version):
         raise RuntimeError("verified NAS localization snapshot does not match the LIVE series; sync from NAS locally")
-    if not re.fullmatch(r"[a-f0-9]{64}", metadata.get("sourceSha256", "")):
+    if not re.fullmatch(r"[a-f0-9]{64}", str(metadata.get("sourceSha256", ""))):
         raise RuntimeError("NAS snapshot has no verified source hash")
     if len(entries) < 7000 or entries_hash(entries) != metadata.get("entriesSha256"):
         raise RuntimeError("NAS snapshot entries are incomplete or their hash is invalid")
-    if any(entry.get("domain") == "item" and is_item_annotation(entry.get("chinese", ""))
+    if any(not isinstance(entry, dict) for entry in entries.values()):
+        raise RuntimeError("invalid NAS snapshot entry")
+    if any(entry.get("domain") == "item" and is_item_annotation(str(entry.get("chinese", "")))
            for entry in entries.values()):
         raise RuntimeError("NAS item name contains only a component specification or modifier annotation")
     if metadata.get("adapterVersion") == ADAPTER_VERSION and metadata.get("sourcePolicy") != SOURCE_POLICY:
@@ -277,7 +281,11 @@ def load_snapshot(path: Path = SNAPSHOT) -> dict:
 
 
 def refresh_snapshot(version: str) -> tuple[dict, bool]:
-    current = load_snapshot()
+    try:
+        current = load_snapshot()
+    except ValueError:
+        current = {}
+    current_metadata = current.get("metadata") if isinstance(current, dict) else None
     if os.environ.get("GITHUB_ACTIONS") == "true":
         raw, provenance = read_github_source(version)
     else:
@@ -290,11 +298,15 @@ def refresh_snapshot(version: str) -> tuple[dict, bool]:
             raise RuntimeError("NAS localization changed during read; retry without replacing files")
         provenance = {}
     source_hash = hashlib.sha256(raw).hexdigest()
-    if (source_hash == (current.get("metadata") or {}).get("sourceSha256")
-            and (current.get("metadata") or {}).get("adapterVersion") == ADAPTER_VERSION):
-        validate_snapshot(current, version)
-        print(f"NAS localization unchanged: {source_hash}; retaining snapshot timestamp")
-        return current, False
+    if (isinstance(current_metadata, dict) and source_hash == current_metadata.get("sourceSha256")
+            and current_metadata.get("adapterVersion") == ADAPTER_VERSION):
+        try:
+            validate_snapshot(current, version)
+        except RuntimeError:
+            print("Local NAS localization snapshot failed validation; rebuilding from verified input")
+        else:
+            print(f"NAS localization unchanged: {source_hash}; retaining snapshot timestamp")
+            return current, False
     from enrich_quality_stats import COMMIT_URL, source_sha_from_commit, source_version_from_commit
     bridge = json.loads(fetch_bytes(COMMIT_URL))
     label_commit = source_sha_from_commit(bridge)

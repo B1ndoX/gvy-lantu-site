@@ -228,6 +228,24 @@ class OfficialLocalizationTests(unittest.TestCase):
             self.assertFalse(changed)
             fetch.assert_not_called()
 
+    def test_corrupt_snapshot_with_the_same_source_hash_is_rebuilt(self):
+        raw, manifest = self.source()
+        current = {"metadata": {"sourceSha256": manifest["sha256"], "adapterVersion": loc.ADAPTER_VERSION},
+                   "entries": {"damaged": {"chinese": "坏条目"}}}
+        candidate = {"metadata": {"sourceSha256": manifest["sha256"]}, "entries": {}}
+        with (patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}),
+              patch.object(loc, "load_snapshot", return_value=current),
+              patch.object(loc, "read_github_source", return_value=(raw, {})),
+              patch.object(loc, "fetch_bytes", return_value=b"{}"),
+              patch("enrich_quality_stats.source_sha_from_commit", return_value="b" * 40),
+              patch("enrich_quality_stats.source_version_from_commit", return_value="4.10.1-live.1"),
+              patch.object(loc, "build_snapshot", return_value=candidate),
+              patch.object(loc, "validate_snapshot", side_effect=[RuntimeError("invalid cached entries"), None]) as validate):
+            result, changed = loc.refresh_snapshot("4.10.2-live.12881860")
+        self.assertTrue(changed)
+        self.assertIs(result, candidate)
+        self.assertEqual([call.args[0] for call in validate.call_args_list], [current, candidate])
+
     def test_new_source_or_adapter_revision_rebuilds_snapshot(self):
         raw, manifest = self.source()
         for source_hash, adapter in (("0" * 64, loc.ADAPTER_VERSION),
