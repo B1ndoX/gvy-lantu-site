@@ -2,7 +2,7 @@ name: Refresh blueprint data
 
 on:
   schedule:
-    # Check four times daily. Only a newer stable LIVE release is published.
+    # Requested cadence; actual start times may vary. Same-build corrections are allowed.
     - cron: "17 */6 * * *"
     # Rebuild the current LIVE snapshot twice monthly. This catches same-version
     # upstream corrections and keeps GitHub scheduled workflows active.
@@ -32,6 +32,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Enforce main-only publishing
+        if: github.ref != 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && inputs.prepare_only)
+        run: |
+          echo "::error::Non-main runs require prepare_only=true"
+          exit 1
+
       - name: Check out repository
         uses: actions/checkout@v7
 
@@ -62,10 +68,18 @@ jobs:
             python scripts/refresh_blueprint_data.py
           fi
 
+      - name: Restore failed blueprint group before mining reads it
+        if: steps.blueprint_refresh.outcome == 'failure'
+        run: git restore --source=HEAD --worktree -- data/blueprint-index.json data/google-translate-cache.json data/flowcld-blueprint-calibration.json data/local-polish-names.json data/official-localization/localization/starcitizen/nas-keyed-names.json
+
       - name: Refresh mineral distributions and signals if needed
         id: mineral_locations
         continue-on-error: true
         run: python scripts/refresh_mineral_locations.py
+
+      - name: Restore failed mining group
+        if: steps.mineral_locations.outcome == 'failure'
+        run: git restore --source=HEAD --worktree -- data/mineral-locations.json
 
       - name: Validate production build
         run: |
@@ -112,6 +126,10 @@ jobs:
         id: commit_refresh
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.prepare_only) }}
         run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git diff --cached --quiet
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .github/refresh-heartbeat.json data/blueprint-index.json data/mineral-locations.json data/google-translate-cache.json data/flowcld-blueprint-calibration.json data/local-polish-names.json data/official-localization/localization/starcitizen/nas-keyed-names.json
@@ -121,7 +139,9 @@ jobs:
             exit 0
           fi
           git commit -m "Refresh blueprint and mineral data"
-          git pull --rebase origin main
+          # Never transplant a candidate onto a different, untested main.
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
           python scripts/refresh_mineral_locations.py --validate-only
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -155,6 +175,7 @@ jobs:
         if: steps.production_health.outcome == 'failure' && steps.commit_refresh.outputs.changed == 'true'
         run: |
           git pull --ff-only origin main
+          test "$(git rev-parse HEAD)" = "${{ steps.commit_refresh.outputs.commit_sha }}"
           git revert --no-edit "${{ steps.commit_refresh.outputs.commit_sha }}"
           git push origin HEAD:main
           npm run build

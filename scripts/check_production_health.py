@@ -141,16 +141,6 @@ def validate_production_snapshot(
         raise RuntimeError("production mineral data does not match the committed snapshot")
 
 
-def cache_busted_url(base_url: str, path: str, nonce: str) -> str:
-    url = urllib.parse.urljoin(base_url.rstrip("/") + "/", path.lstrip("/"))
-    parsed = urllib.parse.urlsplit(url)
-    query = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
-    query.append(("health", nonce))
-    return urllib.parse.urlunsplit(
-        (parsed.scheme, parsed.netloc, parsed.path, urllib.parse.urlencode(query), parsed.fragment)
-    )
-
-
 def versioned_url(base_url: str, path: str, revision: str) -> str:
     url = urllib.parse.urljoin(base_url.rstrip("/") + "/", path.lstrip("/"))
     parsed = urllib.parse.urlsplit(url)
@@ -207,8 +197,7 @@ def check_once(
     *,
     deadline: float | None = None,
 ) -> None:
-    nonce = str(time.time_ns())
-    html = fetch_bytes(cache_busted_url(base_url, "/", nonce), deadline=deadline).decode("utf-8")
+    html = fetch_bytes(base_url.rstrip("/") + "/", deadline=deadline).decode("utf-8")
     production_assets = extract_asset_revisions(html)
     if production_assets != expected_assets:
         raise RuntimeError(
@@ -220,6 +209,9 @@ def check_once(
         asset = fetch_bytes(versioned_url(base_url, f"/assets/{name}", revision), deadline=deadline)
         if len(asset) < 100:
             raise RuntimeError(f"production asset is unexpectedly small: {name}")
+        expected = (ROOT / "dist" / "assets" / name).read_bytes()
+        if hashlib.sha256(asset).digest() != hashlib.sha256(expected).digest():
+            raise RuntimeError(f"production asset hash mismatch: {name}")
         if name == "app.js":
             production_app = asset
 

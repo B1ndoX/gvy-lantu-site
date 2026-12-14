@@ -81,21 +81,102 @@ const els = {
   detailPanel: document.querySelector("#detailPanel"),
 };
 
-function loadFavorites() {
-  try {
-    const stored = JSON.parse(window.localStorage.getItem(FAVORITES_STORAGE_KEY) || "[]");
-    return new Set(Array.isArray(stored) ? stored.filter((value) => typeof value === "string") : []);
-  } catch {
-    return new Set();
+const pendingWrites = new Map();
+let favoritesSaved = true;
+
+function readStoredList(key) {
+  const list = JSON.parse(window.localStorage.getItem(key) ?? "[]");
+  if (!Array.isArray(list)) throw new Error("Invalid local list");
+  if (key === FAVORITES_STORAGE_KEY) return new Set(list.filter(id => typeof id === "string"));
+  return validPlan(list);
+}
+
+function refreshStoredView(key) {
+  if (key === FAVORITES_STORAGE_KEY) {
+    applyFilters();
+    return;
+  }
+  updatePlanCount();
+  const dialog = document.querySelector(".planner-dialog[open]");
+  if (!dialog) return;
+  const draft = dialog.querySelector("[data-plan-quantity]:focus");
+  const body = dialog.querySelector(".mission-dialog-body");
+  const note = body.querySelector(".plan-toolbar .detail-note");
+  if (!state.planSaved) {
+    note.textContent = "浏览器存储不可用，仅本次会话保留";
+    return;
+  }
+  if (draft) {
+    if (dialog.dataset.syncPending) return;
+    dialog.dataset.syncPending = "true";
+    note.textContent = "其他页面已修改清单，完成输入后同步";
+    draft.addEventListener("blur", () => {
+      delete dialog.dataset.syncPending;
+      setTimeout(() => {
+        if (dialog.open) refreshStoredView(key);
+      }, 0);
+    }, {once: true});
+    return;
+  }
+  const fallback = !body.querySelector("[data-plan-copy-fallback]").hidden;
+  body.innerHTML = renderPlanBody();
+  if (fallback) {
+    const field = body.querySelector("[data-plan-copy-fallback]");
+    field.hidden = false;
+    field.querySelector("textarea").value = craftPlanText();
   }
 }
 
-function persistFavorites() {
+function syncStorage(key) {
+  if (pendingWrites.has(key)) return;
   try {
-    window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify([...state.favorites].sort()));
+    if (key === FAVORITES_STORAGE_KEY && favoritesSaved) state.favorites = readStoredList(key);
+    else if (key === PLAN_STORAGE_KEY && state.planSaved) state.craftPlan = readStoredList(key);
+    else return;
   } catch {
-    // Favorites remain usable during this visit when browser storage is unavailable.
+    if (key === FAVORITES_STORAGE_KEY) favoritesSaved = false;
+    else state.planSaved = false;
   }
+  refreshStoredView(key);
+}
+
+// Mutate the visible list synchronously for clipboard activation. Replay only
+// this operation against the latest list under a same-origin lock.
+function persistChange(key, change) {
+  const favorite = key === FAVORITES_STORAGE_KEY;
+  const field = favorite ? "favorites" : "craftPlan";
+  if (!(favorite ? favoritesSaved : state.planSaved)) return;
+  const serialize = value => JSON.stringify(favorite ? [...value].sort() : value);
+  const ticket = {};
+  pendingWrites.set(key, ticket);
+  const finish = (value) => {
+    if (pendingWrites.get(key) !== ticket) return;
+    pendingWrites.delete(key);
+    if (serialize(state[field]) === serialize(value)) return;
+    state[field] = value;
+    refreshStoredView(key);
+  };
+  const failed = () => {
+    pendingWrites.delete(key);
+    if (favorite) favoritesSaved = false;
+    else state.planSaved = false;
+    refreshStoredView(key);
+  };
+  const write = () => {
+    if (!(favorite ? favoritesSaved : state.planSaved)) return;
+    let latest;
+    try {
+      latest = readStoredList(key);
+      change(latest);
+      window.localStorage.setItem(key, serialize(latest));
+    } catch {
+      failed();
+      return;
+    }
+    finish(latest);
+  };
+  if (navigator.locks?.request) navigator.locks.request(key, write).catch(failed);
+  else write();
 }
 
 function isFavorite(record) {
@@ -104,16 +185,17 @@ function isFavorite(record) {
 
 function updateFavoriteControl() {
   const count = state.favorites.size;
-  els.favoritesCount.textContent = formatNumber(count);
+  els.favoritesCount.textContent = formatNumber(count) + (favoritesSaved ? "" : " · 未保存");
   els.favoritesToggle.classList.toggle("active", state.favoritesOnly);
   els.favoritesToggle.setAttribute("aria-pressed", String(state.favoritesOnly));
   els.favoritesToggle.title = state.favoritesOnly ? "显示全部蓝图" : "仅显示我的蓝图";
 }
 
 function toggleFavorite(recordId) {
-  if (state.favorites.has(recordId)) state.favorites.delete(recordId);
-  else state.favorites.add(recordId);
-  persistFavorites();
+  const remove = state.favorites.has(recordId);
+  const change = favorites => remove ? favorites.delete(recordId) : favorites.add(recordId);
+  change(state.favorites);
+  persistChange(FAVORITES_STORAGE_KEY, change);
   updateFavoriteControl();
   applyFilters();
 }
@@ -149,11 +231,9 @@ function validPlan(value) {
     choices: row.choices && typeof row.choices === "object" && !Array.isArray(row.choices) ? row.choices : {}}));
 }
 
-function savePlan() {
-  try {
-    window.localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(state.craftPlan));
-    state.planSaved = true;
-  } catch { state.planSaved = false; }
+function savePlan(change) {
+  change(state.craftPlan);
+  persistChange(PLAN_STORAGE_KEY, change);
   updatePlanCount();
 }
 
@@ -278,7 +358,6 @@ function openCraftPlan(opener) {
   const dialog = openUtilityDialog("制作清单", renderPlanBody(), opener, "planner-dialog");
   if (!dialog) return;
   const update = (preserveRows = false) => {
-    savePlan();
     if (!preserveRows) { dialog.querySelector(".mission-dialog-body").innerHTML = renderPlanBody(); return; }
     // Keep editable controls mounted so blur, clicks and keyboard focus survive recalculation.
     const next = document.createElement("template");
@@ -288,6 +367,7 @@ function openCraftPlan(opener) {
     }
     for (const element of dialog.querySelectorAll("[data-plan-row]")) {
       const row = state.craftPlan.find(item => item.recordId === element.dataset.planRow);
+      if (!row) continue;
       element.querySelector("[data-plan-quantity]").value = row.quantity;
       element.querySelector('[data-plan-step="-1"]').disabled = row.quantity <= 1;
       element.querySelector('[data-plan-step="1"]').disabled = row.quantity >= 9999;
@@ -300,11 +380,17 @@ function openCraftPlan(opener) {
   const commitRow = target => {
     const row = state.craftPlan.find(item => item.recordId === target.closest("[data-plan-row]")?.dataset.planRow);
     if (!row) return;
-    if (target.matches("[data-plan-quantity]")) {
-      const n = Number(target.value);
-      row.quantity = Number.isFinite(n) && target.value.trim() ? Math.min(9999, Math.max(1, Math.round(n))) : row.quantity;
-    } else if (target.matches("[data-plan-choice]")) row.choices[target.dataset.planChoice] = Number(target.value);
-    else return;
+    const choice = target.dataset.planChoice;
+    const value = Number(target.value);
+    if (choice === undefined && !target.matches("[data-plan-quantity]")) return;
+    if (Number.isFinite(value) && target.value.trim() && (choice !== undefined || value !== row.quantity)) {
+      savePlan(plan => {
+        const current = plan.find(item => item.recordId === row.recordId);
+        if (!current) return;
+        if (choice !== undefined) current.choices[choice] = value;
+        else current.quantity = Math.min(9999, Math.max(1, Math.round(value)));
+      });
+    }
     update(true);
   };
   dialog.addEventListener("change", event => commitRow(event.target));
@@ -326,23 +412,32 @@ function openCraftPlan(opener) {
       const element = step.closest("[data-plan-row]");
       const row = state.craftPlan.find(item => item.recordId === element.dataset.planRow);
       if (!row) return;
-      row.quantity = Math.min(9999, Math.max(1, row.quantity + Number(step.dataset.planStep)));
+      const delta = Number(step.dataset.planStep);
+      savePlan(plan => {
+        const current = plan.find(item => item.recordId === row.recordId);
+        if (current) current.quantity = Math.min(9999, Math.max(1, current.quantity + delta));
+      });
       update(true);
       if (step.disabled) element.querySelector("[data-plan-quantity]").focus({preventScroll: true});
     } else if (event.target.closest("[data-remove-plan]")) {
-      state.craftPlan = state.craftPlan.filter(row => row.recordId !== event.target.closest("[data-plan-row]").dataset.planRow);
+      const id = event.target.closest("[data-plan-row]").dataset.planRow;
+      savePlan(plan => {
+        const index = plan.findIndex(row => row.recordId === id);
+        if (index >= 0) plan.splice(index, 1);
+      });
       update();
     } else if (event.target.closest("[data-clear-plan]")) {
-      if (window.confirm("清空当前制作清单？")) { state.craftPlan = []; update(); }
+      if (window.confirm("清空当前制作清单？")) { savePlan(plan => plan.splice(0)); update(); }
     }
   });
 }
 
 function addToPlan(recordId, opener) {
-  const existing = state.craftPlan.find(row => row.recordId === recordId);
-  if (existing) existing.quantity = Math.min(9999, existing.quantity + 1);
-  else if (state.craftPlan.length < 100) state.craftPlan.push({recordId, quantity: 1, choices: {}});
-  savePlan();
+  savePlan(plan => {
+    const existing = plan.find(row => row.recordId === recordId);
+    if (existing) existing.quantity = Math.min(9999, existing.quantity + 1);
+    else if (plan.length < 100) plan.push({recordId, quantity: 1, choices: {}});
+  });
   openCraftPlan(opener);
 }
 
@@ -1560,25 +1655,34 @@ function recordSpecificationType(record) {
   return recordType(record);
 }
 
+function supportsSize(record) {
+  return ["ship_component", "ship_weapon"].includes(record.category?.id);
+}
+
+function supportsGrade(record) {
+  return record.category?.id === "ship_component" && GRADED_COMPONENT_TYPES.has(record.type);
+}
+
 function manufacturingSpecifications(record) {
   const classGrade = recordClassGrade(record, true);
   return [
     ["分类", record.category.label],
     ["类型", recordSpecificationType(record)],
-    ["尺寸", sizeLabel(record.stats?.size)],
+    ...(supportsSize(record) ? [["尺寸", sizeLabel(record.stats?.size)]] : []),
     ...(classGrade ? [["等级", classGrade]] : []),
     ["单件制作耗时", formatTime(getFirstTier(record).craftTimeSeconds)],
   ];
 }
 
 function recordClassGrade(record, fullClass = false) {
+  if (record.category && !supportsGrade(record)) return "";
   const classLabel = fullClass ? recordComponentClass(record) : { Military: "军", Stealth: "隐", Industrial: "工", Civilian: "民", Competition: "竞" }[recordClass(record)] || "";
   const grade = { 1: "A", 2: "B", 3: "C", 4: "D" }[record.stats?.grade] || "";
   return classLabel ? `${classLabel}${grade}` : "";
 }
 
 function recordCompactSpecification(record) {
-  const size = record.stats?.size;
+  const size = supportsSize(record) ? record.stats?.size : null;
   const type = record.category?.id === "ship_component" ? recordComponentType(record)
     : record.category?.id === "ship_weapon" ? recordWeaponType(record) : "";
   return [record.category?.label, type, size == null || size === "" ? "" : sizeLabel(size), recordClassGrade(record)].filter(Boolean).join(" · ");
@@ -1587,14 +1691,14 @@ function recordCompactSpecification(record) {
 function recordSummary(record, manufacturer = false) {
   const type = record.category.id === "ship_component" ? recordComponentType(record)
     : recordWeaponType(record);
-  const parts = [record.category.label, type, recordClassGrade(record), sizeLabel(record.stats?.size)];
+  const parts = [record.category.label, type, recordClassGrade(record), supportsSize(record) ? sizeLabel(record.stats?.size) : ""];
   if (manufacturer) parts.push(recordManufacturer(record));
   return parts.filter(Boolean).join(" · ");
 }
 
 function renderRecordSummary(record, manufacturer = false) {
   const full = recordSummary(record, manufacturer);
-  const description = [full, recordComponentClass(record), recordComponentClass(record) && record.stats?.grade ? gradeLabel(record.stats.grade) : ""].filter(Boolean).join(" · ");
+  const description = [full, recordComponentClass(record), supportsGrade(record) && recordComponentClass(record) && record.stats?.grade ? gradeLabel(record.stats.grade) : ""].filter(Boolean).join(" · ");
   return `<small${record.category.id === "ship_weapon" ? ' class="weapon-summary"' : ""} title="${escapeHtml(description)}">${escapeHtml(full)}</small>`;
 }
 
@@ -1651,8 +1755,8 @@ function recordSearchText(record) {
     statZh(record, "attachType"),
     record.stats?.attachSubType,
     statZh(record, "attachSubType"),
-    sizeLabel(record.stats?.size),
-    record.stats?.grade ? gradeLabel(record.stats.grade) : "",
+    supportsSize(record) ? sizeLabel(record.stats?.size) : "",
+    supportsGrade(record) && record.stats?.grade ? gradeLabel(record.stats.grade) : "",
     recordComponentClass(record),
     recordClassGrade(record),
     ...materials,
@@ -1709,7 +1813,7 @@ function renderDropdown(container, optionsHtml, activeValue, disabled = false) {
       <span>${escapeHtml("全部")}</span>
       <span class="filter-arrow">⌄</span>
     </button>
-    <div class="filter-menu" role="listbox">${optionsHtml}</div>
+    <div class="filter-menu" role="listbox"></div>
   `;
   container.querySelector(".filter-menu").innerHTML = optionsHtml;
   container.classList.toggle("disabled", disabled);
@@ -1796,11 +1900,11 @@ function getPopularMaterials(records = modeRecords(), mode = state.mode) {
 function recordFilterValues(record, key, mode = state.mode) {
   const cacheKey = key === "material" && mode === "dismantle" ? "recoveredMaterial" : key;
   if (record._filterValues?.[cacheKey]) return record._filterValues[cacheKey];
-  const graded = record.category.id === "ship_component" && GRADED_COMPONENT_TYPES.has(record.type);
+  const graded = supportsGrade(record);
   let values = [];
   if (key === "category") values = [record.category.id];
   if (key === "componentType" && record.category.id === "ship_component") values = [record.type];
-  if (key === "size" && ["ship_component", "ship_weapon"].includes(record.category.id)) {
+  if (key === "size" && supportsSize(record)) {
     const size = record.stats?.size;
     if (size !== null && size !== undefined && size !== "" && Number.isInteger(Number(size)) && Number(size) >= 0) values = [String(Number(size))];
   }
@@ -1932,7 +2036,6 @@ function setMode(mode) {
   state.material = "all";
   state.missionType = "all";
   state.sourceOnly = false;
-  state.selectedId = null;
   els.sourceOnly.checked = false;
   updateModeUI();
   applyFilters();
@@ -2018,6 +2121,12 @@ function bindEvents() {
   document.querySelector("#openPlan")?.addEventListener("click", event => openCraftPlan(event.currentTarget));
   document.querySelector("#shareFilters")?.addEventListener("click", event => shareFilters(event.currentTarget));
   window.addEventListener("hashchange", restoreSharedLocation);
+  window.addEventListener("storage", event => {
+    if (event.storageArea !== window.localStorage) return;
+    for (const key of [PLAN_STORAGE_KEY, FAVORITES_STORAGE_KEY]) {
+      if (event.key === key || event.key === null) syncStorage(key);
+    }
+  });
   els.searchForm.addEventListener("submit", (event) => event.preventDefault());
 
   els.searchInput.addEventListener("input", (event) => {
@@ -2277,10 +2386,16 @@ function applyFilters() {
     return relevanceScore(b) - relevanceScore(a) || recordName(a).localeCompare(recordName(b), "zh-CN");
   });
 
+  const previousId = state.selectedId;
   if (!state.filtered.some((record) => record.id === state.selectedId)) {
     state.selectedId = state.filtered[0]?.id || null;
   }
-  state.visibleResults = Math.min(RESULT_BATCH_SIZE, state.filtered.length);
+  const selectedIndex = state.filtered.findIndex(record => record.id === state.selectedId);
+  state.visibleResults = Math.min(Math.ceil((selectedIndex + 1) / RESULT_BATCH_SIZE) * RESULT_BATCH_SIZE, state.filtered.length);
+  if (previousId && window.location?.hash.startsWith("#blueprint=") && window.history?.replaceState) {
+    const url = state.selectedId ? blueprintShareUrl(state.selectedId) : window.location.pathname;
+    window.history.replaceState(null, "", url);
+  }
 
   renderResults();
   renderDetail();
@@ -2347,11 +2462,24 @@ function renderResults() {
 
 function selectRecord(id) {
   state.selectedId = id;
+  const index = state.filtered.findIndex(record => record.id === id);
+  if (index >= state.visibleResults) {
+    state.visibleResults = Math.min(state.filtered.length, Math.ceil((index + 1) / RESULT_BATCH_SIZE) * RESULT_BATCH_SIZE);
+    renderResults();
+  }
   if (window.history?.replaceState) window.history.replaceState(null, "", blueprintShareUrl(id));
   els.resultList.querySelectorAll(".result-card").forEach((card) => {
     const active = card.dataset.id === id;
     card.classList.toggle("active", active);
     card.setAttribute("aria-current", String(active));
+    if (active) {
+      const scroller = card.closest(".results-scroll");
+      const bounds = scroller.getBoundingClientRect();
+      const rect = card.getBoundingClientRect();
+      if (rect.top < bounds.top + scroller.querySelector(".result-head").offsetHeight || rect.bottom > bounds.bottom) {
+        scroller.scrollTop += rect.top - bounds.top - (bounds.height - rect.height) / 2;
+      }
+    }
   });
   renderDetail();
 }
@@ -2366,8 +2494,8 @@ function renderDismantleDetail(record) {
     ["子类", recordSubtype(record) || "无"],
     ["类别", componentClass || "无"],
     ["厂商", recordManufacturer(record)],
-    ["尺寸", sizeLabel(record.stats.size)],
-    ["等级", record.stats.grade ? gradeLabel(record.stats.grade) : "未知"],
+    ["尺寸", supportsSize(record) ? sizeLabel(record.stats.size) : "无"],
+    ["等级", !supportsGrade(record) ? "无" : record.stats.grade ? gradeLabel(record.stats.grade) : "未知"],
   ];
 
   els.detailPanel.innerHTML = `
@@ -2582,8 +2710,9 @@ async function fetchJson(path) {
 }
 
 async function boot() {
-  state.favorites = loadFavorites();
-  try { state.craftPlan = validPlan(JSON.parse(window.localStorage.getItem(PLAN_STORAGE_KEY) || "[]")); }
+  try { state.favorites = readStoredList(FAVORITES_STORAGE_KEY); }
+  catch { favoritesSaved = false; }
+  try { state.craftPlan = readStoredList(PLAN_STORAGE_KEY); }
   catch { state.craftPlan = []; state.planSaved = false; }
   els.resultList.innerHTML = `<div class="loading-state"><div><h3>正在加载蓝图</h3><p>请稍候...</p></div></div>`;
   try {

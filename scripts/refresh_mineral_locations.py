@@ -102,7 +102,8 @@ def refresh(check_only: bool = False, mining_path: Path | None = None) -> bool:
     counts = validate_candidate(candidate, current)
     print(f"verified exact-LIVE mining: {counts[0]} materials, {counts[1]} located, {counts[2]} entries, {counts[3]} signal locations")
     if comparable(candidate) == comparable(current):
-        prune_old_backups(now)
+        if not check_only:
+            prune_old_backups(now)
         print("mineral distributions/signals unchanged; keeping the existing cache and timestamp")
         return False
     if check_only:

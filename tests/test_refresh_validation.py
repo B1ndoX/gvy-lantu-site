@@ -29,6 +29,7 @@ class RefreshValidationTests(unittest.TestCase):
                 "name": f"Example {index}",
                 "sourceCount": 0,
                 "sources": [],
+                "tiers": [{"slots": [{"options": [{"kind": "resource", "name": "Iron", "quantity": 1, "minQuality": 0}]}]}],
             }
             for index in range(1000)
         ]
@@ -42,6 +43,32 @@ class RefreshValidationTests(unittest.TestCase):
             "missionRewards": {"schemaVersion": MISSION_REWARDS_SCHEMA, "version": "4.9.0-live.12344265", "missions": {}, "systems": [], "locations": {}},
             "itemStats": {"schemaVersion": 1, "version": "4.9.0-live.12344265", "matchedItems": 0, "recordsWithBaseStats": 0},
         }
+
+    def test_missing_recipe_fields_are_not_real_zero(self):
+        from build_data import normalize_slot
+        raw = {"type": "resource", "name": "Iron", "quantity": 1, "minQuality": 0}
+        for key in ("quantity", "minQuality", "type", "name", "all"):
+            payload = self.valid_index()
+            slot = normalize_slot({"options": [] if key == "all" else [{k:v for k,v in raw.items() if k != key}]})
+            payload["records"][0]["tiers"][0]["slots"] = [slot]
+            with self.assertRaises(RuntimeError):
+                validate_index(self.write_index(payload), payload["version"])
+
+    def test_only_timestamp_is_ignored(self):
+        from refresh_blueprint_data import same_blueprint_content
+        old = self.valid_index()
+        new = self.valid_index()
+        new["dataUpdatedAt"] = "2026-12-14T00:00:00Z"
+        self.assertTrue(same_blueprint_content(new, old))
+        new["records"][0]["tiers"][0]["slots"][0]["options"][0]["quantity"] = 2
+        self.assertFalse(same_blueprint_content(new, old))
+
+    def test_check_only_never_prunes(self):
+        from unittest.mock import patch
+        import refresh_mineral_locations as mineral
+        with patch.object(mineral, "build_candidate", side_effect=lambda current, *_: current), patch.object(mineral, "prune_old_backups") as prune:
+            self.assertFalse(mineral.refresh(check_only=True))
+            prune.assert_not_called()
 
     def test_accepts_live_index_with_timestamp(self) -> None:
         validate_index(self.write_index(self.valid_index()), "4.9.0-live.12344265")
@@ -105,7 +132,7 @@ class RefreshValidationTests(unittest.TestCase):
 
     def test_accepts_consistent_quality_metadata(self) -> None:
         payload = self.valid_index()
-        payload["records"][0]["tiers"] = [{"slots": [{"modifiers": [{"propertyKey": "weapon_damage"}]}]}]
+        payload["records"][0]["tiers"][0]["slots"][0]["modifiers"] = [{"propertyKey": "weapon_damage"}]
         payload["records"][0]["qualityStats"] = [{"id": "damage", "label": "伤害", "value": 10, "properties": ["weapon_damage"]}]
         payload["qualityEffects"] = {
             "version": payload["version"].upper(),

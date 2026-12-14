@@ -225,8 +225,8 @@ def translate_mission_rewards(index: dict[str, Any], cache: dict[str, str]) -> N
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Translate blueprint-index.json with Google Translate")
-    parser.add_argument("--index", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "blueprint-index.json")
-    parser.add_argument("--cache", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "google-translate-cache.json")
+    parser.add_argument("--index", type=Path, required=True)
+    parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--limit", type=int, help="Translate only N missing strings, for testing")
     parser.add_argument("--cache-only", action="store_true", help="Apply the existing cache without contacting Google")
     args = parser.parse_args()
