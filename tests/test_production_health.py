@@ -302,11 +302,29 @@ class ProductionHealthTests(unittest.TestCase):
             gzip.compress(json.dumps(blueprints).encode()), gzip.compress(json.dumps(minerals).encode()),
             json.dumps(blueprints).encode(), json.dumps(minerals).encode(),
         ]
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        assets = root / "dist" / "assets"
+        assets.mkdir(parents=True)
+        (assets / "styles.css").write_bytes(payloads[1])
+        (assets / "app.js").write_bytes(payloads[2])
+        override = patch("check_production_health.ROOT", root)
+        override.start()
+        self.addCleanup(override.stop)
+        for index in (1, 2):
+            bad = payloads.copy()
+            bad[index] += b"broken"
+            with patch("check_production_health.fetch_bytes", side_effect=bad):
+                with self.assertRaisesRegex(RuntimeError, "asset hash mismatch"):
+                    check_once("https://example.invalid", {"styles.css": "abc", "app.js": "def"},
+                               revision, blueprints, minerals)
         with patch("check_production_health.fetch_bytes", side_effect=payloads) as fetch:
             check_once("https://example.invalid", {"styles.css": "abc", "app.js": "def"},
                        revision, blueprints, minerals, deadline=300)
         urls = [call.args[0] for call in fetch.call_args_list]
         self.assertEqual(len(urls), 7)
+        self.assertEqual(urls[0], "https://example.invalid/")
         self.assertTrue(all("health=" not in url for url in urls[1:]))
         self.assertTrue(all(url.endswith(f"?v={revision}") for url in urls[3:]))
         self.assertTrue(all(call.kwargs["deadline"] == 300 for call in fetch.call_args_list))

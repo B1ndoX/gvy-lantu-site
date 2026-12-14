@@ -104,8 +104,8 @@ def normalize_slot(slot: dict[str, Any]) -> dict[str, Any]:
             {
                 "kind": clean(option.get("type"), "material"),
                 "name": label,
-                "quantity": option.get("quantity", 0),
-                "minQuality": option.get("minQuality", 0),
+                "quantity": option.get("quantity"),
+                "minQuality": option.get("minQuality"),
             }
         )
     return {
@@ -458,7 +458,7 @@ def build_index(mission_data: dict[str, Any], crafting: dict[str, Any], items_da
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build blueprint-site/data/blueprint-index.json")
     parser.add_argument("--cache-dir", type=Path, help="Directory containing cached SCMDB JSON files")
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "blueprint-index.json")
+    parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--version", help="Exact SCMDB LIVE version selected by the refresh pipeline")
     args = parser.parse_args()
 

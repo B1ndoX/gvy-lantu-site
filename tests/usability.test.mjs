@@ -19,6 +19,30 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const ids = (api, selection) => api.state.records.filter(record => (selection.mode !== "dismantle" || api.hasDismantleOutputs(record))
   && api.recordMatchesFilters(record, selection)).map(record => record.id);
 
+test("two stale tabs apply only their own edits to shared storage", () => {
+  const store = new Map();
+  const localStorage = {getItem: key => store.get(key), setItem: (key, value) => store.set(key, value)};
+  function tab() {
+    const context = {document: {querySelector: () => null, querySelectorAll: () => []}, window: {localStorage}, navigator: {}};
+    runInNewContext(source + "\nopenCraftPlan = refreshStoredView = applyFilters = updateFavoriteControl = () => {}; globalThis.api = {addToPlan, toggleFavorite, savePlan, state};", context);
+    return context.api;
+  }
+  const a = tab(), b = tab();
+  for (const [page, id] of [[a, "a"], [b, "b"]]) {
+    page.addToPlan(id);
+    page.toggleFavorite(id);
+  }
+  assert.deepEqual(clone(b.state.craftPlan).map(x => x.recordId), ["a", "b"]);
+  assert.deepEqual([...b.state.favorites], ["a", "b"]);
+  b.savePlan(plan => plan.splice(0, 1));
+  a.addToPlan("b");
+  assert.deepEqual(clone(a.state.craftPlan), [{recordId: "b", quantity: 2, choices: {}}]);
+  localStorage.setItem = () => { throw Error("denied"); };
+  a.addToPlan("b");
+  assert.equal(a.state.planSaved, false);
+  assert.equal(a.state.craftPlan[0].quantity, 3);
+});
+
 test("source trailing chevrons center within their own row rather than the first text line", () => {
   const css = readFileSync(new URL("../assets/styles.css", import.meta.url), "utf8");
   const rule = css.match(/\.source-mission-button > span\s*\{([^}]+)\}/)[1];

@@ -23,6 +23,12 @@ test("ship weapons disable component grades and clear stale B without losing wea
   assert.equal(api.buildFilterModel(records, filters).grade.disabled, true);
 });
 
+test("search does not synthesize grade or ship size tags from armor integers", () => {
+  const armor = api.prepareRecord({id: "armor", name: "Test", category: {id: "armor", label: "护甲"},
+    stats: {size: 1, grade: 1}, tiers: [{slots: []}]});
+  for (const query of ["A 级", "S1"]) assert.equal(api.recordMatchesFilters(armor, selection({query})), false);
+});
+
 test("grade-only selection ignores unrelated armor and weapon internal grade fields", () => {
   const filters = selection({ grade: "2" });
   const result = matches(filters);

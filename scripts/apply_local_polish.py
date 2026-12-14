@@ -701,7 +701,7 @@ def apply(index: dict[str, Any], local_names: dict[str, str], flowcld_calibratio
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Apply local bot localization to blueprint-index.json")
-    parser.add_argument("--index", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "blueprint-index.json")
+    parser.add_argument("--index", type=Path, required=True)
     parser.add_argument(
         "--bot-assets",
         type=Path,

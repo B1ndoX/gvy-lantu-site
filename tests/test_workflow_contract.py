@@ -22,6 +22,13 @@ class WorkflowContractTests(unittest.TestCase):
         ):
             self.assertIn(action, self.workflow)
 
+    def test_publication_is_main_only_and_failed_groups_are_isolated(self):
+        self.assertIn("github.ref != 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && inputs.prepare_only)", self.workflow)
+        self.assertIn('test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"', self.workflow)
+        self.assertNotIn("git pull --rebase", self.workflow)
+        self.assertLess(self.workflow.index("git restore --source=HEAD --worktree -- data/blueprint-index.json"), self.workflow.index("id: mineral_locations"))
+        self.assertLess(self.workflow.index("git restore --source=HEAD --worktree -- data/mineral-locations.json"), self.workflow.index("Validate production build"))
+
     def test_no_change_runs_verify_production(self) -> None:
         self.assertIn("id: production_snapshot", self.workflow)
         self.assertIn("if: steps.commit_refresh.outputs.changed != 'true'", self.workflow)

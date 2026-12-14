@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import filecmp
 import json
 import math
 import shutil
@@ -97,11 +98,22 @@ def prune_old_backups(now: datetime) -> None:
         return
     cutoff = now - timedelta(days=BACKUP_RETENTION_DAYS)
     for child in BACKUP_DIR.iterdir():
-        if not child.is_dir():
+        if not child.is_dir() or child.is_symlink():
             continue
         try:
-            created = datetime.fromtimestamp(child.stat().st_mtime, tz=timezone.utc)
-        except OSError:
+            meta = load_json(child / "backup-meta.json", {})
+            if not isinstance(meta, dict) or meta.get("retentionDays") != BACKUP_RETENTION_DAYS:
+                continue
+            created = datetime.fromisoformat(meta["createdAt"])
+            if created.tzinfo is None:
+                continue
+            if meta.get("reason") == "SCMDB mineral distribution and signal refresh":
+                expected = created.strftime("%Y%m%dT%H%M%S%fZ-mining")
+            else:
+                expected = created.strftime("%Y%m%dT%H%M%SZ-") + clean_version_slug(meta["version"])
+            if child.name != expected:
+                continue
+        except (OSError, ValueError, KeyError, TypeError):
             continue
         if created < cutoff:
             shutil.rmtree(child)
@@ -259,17 +271,37 @@ def validate_index(path: Path, expected_version: str, previous: dict[str, Any] |
         for record in records
     ):
         raise RuntimeError("blueprint source counts do not match source missions")
+    slot_count = option_count = 0
     for record in records:
-        for tier in record.get("tiers") or []:
-            for slot in tier.get("slots") or []:
-                for option in slot.get("options") or []:
-                    minimum = option.get("minQuality", 0)
+        if not record.get("tiers"):
+            raise RuntimeError("missing recipe tiers")
+        for tier in record["tiers"]:
+            slots = tier.get("slots")
+            if not isinstance(slots, list) or not slots:
+                raise RuntimeError("missing crafting slots")
+            slot_count += len(slots)
+            for slot in slots:
+                options = slot.get("options")
+                if not isinstance(options, list) or not options:
+                    raise RuntimeError("missing crafting options")
+                option_count += len(options)
+                for option in options:
+                    minimum = option.get("minQuality")
                     quantity = option.get("quantity")
                     if (isinstance(minimum, bool) or not isinstance(minimum, (int, float)) or not math.isfinite(minimum)
                             or int(minimum) != minimum or not 0 <= minimum <= 1000):
                         raise RuntimeError("invalid material quality range")
                     if (isinstance(quantity, bool) or not isinstance(quantity, (int, float)) or not math.isfinite(quantity) or quantity < 0):
                         raise RuntimeError("invalid crafting material quantity")
+                    if option.get("kind") not in ("resource", "item") or not option.get("name") or option["name"] == "Unknown material":
+                        raise RuntimeError("unknown crafting material identity")
+            total = sum(len(s["options"]) for s in slots)
+            if tier.get("slotCount", len(slots)) != len(slots) or tier.get("materialCount", total) != total:
+                raise RuntimeError("recipe coverage metadata mismatch")
+    if previous:
+        old_slots = [s for r in previous["records"] for t in r.get("tiers") or [] for s in t.get("slots") or []]
+        if slot_count < len(old_slots) * 0.8 or option_count < sum(len(s.get("options") or []) for s in old_slots) * 0.8:
+            raise RuntimeError("recipe coverage dropped unexpectedly")
     validate_mission_rewards(index)
     validate_item_stats(index)
     if previous is not None:
@@ -316,6 +348,10 @@ def validate_index(path: Path, expected_version: str, previous: dict[str, Any] |
             raise RuntimeError("quality base stats contain a non-numeric value")
 
 
+def same_blueprint_content(candidate: dict, current: dict) -> bool:
+    return bool(current.get("dataUpdatedAt")) and {**candidate, "dataUpdatedAt": current["dataUpdatedAt"]} == current
+
+
 def refresh(force: bool) -> bool:
     current = load_json(DATA_DIR / "blueprint-index.json", {})
     current_version = str(current.get("version") or "")
@@ -337,7 +373,15 @@ def refresh(force: bool) -> bool:
         print("Mission/item-stat schema is missing or outdated; rebuilding the selected LIVE snapshot.")
         force = True
     if current_version == latest_version and not force:
-        removed = compact_public_index(DATA_DIR / "blueprint-index.json")
+        with tempfile.TemporaryDirectory(prefix="gvy-compact-") as directory:
+            target = DATA_DIR / "blueprint-index.json"
+            staged = Path(directory) / target.name
+            shutil.copy2(target, staged)
+            removed = compact_public_index(staged)
+            if removed:
+                validate_index(staged, latest_version, current)
+                backup_current_data(current_version, datetime.now(timezone.utc))
+                replace_if_exists(staged, target)
         if removed:
             print(f"SCMDB version unchanged; removed {removed} pipeline-only fields from the public index.")
         else:
@@ -360,6 +404,7 @@ def refresh(force: bool) -> bool:
         copy_if_exists(DATA_DIR / "flowcld-blueprint-calibration.json", flowcld)
         copy_if_exists(DATA_DIR / "local-polish-names.json", local_names)
 
+        validate_flowcld_calibration(flowcld)
         run(
             [
                 sys.executable,
@@ -405,12 +450,20 @@ def refresh(force: bool) -> bool:
         annotate_refresh_metadata(index_path, latest_version, completed_at)
         validate_index(index_path, latest_version, previous=current)
 
+        outputs = [(staged_snapshot, SNAPSHOT), (google_cache, DATA_DIR / google_cache.name),
+                   (flowcld, DATA_DIR / flowcld.name), (local_names, DATA_DIR / local_names.name)]
+        if same_blueprint_content(load_json(index_path, {}), current):
+            print("Verified unchanged blueprint content; retaining timestamp.")
+        else:
+            outputs.append((index_path, DATA_DIR / index_path.name))
+        changed = [(src, dst) for src, dst in outputs if src.exists() and
+                   (not dst.exists() or not filecmp.cmp(src, dst, shallow=False))]
+        if not changed:
+            prune_old_backups(datetime.now(timezone.utc))
+            return False
         backup_current_data(current_version or "none", datetime.now(timezone.utc))
-        replace_if_exists(staged_snapshot, SNAPSHOT)
-        replace_if_exists(index_path, DATA_DIR / "blueprint-index.json")
-        replace_if_exists(google_cache, DATA_DIR / "google-translate-cache.json")
-        replace_if_exists(flowcld, DATA_DIR / "flowcld-blueprint-calibration.json")
-        replace_if_exists(local_names, DATA_DIR / "local-polish-names.json")
+        for src, dst in changed:
+            replace_if_exists(src, dst)
 
     print(f"updated blueprint data to {latest_version}")
     return True
