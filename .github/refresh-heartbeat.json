@@ -2,7 +2,7 @@
   "blueprintRefresh": "success",
   "mineralLocationsRefresh": "success",
   "mineralSignalsRefresh": "success",
-  "commit": "009338af4eddc3851d97408afd20f6a14ed64b95",
-  "lastMaintenanceAt": "2026-12-02T14:37:17.591423Z",
-  "workflowRunId": "46904640523"
+  "commit": "1cefe83586ad886e70736c866c6ce08710994bbf",
+  "lastMaintenanceAt": "2026-12-16T08:09:10.925124Z",
+  "workflowRunId": "49750313530"
 }
