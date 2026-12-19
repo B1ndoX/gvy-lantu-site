@@ -2,10 +2,10 @@
   "metadata": {
     "schemaVersion": 2,
     "source": "SCMDB",
-    "sourceUrl": "https://scmdb.net/data/mining_data-4.10.3-live.13220821.json",
-    "sourceVersion": "4.10.3-live.13220821",
-    "signalSourceVersion": "4.10.3-live.13220821",
-    "retrievedAt": "2026-11-21T06:59:53.277405+00:00"
+    "sourceUrl": "https://scmdb.net/data/mining_data-5.0.0-live.13468618.json",
+    "sourceVersion": "5.0.0-live.13468618",
+    "signalSourceVersion": "5.0.0-live.13468618",
+    "retrievedAt": "2026-12-19T22:43:46.698751+00:00"
   },
   "materials": {
     "Agricium": {
@@ -14,14 +14,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -84,9 +82,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1",
@@ -126,9 +122,7 @@
                 ],
                 "primaryMaterialZh": "欧拉特烃"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -170,10 +164,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -234,10 +225,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1b",
@@ -298,10 +286,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -341,10 +326,7 @@
                 ],
                 "primaryMaterialZh": "欧拉特烃"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -384,10 +366,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -427,10 +406,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -470,10 +446,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -534,10 +507,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -577,10 +547,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -622,8 +589,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool02",
@@ -663,8 +629,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm01",
@@ -704,8 +669,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -766,9 +730,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c_belt",
@@ -829,8 +791,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -872,8 +833,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -913,8 +873,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_d",
@@ -954,8 +913,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -995,8 +953,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_g",
@@ -1036,16 +993,14 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "艾格瑞金属",
-      "nameLocalizationKey": "items_commodities_agricium"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "艾格瑞金属"
     },
     "Aluminum": {
       "locations": {
@@ -1053,20 +1008,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -1108,9 +1060,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -1173,10 +1123,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -1237,10 +1184,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -1280,10 +1224,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -1323,10 +1264,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -1368,9 +1306,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -1431,8 +1367,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -1472,9 +1407,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -1514,8 +1447,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -1555,8 +1487,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -1619,8 +1550,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_c",
@@ -1681,8 +1611,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_f",
@@ -1743,16 +1672,14 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "铝",
-      "nameLocalizationKey": "items_commodities_aluminum"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "铝"
     },
     "Aphorite": {
       "locations": {
@@ -1760,20 +1687,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -1822,9 +1746,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro2",
@@ -1871,9 +1793,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro1",
@@ -1920,9 +1840,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro1",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -1969,9 +1887,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -2018,9 +1934,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1",
@@ -2067,9 +1981,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -2116,9 +2028,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -2167,10 +2077,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5d",
@@ -2217,10 +2124,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5e",
@@ -2267,10 +2171,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -2317,10 +2218,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -2367,10 +2265,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -2417,10 +2312,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1b",
@@ -2467,10 +2359,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -2517,10 +2406,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -2567,10 +2453,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -2617,10 +2500,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -2667,10 +2547,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -2717,10 +2594,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -2767,10 +2641,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -2817,10 +2688,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -2867,10 +2735,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -2917,10 +2782,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -2967,10 +2829,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -3017,10 +2876,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -3058,8 +2914,7 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:_special_hathor_caves",
@@ -3095,17 +2950,15 @@
                 ],
                 "primaryMaterialZh": "紫钠水晶"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "紫钠水晶",
-      "nameLocalizationKey": "items_commodities_aphorite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "紫钠水晶"
     },
     "Aslarite": {
       "locations": {
@@ -3113,14 +2966,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -3183,9 +3034,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [
@@ -3227,10 +3076,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -3291,10 +3137,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1b",
@@ -3334,10 +3177,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -3377,10 +3217,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -3420,10 +3257,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -3463,10 +3297,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -3527,10 +3358,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -3570,10 +3398,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -3615,8 +3440,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool02",
@@ -3656,8 +3480,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm01",
@@ -3697,8 +3520,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -3759,9 +3581,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c_belt",
@@ -3801,8 +3621,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -3844,8 +3663,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -3885,8 +3703,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_d",
@@ -3926,8 +3743,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -3967,8 +3783,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_g",
@@ -4008,16 +3823,14 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "阿斯莱晶体",
-      "nameLocalizationKey": "items_commodities_aslarite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "阿斯莱晶体"
     },
     "Beradom": {
       "locations": {
@@ -4025,14 +3838,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -4081,9 +3892,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro1",
@@ -4130,9 +3939,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "pyro1",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1",
@@ -4179,9 +3986,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -4228,9 +4033,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -4279,10 +4082,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -4329,10 +4129,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1b",
@@ -4379,10 +4176,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -4429,10 +4223,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -4479,10 +4270,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -4529,10 +4317,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -4579,10 +4364,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -4629,10 +4411,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -4679,10 +4458,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -4729,10 +4505,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -4779,10 +4552,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -4829,10 +4599,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -4879,10 +4646,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -4929,10 +4693,7 @@
                 ],
                 "primaryMaterialZh": "冰蓝珀"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [],
@@ -4940,9 +4701,8 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "冰蓝珀",
-      "nameLocalizationKey": "items_commodities_beradom"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "冰蓝珀"
     },
     "Beryl": {
       "locations": {
@@ -4950,8 +4710,7 @@
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -4991,9 +4750,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -5031,9 +4788,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -5073,10 +4828,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -5114,10 +4866,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -5155,10 +4904,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -5196,10 +4942,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -5237,10 +4980,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -5278,10 +5018,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -5319,10 +5056,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -5360,10 +5094,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -5401,10 +5132,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -5442,10 +5170,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -5504,10 +5229,7 @@
                 ],
                 "primaryMaterialZh": "绿柱石"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -5545,10 +5267,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -5609,9 +5328,7 @@
                 ],
                 "primaryMaterialZh": "绿柱石"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -5649,8 +5366,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -5688,8 +5404,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -5731,8 +5446,7 @@
                 ],
                 "primaryMaterialZh": "绿柱石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_d",
@@ -5772,8 +5486,7 @@
                 ],
                 "primaryMaterialZh": "绿柱石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_g",
@@ -5815,16 +5528,14 @@
                 ],
                 "primaryMaterialZh": "绿柱石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "绿柱石",
-      "nameLocalizationKey": "items_commodities_beryl"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "绿柱石"
     },
     "Bexalite": {
       "locations": {
@@ -5832,20 +5543,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -5887,9 +5595,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -5929,9 +5635,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -5971,9 +5675,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [
@@ -6015,10 +5717,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5d",
@@ -6079,10 +5778,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5e",
@@ -6143,10 +5839,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -6186,10 +5879,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -6229,10 +5919,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -6272,10 +5959,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -6317,9 +6001,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "mission_location_nyx_008",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_keegerbelt",
@@ -6359,9 +6041,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool01",
@@ -6401,8 +6081,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm01",
@@ -6442,8 +6121,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm02",
@@ -6483,8 +6161,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -6526,8 +6203,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -6567,8 +6243,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -6608,16 +6283,14 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "贝沙电气石",
-      "nameLocalizationKey": "items_commodities_bexalite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "贝沙电气石"
     },
     "Borase": {
       "locations": {
@@ -6625,20 +6298,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -6680,9 +6350,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -6722,9 +6390,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -6764,9 +6430,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [
@@ -6808,10 +6472,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5d",
@@ -6872,10 +6533,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5e",
@@ -6936,10 +6594,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -6979,10 +6634,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -7022,10 +6674,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -7065,10 +6714,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -7110,9 +6756,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "mission_location_nyx_008",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_keegerbelt",
@@ -7152,9 +6796,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool01",
@@ -7194,8 +6836,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm01",
@@ -7235,8 +6876,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm02",
@@ -7276,8 +6916,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -7319,8 +6958,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -7360,8 +6998,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -7401,16 +7038,14 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "波射石",
-      "nameLocalizationKey": "items_commodities_borase"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "波射石"
     },
     "Carinite": {
       "locations": {
@@ -7418,8 +7053,7 @@
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [],
@@ -7477,17 +7111,28 @@
                 ],
                 "primaryMaterialZh": "科力晶"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "科力晶",
-      "nameLocalizationKey": "items_commodities_carinite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "科力晶"
+    },
+    "Carinite (Pure)": {
+      "locations": {
+        "starSystems": [],
+        "planets": [],
+        "moons": [],
+        "pointsOfInterest": [],
+        "lagrangePoints": []
+      },
+      "hasReliableLocations": false,
+      "status": "unmapped",
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "卡林石（纯）"
     },
     "Copper": {
       "locations": {
@@ -7495,14 +7140,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -7544,9 +7187,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro1",
@@ -7607,9 +7248,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "pyro1",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -7649,9 +7288,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -7691,9 +7328,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1",
@@ -7733,9 +7368,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -7777,10 +7410,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -7820,10 +7450,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -7863,10 +7490,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -7906,10 +7530,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -7949,10 +7570,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -7992,10 +7610,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -8035,10 +7650,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -8080,9 +7692,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm01",
@@ -8122,8 +7732,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm02",
@@ -8163,8 +7772,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -8204,8 +7812,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -8245,9 +7852,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -8287,8 +7892,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -8328,8 +7932,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c_belt",
@@ -8369,8 +7972,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -8412,8 +8014,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -8453,8 +8054,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_d",
@@ -8494,8 +8094,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -8535,8 +8134,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_g",
@@ -8576,16 +8174,14 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "铜",
-      "nameLocalizationKey": "items_commodities_copper"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "铜"
     },
     "Corundum": {
       "locations": {
@@ -8593,20 +8189,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -8648,9 +8241,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -8713,10 +8304,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -8777,10 +8365,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -8820,10 +8405,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -8863,10 +8445,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -8908,9 +8487,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -8971,8 +8548,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -9012,9 +8588,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -9054,8 +8628,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -9095,8 +8668,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -9159,8 +8731,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_c",
@@ -9221,8 +8792,7 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_f",
@@ -9283,16 +8853,27 @@
                 ],
                 "primaryMaterialZh": "铝"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "刚玉",
-      "nameLocalizationKey": "items_commodities_corundum"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "刚玉"
+    },
+    "Degnous Root": {
+      "locations": {
+        "starSystems": [],
+        "planets": [],
+        "moons": [],
+        "pointsOfInterest": [],
+        "lagrangePoints": []
+      },
+      "hasReliableLocations": false,
+      "status": "unmapped",
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "真根"
     },
     "Dolivine": {
       "locations": {
@@ -9300,14 +8881,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -9356,9 +8935,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro2",
@@ -9405,9 +8982,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro1",
@@ -9454,9 +9029,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro1",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -9503,9 +9076,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -9552,9 +9123,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1",
@@ -9601,9 +9170,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -9650,9 +9217,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -9701,10 +9266,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5d",
@@ -9751,10 +9313,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5e",
@@ -9801,10 +9360,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -9851,10 +9407,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -9901,10 +9454,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -9951,10 +9501,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1b",
@@ -10001,10 +9548,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -10051,10 +9595,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -10101,10 +9642,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -10151,10 +9689,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -10201,10 +9736,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -10251,10 +9783,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -10301,10 +9830,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -10351,10 +9877,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -10401,10 +9924,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -10451,10 +9971,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -10501,10 +10018,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -10551,10 +10065,7 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -10592,17 +10103,28 @@
                 ],
                 "primaryMaterialZh": "暗橄榄石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "暗橄榄石",
-      "nameLocalizationKey": "items_commodities_dolivine"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "暗橄榄石"
+    },
+    "Elespo": {
+      "locations": {
+        "starSystems": [],
+        "planets": [],
+        "moons": [],
+        "pointsOfInterest": [],
+        "lagrangePoints": []
+      },
+      "hasReliableLocations": false,
+      "status": "unmapped",
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "埃莱斯波"
     },
     "Feynmaline": {
       "locations": {
@@ -10610,14 +10132,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -10670,9 +10190,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -10723,9 +10241,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1",
@@ -10776,9 +10292,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -10829,9 +10343,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -10884,10 +10396,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -10938,10 +10447,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1b",
@@ -10992,10 +10498,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -11046,10 +10549,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -11100,10 +10600,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -11154,10 +10651,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -11208,10 +10702,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -11262,10 +10753,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -11316,10 +10804,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -11370,10 +10855,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -11424,10 +10906,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -11478,10 +10957,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -11532,10 +11008,7 @@
                 ],
                 "primaryMaterialZh": "熵瞬晶"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [],
@@ -11543,9 +11016,8 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "熵瞬晶",
-      "nameLocalizationKey": "items_commodities_feynmaline"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "熵瞬晶"
     },
     "Glacosite": {
       "locations": {
@@ -11553,14 +11025,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -11609,9 +11079,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1",
@@ -11658,9 +11126,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -11707,9 +11173,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -11758,10 +11222,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -11808,10 +11269,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -11858,10 +11316,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1b",
@@ -11908,10 +11363,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -11958,10 +11410,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -12008,10 +11457,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -12058,10 +11504,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -12108,10 +11551,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -12158,10 +11598,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -12208,10 +11645,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -12258,10 +11692,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -12308,10 +11739,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -12358,10 +11786,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -12408,10 +11833,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -12458,10 +11880,7 @@
                 ],
                 "primaryMaterialZh": "冰碛棉"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [],
@@ -12469,9 +11888,8 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "冰碛棉",
-      "nameLocalizationKey": "items_commodities_glacosite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "冰碛棉"
     },
     "Gold": {
       "locations": {
@@ -12479,20 +11897,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -12534,9 +11949,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -12576,9 +11989,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -12618,9 +12029,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [
@@ -12662,10 +12071,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5d",
@@ -12726,10 +12132,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5e",
@@ -12790,10 +12193,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -12833,10 +12233,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -12876,10 +12273,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -12919,10 +12313,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -12983,9 +12374,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "mission_location_nyx_008",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_keegerbelt",
@@ -13044,9 +12433,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool01",
@@ -13086,8 +12473,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm01",
@@ -13127,8 +12513,7 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm02",
@@ -13168,8 +12553,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -13211,8 +12595,7 @@
                 ],
                 "primaryMaterialZh": "波射石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -13252,8 +12635,7 @@
                 ],
                 "primaryMaterialZh": "金"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -13293,16 +12675,14 @@
                 ],
                 "primaryMaterialZh": "贝沙电气石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "金",
-      "nameLocalizationKey": "items_commodities_gold"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "金"
     },
     "Hadanite": {
       "locations": {
@@ -13310,14 +12690,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -13370,9 +12748,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro1",
@@ -13423,9 +12799,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro1",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -13476,9 +12850,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1",
@@ -13529,9 +12901,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -13584,10 +12954,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5d",
@@ -13638,10 +13005,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -13692,10 +13056,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -13746,10 +13107,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -13800,10 +13158,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1b",
@@ -13854,10 +13209,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -13908,10 +13260,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -13962,10 +13311,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -14016,10 +13362,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -14070,10 +13413,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -14124,10 +13464,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -14178,10 +13515,7 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -14219,17 +13553,15 @@
                 ],
                 "primaryMaterialZh": "哈丹水晶"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "哈丹水晶",
-      "nameLocalizationKey": "items_commodities_hadanite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "哈丹水晶"
     },
     "Hephaestanite": {
       "locations": {
@@ -14237,14 +13569,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -14286,9 +13616,7 @@
                 ],
                 "primaryMaterialZh": "石英"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro2",
@@ -14328,9 +13656,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -14370,9 +13696,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -14414,10 +13738,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5e",
@@ -14457,10 +13778,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -14500,10 +13818,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -14543,10 +13858,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -14586,10 +13898,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -14629,10 +13938,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -14672,10 +13978,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -14736,10 +14039,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -14800,10 +14100,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -14864,10 +14161,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -14909,9 +14203,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool01",
@@ -14951,8 +14243,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool02",
@@ -14992,8 +14283,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -15033,8 +14323,7 @@
                 ],
                 "primaryMaterialZh": "石英"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -15074,9 +14363,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -15116,8 +14403,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -15157,8 +14443,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -15200,8 +14485,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_c",
@@ -15241,8 +14525,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_f",
@@ -15282,16 +14565,14 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "火神石",
-      "nameLocalizationKey": "items_commodities_hephaestanite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "火神石"
     },
     "Iron": {
       "locations": {
@@ -15299,20 +14580,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -15354,9 +14632,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro2",
@@ -15396,9 +14672,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro1",
@@ -15438,9 +14712,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro1",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -15480,9 +14752,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -15522,9 +14792,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -15566,10 +14834,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5d",
@@ -15609,10 +14874,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5e",
@@ -15652,10 +14914,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -15695,10 +14954,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -15738,10 +14994,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -15781,10 +15034,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -15824,10 +15074,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -15867,10 +15114,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -15910,10 +15154,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -15955,9 +15196,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "mission_location_nyx_008",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_akirocluster",
@@ -15997,9 +15236,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm01",
@@ -16039,8 +15276,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm02",
@@ -16080,8 +15316,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -16121,9 +15356,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -16163,8 +15396,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -16204,8 +15436,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c_belt",
@@ -16245,8 +15476,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -16288,8 +15518,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -16329,8 +15558,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_d",
@@ -16370,8 +15598,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -16411,8 +15638,7 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_g",
@@ -16452,16 +15678,14 @@
                 ],
                 "primaryMaterialZh": "铁"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "铁",
-      "nameLocalizationKey": "items_commodities_iron,p"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "铁"
     },
     "Janalite": {
       "locations": {
@@ -16469,14 +15693,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -16529,9 +15751,7 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -16582,9 +15802,7 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -16635,9 +15853,7 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -16690,10 +15906,7 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -16744,10 +15957,7 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -16798,10 +16008,7 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -16852,10 +16059,7 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -16906,10 +16110,7 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -16960,10 +16161,7 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -17001,17 +16199,15 @@
                 ],
                 "primaryMaterialZh": "加纳石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "加纳石",
-      "nameLocalizationKey": "items_commodities_janalite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "加纳石"
     },
     "Laranite": {
       "locations": {
@@ -17019,14 +16215,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -17068,9 +16262,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -17110,9 +16302,7 @@
                 ],
                 "primaryMaterialZh": "砬兰石"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -17152,9 +16342,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [
@@ -17217,10 +16405,7 @@
                 ],
                 "primaryMaterialZh": "钨"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5d",
@@ -17260,10 +16445,7 @@
                 ],
                 "primaryMaterialZh": "钨"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -17303,10 +16485,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -17346,10 +16525,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -17389,10 +16565,7 @@
                 ],
                 "primaryMaterialZh": "砬兰石"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -17432,10 +16605,7 @@
                 ],
                 "primaryMaterialZh": "砬兰石"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -17477,9 +16647,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm02",
@@ -17519,8 +16687,7 @@
                 ],
                 "primaryMaterialZh": "钨"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -17560,8 +16727,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -17603,8 +16769,7 @@
                 ],
                 "primaryMaterialZh": "砬兰石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_f",
@@ -17644,16 +16809,14 @@
                 ],
                 "primaryMaterialZh": "钨"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "砬兰石",
-      "nameLocalizationKey": "items_commodities_laranite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "砬兰石"
     },
     "Lindinium": {
       "locations": {
@@ -17661,8 +16824,7 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           }
         ],
         "planets": [],
@@ -17706,9 +16868,7 @@
                 ],
                 "primaryMaterialZh": "林登金"
               }
-            ],
-            "zhLocalizationKey": "mission_location_nyx_008",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_keegerbelt",
@@ -17748,18 +16908,15 @@
                 ],
                 "primaryMaterialZh": "林登金"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "林登金",
-      "nameLocalizationKey": "items_commodities_lindinium"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "林登金"
     },
     "Ouratite": {
       "locations": {
@@ -17767,8 +16924,7 @@
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -17810,9 +16966,7 @@
                 ],
                 "primaryMaterialZh": "欧拉特烃"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -17854,10 +17008,7 @@
                 ],
                 "primaryMaterialZh": "欧拉特烃"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -17897,10 +17048,7 @@
                 ],
                 "primaryMaterialZh": "欧拉特烃"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -17942,17 +17090,28 @@
                 ],
                 "primaryMaterialZh": "欧拉特烃"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "欧拉特烃",
-      "nameLocalizationKey": "items_commodities_ouratite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "欧拉特烃"
+    },
+    "Pouchweed": {
+      "locations": {
+        "starSystems": [],
+        "planets": [],
+        "moons": [],
+        "pointsOfInterest": [],
+        "lagrangePoints": []
+      },
+      "hasReliableLocations": false,
+      "status": "unmapped",
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "袋草"
     },
     "Pressurized Ice": {
       "locations": {
@@ -17960,20 +17119,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -18015,9 +17171,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -18057,9 +17211,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -18101,10 +17253,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -18144,10 +17293,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -18187,10 +17333,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -18232,9 +17375,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "zhLocalizationKey": "mission_location_nyx_008",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_keegerbelt",
@@ -18274,9 +17415,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_akirocluster",
@@ -18316,9 +17455,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool01",
@@ -18358,8 +17495,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool02",
@@ -18399,8 +17535,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -18440,9 +17575,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -18482,8 +17615,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -18523,8 +17655,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c_belt",
@@ -18564,8 +17695,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -18607,8 +17737,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -18648,8 +17777,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_d",
@@ -18689,8 +17817,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -18730,8 +17857,7 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_g",
@@ -18771,16 +17897,14 @@
                 ],
                 "primaryMaterialZh": "压缩冰"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "压缩冰",
-      "nameLocalizationKey": "items_commodities_pressurized_ice,p"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "压缩冰"
     },
     "Quantainium": {
       "locations": {
@@ -18788,8 +17912,7 @@
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -18829,9 +17952,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -18869,9 +17990,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -18911,10 +18030,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -18952,10 +18068,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -18993,10 +18106,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -19034,10 +18144,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -19075,10 +18182,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -19116,10 +18220,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -19157,10 +18258,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -19198,10 +18296,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -19239,10 +18334,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -19280,10 +18372,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -19321,10 +18410,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -19362,10 +18448,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -19405,9 +18488,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -19445,8 +18526,7 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -19484,17 +18564,15 @@
                 ],
                 "primaryMaterialZh": "量子矿物"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "量子矿物",
-      "nameLocalizationKey": "items_commodities_quantainium"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "量子矿物"
     },
     "Quartz": {
       "locations": {
@@ -19502,14 +18580,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -19551,9 +18627,7 @@
                 ],
                 "primaryMaterialZh": "石英"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro2",
@@ -19593,9 +18667,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -19635,9 +18707,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -19679,10 +18749,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -19722,10 +18789,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -19765,10 +18829,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -19808,10 +18869,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -19851,10 +18909,7 @@
                 ],
                 "primaryMaterialZh": "石英"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -19894,10 +18949,7 @@
                 ],
                 "primaryMaterialZh": "石英"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -19937,10 +18989,7 @@
                 ],
                 "primaryMaterialZh": "石英"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -19982,8 +19031,7 @@
                 ],
                 "primaryMaterialZh": "石英"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -20025,8 +19073,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_c",
@@ -20066,8 +19113,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_f",
@@ -20107,16 +19153,27 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "石英",
-      "nameLocalizationKey": "items_commodities_quartz"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "石英"
+    },
+    "Recycled Material Composite": {
+      "locations": {
+        "starSystems": [],
+        "planets": [],
+        "moons": [],
+        "pointsOfInterest": [],
+        "lagrangePoints": []
+      },
+      "hasReliableLocations": false,
+      "status": "unmapped",
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "再生材料复合材料"
     },
     "Riccite": {
       "locations": {
@@ -20124,8 +19181,7 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           }
         ],
         "planets": [
@@ -20167,9 +19223,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -20209,9 +19263,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [
@@ -20253,10 +19305,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -20296,10 +19345,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -20339,10 +19385,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -20384,9 +19427,7 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -20426,17 +19467,15 @@
                 ],
                 "primaryMaterialZh": "愈金"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "愈金",
-      "nameLocalizationKey": "items_commodities_riccite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "愈金"
     },
     "Sadaryx": {
       "locations": {
@@ -20444,8 +19483,7 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           }
         ],
         "planets": [],
@@ -20485,17 +19523,15 @@
                 ],
                 "primaryMaterialZh": "萨达瑞晶"
               }
-            ],
-            "systemZhLocalizationKey": "nyx"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "萨达瑞晶",
-      "nameLocalizationKey": "items_commodities_sadaryx"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "萨达瑞晶"
     },
     "Saldynium (Ore)": {
       "locations": {
@@ -20503,8 +19539,7 @@
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [],
@@ -20544,17 +19579,15 @@
                 ],
                 "primaryMaterialZh": "烁迪银矿石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "烁迪银矿石",
-      "nameLocalizationKey": "items_commodities_saldynium_ore"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "烁迪银矿石"
     },
     "Savrilium": {
       "locations": {
@@ -20562,8 +19595,7 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           }
         ],
         "planets": [],
@@ -20603,8 +19635,7 @@
                 ],
                 "primaryMaterialZh": "萨维里金属"
               }
-            ],
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_glaciemring",
@@ -20642,9 +19673,7 @@
                 ],
                 "primaryMaterialZh": "萨维里金属"
               }
-            ],
-            "zhLocalizationKey": "mission_location_nyx_008",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_keegerbelt",
@@ -20682,18 +19711,15 @@
                 ],
                 "primaryMaterialZh": "萨维里金属"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "萨维里金属",
-      "nameLocalizationKey": "items_commodities_savrilium"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "萨维里金属"
     },
     "Silicon": {
       "locations": {
@@ -20701,14 +19727,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -20750,9 +19774,7 @@
                 ],
                 "primaryMaterialZh": "石英"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro2",
@@ -20792,9 +19814,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4",
@@ -20834,9 +19854,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "stanton4",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -20878,10 +19896,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5e",
@@ -20921,10 +19936,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5a",
@@ -20964,10 +19976,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5b",
@@ -21007,10 +20016,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "pyro5b_vatra",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -21050,10 +20056,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -21093,10 +20096,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4a",
@@ -21136,10 +20136,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "zhLocalizationKey": "stanton4a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -21200,10 +20197,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -21264,10 +20258,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -21328,10 +20319,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -21373,9 +20361,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool01",
@@ -21415,8 +20401,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool02",
@@ -21456,8 +20441,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -21497,8 +20481,7 @@
                 ],
                 "primaryMaterialZh": "石英"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -21538,9 +20521,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -21580,8 +20561,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -21621,8 +20601,7 @@
                 ],
                 "primaryMaterialZh": "硅"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -21664,8 +20643,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_c",
@@ -21705,8 +20683,7 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_f",
@@ -21746,16 +20723,14 @@
                 ],
                 "primaryMaterialZh": "火神石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "硅",
-      "nameLocalizationKey": "items_commodities_silicon"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "硅"
     },
     "Stileron": {
       "locations": {
@@ -21763,8 +20738,7 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           }
         ],
         "planets": [
@@ -21804,9 +20778,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro2",
@@ -21844,9 +20816,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro1",
@@ -21884,9 +20854,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro1",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -21924,9 +20892,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -21964,9 +20930,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [],
@@ -22007,9 +20971,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -22047,17 +21009,15 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": []
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "稀钛铁",
-      "nameLocalizationKey": "items_commodities_stileron"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "稀钛铁"
     },
     "Taranite": {
       "locations": {
@@ -22065,14 +21025,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -22112,9 +21070,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro3",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro2",
@@ -22152,9 +21108,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro1",
@@ -22192,9 +21146,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro1",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -22232,9 +21184,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -22272,9 +21222,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [
@@ -22316,10 +21264,7 @@
                 ],
                 "primaryMaterialZh": "塔兰导电石"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -22359,10 +21304,7 @@
                 ],
                 "primaryMaterialZh": "塔兰导电石"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -22402,10 +21344,7 @@
                 ],
                 "primaryMaterialZh": "塔兰导电石"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -22445,10 +21384,7 @@
                 ],
                 "primaryMaterialZh": "塔兰导电石"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -22488,9 +21424,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool02",
@@ -22530,8 +21464,7 @@
                 ],
                 "primaryMaterialZh": "塔兰导电石"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -22569,8 +21502,7 @@
                 ],
                 "primaryMaterialZh": "稀钛铁"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -22612,16 +21544,14 @@
                 ],
                 "primaryMaterialZh": "塔兰导电石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "塔兰导电石",
-      "nameLocalizationKey": "items_commodities_taranite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "塔兰导电石"
     },
     "Tin": {
       "locations": {
@@ -22629,14 +21559,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -22678,9 +21606,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "pyro2",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro1",
@@ -22741,9 +21667,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "pyro1",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro4",
@@ -22783,9 +21707,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro6",
@@ -22825,9 +21747,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1",
@@ -22867,9 +21787,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "stanton1",
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "moons": [
@@ -22911,10 +21829,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "pyro5a_ignis",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1a",
@@ -22954,10 +21869,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "stanton1a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4b",
@@ -22997,10 +21909,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "stanton4b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton4c",
@@ -23040,10 +21949,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "stanton4c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton4"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -23083,10 +21989,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -23126,10 +22029,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -23169,10 +22069,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -23214,9 +22111,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm01",
@@ -23256,8 +22151,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm02",
@@ -23297,8 +22191,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -23338,8 +22231,7 @@
                 ],
                 "primaryMaterialZh": "锡"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -23379,9 +22271,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_low_yield",
@@ -23421,8 +22311,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:asteroidcluster_medium_yield",
@@ -23462,8 +22351,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c_belt",
@@ -23503,8 +22391,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -23546,8 +22433,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -23587,8 +22473,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_d",
@@ -23628,8 +22513,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -23669,8 +22553,7 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_g",
@@ -23710,16 +22593,14 @@
                 ],
                 "primaryMaterialZh": "铜"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "锡",
-      "nameLocalizationKey": "items_commodities_tin"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "锡"
     },
     "Titanium": {
       "locations": {
@@ -23727,14 +22608,12 @@
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -23797,9 +22676,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "pyro6",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [
@@ -23841,10 +22718,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "zhLocalizationKey": "pyro5e_fuego",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5f",
@@ -23905,10 +22779,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "pyro5f_vuur",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1b",
@@ -23948,10 +22819,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "zhLocalizationKey": "stanton1b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2a",
@@ -23991,10 +22859,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "stanton2a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2b",
@@ -24034,10 +22899,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "stanton2b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1d",
@@ -24077,10 +22939,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "zhLocalizationKey": "stanton1d",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton1c",
@@ -24141,10 +23000,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "zhLocalizationKey": "stanton1c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton1"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c",
@@ -24184,10 +23040,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "zhLocalizationKey": "stanton2c",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton2"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -24229,8 +23082,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_cool02",
@@ -24270,8 +23122,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm01",
@@ -24311,8 +23162,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_aaronhalo",
@@ -24373,9 +23223,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "zhLocalizationKey": "aaronhalo",
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton2c_belt",
@@ -24415,8 +23263,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -24458,8 +23305,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_b",
@@ -24499,8 +23345,7 @@
                 ],
                 "primaryMaterialZh": "阿斯莱晶体"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_d",
@@ -24540,8 +23385,7 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_e",
@@ -24581,8 +23425,7 @@
                 ],
                 "primaryMaterialZh": "钛"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_g",
@@ -24622,16 +23465,14 @@
                 ],
                 "primaryMaterialZh": "艾格瑞金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "钛",
-      "nameLocalizationKey": "items_commodities_titanium"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "钛"
     },
     "Torite": {
       "locations": {
@@ -24639,20 +23480,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [],
@@ -24692,8 +23530,7 @@
                 ],
                 "primaryMaterialZh": "萨维里金属"
               }
-            ],
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_glaciemring",
@@ -24733,9 +23570,7 @@
                 ],
                 "primaryMaterialZh": "托瑞特金属"
               }
-            ],
-            "zhLocalizationKey": "mission_location_nyx_008",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_keegerbelt",
@@ -24775,9 +23610,7 @@
                 ],
                 "primaryMaterialZh": "托瑞特金属"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_akirocluster",
@@ -24817,9 +23650,7 @@
                 ],
                 "primaryMaterialZh": "托瑞特金属"
               }
-            ],
-            "zhLocalizationKey": "pyro_asteroidbelta",
-            "systemZhLocalizationKey": "pyro"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_deepspaceasteroids",
@@ -24859,8 +23690,7 @@
                 ],
                 "primaryMaterialZh": "托瑞特金属"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -24902,16 +23732,14 @@
                 ],
                 "primaryMaterialZh": "托瑞特金属"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "托瑞特金属",
-      "nameLocalizationKey": "items_commodities_torite"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "托瑞特金属"
     },
     "Tungsten": {
       "locations": {
@@ -24919,20 +23747,17 @@
           {
             "id": "scmdb:system:Nyx",
             "en": "Nyx",
-            "zh": "尼克斯",
-            "zhLocalizationKey": "nyx"
+            "zh": "尼克斯"
           },
           {
             "id": "scmdb:system:Pyro",
             "en": "Pyro",
-            "zh": "派罗",
-            "zhLocalizationKey": "pyro"
+            "zh": "派罗"
           },
           {
             "id": "scmdb:system:Stanton",
             "en": "Stanton",
-            "zh": "斯坦顿",
-            "zhLocalizationKey": "stanton"
+            "zh": "斯坦顿"
           }
         ],
         "planets": [
@@ -24974,9 +23799,7 @@
                 ],
                 "primaryMaterialZh": "砬兰石"
               }
-            ],
-            "zhLocalizationKey": "pyro4",
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "moons": [
@@ -25018,10 +23841,7 @@
                 ],
                 "primaryMaterialZh": "钨"
               }
-            ],
-            "zhLocalizationKey": "pyro5c_adir",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro5d",
@@ -25061,10 +23881,7 @@
                 ],
                 "primaryMaterialZh": "钨"
               }
-            ],
-            "zhLocalizationKey": "pyro5d_fairo",
-            "systemZhLocalizationKey": "pyro",
-            "parentZhLocalizationKey": "pyro5"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3a",
@@ -25104,10 +23921,7 @@
                 ],
                 "primaryMaterialZh": "砬兰石"
               }
-            ],
-            "zhLocalizationKey": "stanton3a",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           },
           {
             "id": "scmdb:hpp_stanton3b",
@@ -25147,10 +23961,7 @@
                 ],
                 "primaryMaterialZh": "砬兰石"
               }
-            ],
-            "zhLocalizationKey": "stanton3b",
-            "systemZhLocalizationKey": "stanton",
-            "parentZhLocalizationKey": "stanton3"
+            ]
           }
         ],
         "pointsOfInterest": [
@@ -25192,9 +24003,7 @@
                 ],
                 "primaryMaterialZh": "林登金"
               }
-            ],
-            "zhLocalizationKey": "mission_location_nyx_008",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_nyx_keegerbelt",
@@ -25234,9 +24043,7 @@
                 ],
                 "primaryMaterialZh": "林登金"
               }
-            ],
-            "zhLocalizationKey": "nyx_asteroidbelt2",
-            "systemZhLocalizationKey": "nyx"
+            ]
           },
           {
             "id": "scmdb:hpp_pyro_warm02",
@@ -25276,8 +24083,7 @@
                 ],
                 "primaryMaterialZh": "钨"
               }
-            ],
-            "systemZhLocalizationKey": "pyro"
+            ]
           }
         ],
         "lagrangePoints": [
@@ -25319,8 +24125,7 @@
                 ],
                 "primaryMaterialZh": "砬兰石"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           },
           {
             "id": "scmdb:hpp_lagrange_f",
@@ -25360,16 +24165,40 @@
                 ],
                 "primaryMaterialZh": "钨"
               }
-            ],
-            "systemZhLocalizationKey": "stanton"
+            ]
           }
         ]
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "钨",
-      "nameLocalizationKey": "items_commodities_tungsten"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "钨"
+    },
+    "Valakkar Fang (Apex)": {
+      "locations": {
+        "starSystems": [],
+        "planets": [],
+        "moons": [],
+        "pointsOfInterest": [],
+        "lagrangePoints": []
+      },
+      "hasReliableLocations": false,
+      "status": "unmapped",
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "瓦拉卡方 (Apex)"
+    },
+    "WiDoW": {
+      "locations": {
+        "starSystems": [],
+        "planets": [],
+        "moons": [],
+        "pointsOfInterest": [],
+        "lagrangePoints": []
+      },
+      "hasReliableLocations": false,
+      "status": "unmapped",
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "寡妇"
     },
     "Yormandi Eye": {
       "locations": {
@@ -25381,9 +24210,8 @@
       },
       "hasReliableLocations": false,
       "status": "unmapped",
-      "sourceVersion": "4.10.3-live.13220821",
-      "nameZh": "约曼迪之眼",
-      "nameLocalizationKey": "items_commodities_yormandi_eye"
+      "sourceVersion": "5.0.0-live.13468618",
+      "nameZh": "约曼迪之眼"
     }
   }
 }
