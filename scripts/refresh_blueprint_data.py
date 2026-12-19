@@ -18,7 +18,7 @@ from typing import Any
 from scmdb_versions import is_live_version, select_latest_live_version, version_sort_key
 from build_data import fetch_json, reward_items, validate_mission_rewards
 from scmdb_item_stats import validate_item_stats
-from official_localization import SNAPSHOT, LocalizationPending, refresh_snapshot
+from official_localization import SNAPSHOT, LocalizationPending, refresh_snapshot, validate_name_continuity
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -316,6 +316,7 @@ def validate_index(path: Path, expected_version: str, previous: dict[str, Any] |
     validate_item_stats(index)
     if previous is not None:
         validate_mission_coverage(index, previous)
+        validate_name_continuity(index, previous)
         old_stats = previous.get("itemStats") or {}
         for key in ("matchedItems", "recordsWithBaseStats"):
             if index["itemStats"][key] < int(old_stats.get(key, 0) * 0.8):
@@ -374,7 +375,7 @@ def localization_for_refresh(current: dict, latest_version: str) -> tuple[dict |
     applied = localization.get("nasOfficial") or {}
     return snapshot, changed or bool(localization.get("pendingOfficial")) or any(
         applied.get(key) != snapshot["metadata"].get(key)
-        for key in ("sourceSha256", "englishKeyCommit"))
+        for key in ("sourceSha256", "adapterVersion"))
 
 
 def refresh(force: bool) -> bool:
@@ -467,7 +468,8 @@ def refresh(force: bool) -> bool:
                 str(local_names),
                 "--flowcld-calibration",
                 str(flowcld),
-                *(["--pending-previous", str(DATA_DIR / "blueprint-index.json")] if official_snapshot is None else []),
+                "--previous", str(DATA_DIR / "blueprint-index.json"),
+                *(["--pending"] if official_snapshot is None else []),
             ]
         )
         annotate_localization_metadata(index_path)

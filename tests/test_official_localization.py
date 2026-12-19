@@ -15,6 +15,53 @@ import official_localization as loc
 
 
 class OfficialLocalizationTests(unittest.TestCase):
+    def test_reward_uses_vehicle_identity_and_keeps_armor_paint(self):
+        names = loc.OfficialNames({"entries": {
+            "vehicle_name_test": {"domain": "vehicle", "english": "Test", "chinese": "飞船"},
+            "item_name_test": {"domain": "item", "english": "Test", "chinese": "物品"},
+            "item_name_core": {"domain": "item", "english": "Monolith Core Shadowflux", "chinese": "巨石 胸甲 影流"},
+        }})
+        rewards = [{"name": "Test", "itemType": "vehicle"}, {"name": "Monolith Armor Core Shadowflux"}]
+        names.apply_index({"missionRewards": {"missions": {"m": {"items": rewards}}}})
+        self.assertEqual([r["nameZh"] for r in rewards], ["飞船", "巨石 胸甲 影流"])
+        self.assertIsNone(names.resolve("Monolith Armor Core Green", "item"))
+
+    def test_explicit_variant_over_tag_and_conflicting_labels_abstain(self):
+        names = loc.OfficialNames({"entries": {
+            "item_name_base": {"english": "Frame Green", "chinese": "绿色框架", "domain": "item"},
+            "item_name_plain": {"english": "Frame", "chinese": "框架", "domain": "item"},
+            "item_nametest": {"english": "", "chinese": "冰川Test", "domain": "item"},
+            "item_name_test": {"english": "", "chinese": "冻土Test", "domain": "item"},
+        }})
+        self.assertEqual(names.product({"tag": "BP_CRAFT_base", "name": "Frame"})[0], "框架")
+        self.assertIsNone(names.product({"tag": "BP_CRAFT_Test", "name": "Test"}))
+        self.assertIsNone(names.product({"tag": "BP_CRAFT_base", "name": "Frame Red"}))
+
+    def test_direct_mission_and_native_flags_do_not_need_english_templates(self):
+        names = loc.OfficialNames({"entries": {
+            "task_title,p": {"domain": "other", "english": "", "chinese": "前往~mission(Location|Address)获取~mission(Objects)"},
+            "cargo": {"domain": "other", "english": "", "chinese": "燃料罐"},
+        }})
+        mission = {"title": "Get fuel at [LOCATION]", "titleKey": "task_title", "titleTokens": {"Objects": "@cargo"}}
+        self.assertEqual(names.resolve_mission_title(mission)[0], "前往[地点]获取燃料罐")
+        self.assertIsNone(names.resolve_mission_title({**mission, "title": "Get fuel"}))
+        self.assertIsNone(names.resolve_mission_title({**mission, "titleTokens": {}}))
+
+    def test_native_source_only_and_chinese_continuity(self):
+        raw = ("Frontend_PU_Version,P=5.0\n" + "\n".join(
+            f"item_name_{i}=物品" if i < 7000 else f"other_{i}=文本" for i in range(70000))).encode()
+        with (patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}),
+              patch.object(loc, "read_github_source", return_value=(raw, {})),
+              patch.object(loc, "load_snapshot", return_value={}),
+              patch.object(loc, "fetch_bytes", side_effect=AssertionError("unexpected external request"))):
+            snapshot, changed = loc.refresh_snapshot("5.0.0-live.1")
+        self.assertTrue(changed)
+        self.assertEqual(loc.OfficialNames(snapshot).product({"name": "Item", "tag": "BP_CRAFT_1"})[0], "物品")
+        self.assertEqual(loc.clean_label("RN-7s\\n[流速氢1.65量子0.91 | 血量9000]", "RN-7s", group="item"), "RN-7s")
+        old = {"records": [{"id": "abc", "name": "Item", "zh": {"name": "物品"}}]}
+        with self.assertRaisesRegex(RuntimeError, "lost Chinese"):
+            loc.validate_name_continuity({"records": [{"id": "abc", "name": "Item"}]}, old)
+
     def test_p_flag_is_optional_but_unknown_flags_are_not_aliases(self):
         raw = b"Frontend_PU_Version,P=5.0\nitem_name_a,P=A\nitem_name_b=B\nkey,X=unknown"
         data = loc.parse_ini(raw)
@@ -30,10 +77,10 @@ class OfficialLocalizationTests(unittest.TestCase):
                             "stats": {"size": 1}}, {"id": "b", "name": "B", "zh": {"name": "乙"}}]}
         new = {"records": [{"id": "a", "name": "A", "stats": {"size": 2}},
                            {"id": "b", "name": "C"}, {"id": "c", "name": "A"}]}
-        loc.apply_pending_names(new, old)
+        loc.apply_fallback_names(new, old)
         self.assertEqual([r["zh"]["name"] for r in new["records"]], ["甲", "C", "A"])
         self.assertEqual(new["records"][0]["stats"], {"size": 2})
-        self.assertEqual(new["localization"], {"pendingOfficial": True})
+        self.assertNotIn("nasOfficial", new.get("localization", {}))
 
     def source(self):
         raw = b"Frontend_PU_Version=4.10: Test\nitem_name_test=Test\n"
@@ -165,19 +212,16 @@ class OfficialLocalizationTests(unittest.TestCase):
 
     def test_build_snapshot_uses_item_context_and_preserves_flagged_keys(self):
         entries = {"frontend_pu_version": "4.10.2"}
-        labels = {}
         for i in range(70000):
             key = f"item_name_{i}" if i < 7000 else f"other_{i}"
             entries[key] = "物品"
-            labels[key] = f"Item {i}"
         entries["item_name_qdrv,p"] = "VK-00\\n[量子 S1 军用 A]"
-        labels["item_name_qdrv,p"] = "VK-00"
         entries["item_mining_laser"] = "劳森采矿激光器Lawson\\n[+30%不稳定|-40%抗性]"
-        labels["item_mining_laser"] = "Lawson Mining Laser"
         with patch.object(loc, "parse_ini", return_value=entries):
-            result = loc.build_snapshot(b"fixture", labels, "4.10.2-live.12881860")
+            result = loc.build_snapshot(b"fixture", "4.10.2-live.12881860")
         self.assertEqual(result["entries"]["item_name_qdrv,p"]["chinese"], "VK-00")
-        self.assertEqual(result["entries"]["item_mining_laser"]["chinese"], "劳森采矿激光器")
+        names = loc.OfficialNames(result)
+        self.assertEqual(names.product({"name": "Lawson Mining Laser"}), ("劳森采矿激光器", "item_mining_laser"))
         loc.validate_snapshot(result, "4.10.2-live.12881860")
 
     def test_item_cleaning_never_removes_the_only_variant_identifier(self):
@@ -256,9 +300,7 @@ class OfficialLocalizationTests(unittest.TestCase):
         with (patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}),
               patch.object(loc, "load_snapshot", return_value=current),
               patch.object(loc, "read_github_source", return_value=(raw, {})),
-              patch.object(loc, "fetch_bytes", return_value=b"{}"),
-              patch("enrich_quality_stats.source_sha_from_commit", return_value="b" * 40),
-              patch("enrich_quality_stats.source_version_from_commit", return_value="4.10.1-live.1"),
+              patch.object(loc, "fetch_bytes", side_effect=AssertionError("unexpected external request")),
               patch.object(loc, "build_snapshot", return_value=candidate),
               patch.object(loc, "validate_snapshot", side_effect=[RuntimeError("invalid cached entries"), None]) as validate):
             result, changed = loc.refresh_snapshot("4.10.2-live.12881860")
@@ -276,9 +318,7 @@ class OfficialLocalizationTests(unittest.TestCase):
                 with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
                         patch.object(loc, "load_snapshot", return_value=current), \
                         patch.object(loc, "read_github_source", return_value=(raw, {"inputCommit": "a" * 40})), \
-                        patch.object(loc, "fetch_bytes", return_value=b"{}"), \
-                        patch("enrich_quality_stats.source_sha_from_commit", return_value="b" * 40), \
-                        patch("enrich_quality_stats.source_version_from_commit", return_value="4.10.1-live.1"), \
+                        patch.object(loc, "fetch_bytes", side_effect=AssertionError("unexpected external request")), \
                         patch.object(loc, "build_snapshot", return_value=candidate) as build, \
                         patch.object(loc, "validate_snapshot"):
                     result, changed = loc.refresh_snapshot("4.10.2-live.12881860")
@@ -292,7 +332,7 @@ class OfficialLocalizationTests(unittest.TestCase):
         fully_chinese = "Frontend_PU_Version=Alpha 4.10: Test\nitems_commodities_borase=波射石\n".encode()
         current = {}
 
-        def build(raw, labels, version, **kwargs):
+        def build(raw, version):
             return {"metadata": {"adapterVersion": loc.ADAPTER_VERSION,
                                  "sourceSha256": hashlib.sha256(raw).hexdigest(),
                                  "importedAt": "preserved"},
@@ -303,9 +343,7 @@ class OfficialLocalizationTests(unittest.TestCase):
             with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
                     patch.object(loc, "load_snapshot", return_value=current), \
                     patch.object(loc, "read_github_source", return_value=(raw, {})), \
-                    patch.object(loc, "fetch_bytes", return_value=b"{}"), \
-                    patch("enrich_quality_stats.source_sha_from_commit", return_value="a" * 40), \
-                    patch("enrich_quality_stats.source_version_from_commit", return_value="4.10.1-live.1"), \
+                    patch.object(loc, "fetch_bytes", side_effect=AssertionError("unexpected external request")), \
                     patch.object(loc, "build_snapshot", side_effect=build), \
                     patch.object(loc, "validate_snapshot"):
                 current, changed = loc.refresh_snapshot("4.10.2-live.12881860")
