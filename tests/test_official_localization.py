@@ -15,6 +15,17 @@ import official_localization as loc
 
 
 class OfficialLocalizationTests(unittest.TestCase):
+    def test_reward_uses_vehicle_identity_and_keeps_armor_paint(self):
+        names = loc.OfficialNames({"entries": {
+            "vehicle_name_test": {"domain": "vehicle", "english": "Test", "chinese": "飞船"},
+            "item_name_test": {"domain": "item", "english": "Test", "chinese": "物品"},
+            "item_name_core": {"domain": "item", "english": "Monolith Core Shadowflux", "chinese": "巨石 胸甲 影流"},
+        }})
+        rewards = [{"name": "Test", "itemType": "vehicle"}, {"name": "Monolith Armor Core Shadowflux"}]
+        names.apply_index({"missionRewards": {"missions": {"m": {"items": rewards}}}})
+        self.assertEqual([r["nameZh"] for r in rewards], ["飞船", "巨石 胸甲 影流"])
+        self.assertIsNone(names.resolve("Monolith Armor Core Green", "item"))
+
     def test_explicit_variant_over_tag_and_conflicting_labels_abstain(self):
         names = loc.OfficialNames({"entries": {
             "item_name_base": {"english": "Frame Green", "chinese": "绿色框架", "domain": "item"},

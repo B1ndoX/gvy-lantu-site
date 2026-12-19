@@ -184,7 +184,8 @@ def domain(key: str) -> str:
         return "material"
     if key.startswith("manufacturer_name"):
         return "manufacturer"
-    if key.startswith(("item_name", "item_mining_")) or (key.startswith(("nozzle_", "item_fuelnozzle_")) and key.endswith("_name")):
+    if key.startswith(("item_name", "item_mining_")) or (
+            key.startswith(("nozzle_", "item_fuelnozzle_", "itemgathering_")) and key.endswith("_name")):
         return "item"
     if key.startswith("vehicle_name"):
         return "vehicle"
@@ -375,7 +376,7 @@ class OfficialNames:
             return exact
         if self.by_name.get(("item", name)):
             return None
-        tag = record.get("tag", "").casefold()
+        tag = (record.get("tag") or "").casefold()
         keys = set()
         if tag.startswith("bp_craft_"):
             stem = tag.removeprefix("bp_craft_")
@@ -391,8 +392,7 @@ class OfficialNames:
             if entry["english"] and entry["english"].casefold() != name.casefold():
                 continue
             value = clean_label(entry["chinese"], name, group="item")
-            if value and (not re.search(r"[\u3400-\u9fff]", prior.get("name", ""))
-                          or re.search(r"[\u3400-\u9fff]", value)):
+            if value:
                 matches[value] = key
         if len(matches) == 1:
             return next(iter(matches.items()))
@@ -420,6 +420,9 @@ class OfficialNames:
                 value = clean_label(value, name, group=group)
             return (value, key.casefold()) if value else None
         matches = self.by_name.get((group, name), [])
+        if group == "item" and not matches and name.startswith("Monolith Armor "):
+            # SCMDB includes the category before the body part; keep slot and paint exact.
+            matches = self.by_name.get((group, name.replace("Monolith Armor ", "Monolith ", 1)), [])
         if group == "item":
             full_names = [(entry_key, entry) for entry_key, entry in matches
                           if not entry_key.removesuffix(",p").endswith("_short")]
@@ -620,7 +623,8 @@ class OfficialNames:
                 assign_mission_title(intro)
             for reward in mission.get("items") or []:
                 for item in reward_items(reward):
-                    assign(item, "nameZh", item.get("name", ""), "item")
+                    group = "vehicle" if item.get("itemType") == "vehicle" else "item"
+                    assign(item, "nameZh", item.get("name", ""), group)
         metadata = self.snapshot.get("metadata") or {}
         index.setdefault("localization", {})["nasOfficial"] = {
             key: metadata[key] for key in ("sourceSha256", "sourceVersionLabel", "versionPrecision", "exactBuildVerified", "adapterVersion", "sourcePolicy")
