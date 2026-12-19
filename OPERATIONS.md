@@ -27,6 +27,8 @@ python3 -m http.server 8002 --bind 127.0.0.1 --directory dist
 
 ### 业务或数据发布门禁
 
+汉化更新核对 NAS 同一提交、系列与哈希，不再检查外部英文标签服务。核实同身份中文连续性、冲突回退、任务变量、蓝图与矿点一致；核对本版 adapterVersion 和来源哈希，同版换包或适配器升级自动重建，无变化保留时间戳。
+
 ```bash
 python3 -m unittest discover -s tests -v
 node --test tests/*.test.mjs

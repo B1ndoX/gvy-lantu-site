@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
-from official_localization import apply_pending_names, apply_verified_names
+from official_localization import apply_fallback_names, apply_verified_names
 
 
 MANUFACTURERS = {
@@ -717,14 +717,17 @@ def main() -> int:
         type=Path,
         default=Path(__file__).resolve().parents[1] / "data" / "flowcld-blueprint-calibration.json",
     )
-    parser.add_argument("--pending-previous", type=Path)
+    parser.add_argument("--previous", type=Path)
+    parser.add_argument("--pending", action="store_true")
     args = parser.parse_args()
     index = load_json(args.index, {})
     local_names = load_names(args.bot_assets, args.local_names)
     flowcld_calibration = load_flowcld_calibration(args.flowcld_calibration)
     apply(index, local_names, flowcld_calibration, args.bot_assets)
-    if args.pending_previous:
-        apply_pending_names(index, json.loads(args.pending_previous.read_text(encoding="utf-8")))
+    if args.previous:
+        apply_fallback_names(index, json.loads(args.previous.read_text(encoding="utf-8")))
+    if args.pending:
+        index.setdefault("localization", {})["pendingOfficial"] = True
         print("Official localization pending; applied identity-checked display fallbacks")
         report = {"changes": [], "unresolved": []}
     else:

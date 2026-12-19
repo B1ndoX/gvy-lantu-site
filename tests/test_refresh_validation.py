@@ -25,7 +25,7 @@ class RefreshValidationTests(unittest.TestCase):
             self.assertEqual(localization_for_refresh(pending, live), (None, False))
             with self.assertRaises(LocalizationPending):
                 localization_for_refresh({"version": live}, live)
-        ready = {"metadata": {"sourceSha256": "a" * 64, "englishKeyCommit": "c" * 40}}
+        ready = {"metadata": {"sourceSha256": "a" * 64, "adapterVersion": 7}}
         with patch("refresh_blueprint_data.refresh_snapshot", return_value=(ready, False)):
             self.assertEqual(localization_for_refresh(pending, live), (ready, True))
             verified = {"version": live, "localization": {"nasOfficial": ready["metadata"]}}
