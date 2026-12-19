@@ -18,7 +18,7 @@ from typing import Any
 from scmdb_versions import is_live_version, select_latest_live_version, version_sort_key
 from build_data import fetch_json, reward_items, validate_mission_rewards
 from scmdb_item_stats import validate_item_stats
-from official_localization import SNAPSHOT, refresh_snapshot
+from official_localization import SNAPSHOT, LocalizationPending, refresh_snapshot
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -218,9 +218,19 @@ def mission_coverage(index: dict[str, Any]) -> dict[str, int]:
                 has_missions = True
         records_with_missions += has_missions
     rewards = (index.get("missionRewards") or {}).get("missions") or {}
+    # Synthetic IDs count repeated contract rows, not distinct locations.
+    places = set()
+    for identity, place in ((index.get("missionRewards") or {}).get("locations") or {}).items():
+        parts = identity.rsplit(":", 2)
+        if len(parts) == 3 and parts[1] in {"location", "property", "tag"} and parts[2].isdigit():
+            places.add((parts[1], place.get("system"), place.get("name"), place.get("type")))
+        else:
+            places.add(identity)
     return {"contracts": len(missions), "pools": len(pools), "blueprints": records_with_missions,
             "conditions": sum(any(key in (detail.get("requirements") or {}) for key in ("canBeShared", "minStanding", "crimeStat")) for detail in rewards.values()),
-            "locations": len((index.get("missionRewards") or {}).get("locations") or {}),
+            "locations": len(places),
+            **{field: sum(bool((detail.get("requirements") or {}).get(field)) for detail in rewards.values())
+               for field in ("acceptLocations", "missionLocations", "regions")},
             "itemRewards": sum(len(reward_items(reward)) for detail in rewards.values()
                                for reward in detail.get("items") or [])}
 
@@ -352,6 +362,21 @@ def same_blueprint_content(candidate: dict, current: dict) -> bool:
     return bool(current.get("dataUpdatedAt")) and {**candidate, "dataUpdatedAt": current["dataUpdatedAt"]} == current
 
 
+def localization_for_refresh(current: dict, latest_version: str) -> tuple[dict | None, bool]:
+    localization = current.get("localization") or {}
+    try:
+        snapshot, changed = refresh_snapshot(latest_version)
+    except (LocalizationPending, OSError) as error:
+        if current.get("version") == latest_version and not localization.get("pendingOfficial"):
+            raise
+        print(f"::warning::Official localization pending for {latest_version}: {type(error).__name__}: {error}")
+        return None, False
+    applied = localization.get("nasOfficial") or {}
+    return snapshot, changed or bool(localization.get("pendingOfficial")) or any(
+        applied.get(key) != snapshot["metadata"].get(key)
+        for key in ("sourceSha256", "englishKeyCommit"))
+
+
 def refresh(force: bool) -> bool:
     current = load_json(DATA_DIR / "blueprint-index.json", {})
     current_version = str(current.get("version") or "")
@@ -362,9 +387,8 @@ def refresh(force: bool) -> bool:
         raise RuntimeError(
             f"refusing LIVE rollback from {current_version} to stale manifest version {latest_version}"
         )
-    official_snapshot, snapshot_changed = refresh_snapshot(latest_version)
-    applied_hash = ((current.get("localization") or {}).get("nasOfficial") or {}).get("sourceSha256")
-    force = force or snapshot_changed or applied_hash != official_snapshot["metadata"]["sourceSha256"]
+    official_snapshot, snapshot_changed = localization_for_refresh(current, latest_version)
+    force = force or snapshot_changed
     force = force or (current.get("sourcePolicy") or {}).get("schemaVersion") != 1
     try:
         validate_mission_rewards(current)
@@ -398,7 +422,8 @@ def refresh(force: bool) -> bool:
         official_assets = tmp / "official-localization"
         shutil.copytree(OFFICIAL_LOCALIZATION_ASSETS, official_assets)
         staged_snapshot = official_assets / "localization/starcitizen" / SNAPSHOT.name
-        write_json_compact(staged_snapshot, official_snapshot)
+        if official_snapshot is not None:
+            write_json_compact(staged_snapshot, official_snapshot)
 
         copy_if_exists(DATA_DIR / "google-translate-cache.json", google_cache)
         copy_if_exists(DATA_DIR / "flowcld-blueprint-calibration.json", flowcld)
@@ -442,6 +467,7 @@ def refresh(force: bool) -> bool:
                 str(local_names),
                 "--flowcld-calibration",
                 str(flowcld),
+                *(["--pending-previous", str(DATA_DIR / "blueprint-index.json")] if official_snapshot is None else []),
             ]
         )
         annotate_localization_metadata(index_path)
@@ -450,8 +476,10 @@ def refresh(force: bool) -> bool:
         annotate_refresh_metadata(index_path, latest_version, completed_at)
         validate_index(index_path, latest_version, previous=current)
 
-        outputs = [(staged_snapshot, SNAPSHOT), (google_cache, DATA_DIR / google_cache.name),
+        outputs = [(google_cache, DATA_DIR / google_cache.name),
                    (flowcld, DATA_DIR / flowcld.name), (local_names, DATA_DIR / local_names.name)]
+        if official_snapshot is not None:
+            outputs.append((staged_snapshot, SNAPSHOT))
         if same_blueprint_content(load_json(index_path, {}), current):
             print("Verified unchanged blueprint content; retaining timestamp.")
         else:

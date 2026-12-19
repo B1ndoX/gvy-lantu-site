@@ -74,12 +74,13 @@ jobs:
 
       - name: Refresh mineral distributions and signals if needed
         id: mineral_locations
+        if: steps.blueprint_refresh.outcome == 'success'
         continue-on-error: true
         run: python scripts/refresh_mineral_locations.py
 
       - name: Restore failed mining group
         if: steps.mineral_locations.outcome == 'failure'
-        run: git restore --source=HEAD --worktree -- data/mineral-locations.json
+        run: git restore --source=HEAD --worktree -- data/mineral-locations.json data/blueprint-index.json data/google-translate-cache.json data/flowcld-blueprint-calibration.json data/local-polish-names.json data/official-localization/localization/starcitizen/nas-keyed-names.json
 
       - name: Validate production build
         run: |

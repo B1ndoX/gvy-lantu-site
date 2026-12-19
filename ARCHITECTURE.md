@@ -35,6 +35,9 @@
 
 ## 官方中文与命名
 
+- 中文源或英文键桥系列尚未跟上、拉取暂不可用时，切版可标记 `localization.pendingOfficial`，不能标记本版已官方校准。只继承同蓝图 ID 与原名、同任务 ID 与标题模板/参数、同类型和唯一材料名等匹配的展示文本；不带入旧玩法字段。无可信译名保留原名。已正式校准的同一版本不自动降级。
+- 保留原始键，匹配允许末尾 `,P` 标记差异，冲突拒绝；不擅自移除未知标记。损坏输入、哈希或覆盖校验失败仍须报错。
+
 - 优先级：NAS 官方中文精确 key 派生结果，旧中文/FlowCLD 精确 ID 回退，Google 翻译缓存。最终应用官方中文，机器翻译不能覆盖；前端优先已验证材料 `nameZh`，不是硬编码旧表。
 - 权威只读输入为 NAS `starcitizen-shared-input/localization/data/localization/chinese_(simplified)/global.ini`；旧 Documents/data 不再权威。CI 从 `nas-localization` 同一个不可变 commit 取 `source.json` 和 `global.ini.gz`，验证 schema、路径、原始长度、解压 SHA256、版本标签与系列。本地经已有 NAS 只读连接核对 hash；发布器、凭据及其调度归其他项目，不由本站修改。
 - 只允许当前官方增强中文或完全中文。历史英文优先中英包只供诊断/拒绝回归，不能恢复为生产/降级源。按真实命名值结构判断，不固定包 hash、版本、名称或日期；普通英文原名/品牌型号、中文优先注释、有意双语地点仍合法。

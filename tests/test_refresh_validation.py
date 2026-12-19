@@ -4,17 +4,45 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from refresh_blueprint_data import validate_flowcld_calibration, validate_index, validate_mission_coverage
+from refresh_blueprint_data import localization_for_refresh, validate_flowcld_calibration, validate_index, validate_mission_coverage
+from official_localization import LocalizationPending
 from build_data import MISSION_REWARDS_SCHEMA
 
 
 class RefreshValidationTests(unittest.TestCase):
+    def test_transition_retries_localization_and_never_downgrades_verified_data(self):
+        live = "5.0.0-live.1"
+        pending = {"version": live, "localization": {"pendingOfficial": True}}
+        with patch("refresh_blueprint_data.refresh_snapshot", side_effect=LocalizationPending("late")):
+            self.assertEqual(localization_for_refresh({"version": "4.10.3-live.1"}, live), (None, False))
+            self.assertEqual(localization_for_refresh(pending, live), (None, False))
+            with self.assertRaises(LocalizationPending):
+                localization_for_refresh({"version": live}, live)
+        ready = {"metadata": {"sourceSha256": "a" * 64, "englishKeyCommit": "c" * 40}}
+        with patch("refresh_blueprint_data.refresh_snapshot", return_value=(ready, False)):
+            self.assertEqual(localization_for_refresh(pending, live), (ready, True))
+            verified = {"version": live, "localization": {"nasOfficial": ready["metadata"]}}
+            self.assertEqual(localization_for_refresh(verified, live), (ready, False))
+        with patch("refresh_blueprint_data.refresh_snapshot", side_effect=RuntimeError("bad hash")):
+            with self.assertRaisesRegex(RuntimeError, "bad hash"):
+                localization_for_refresh(pending, live)
+
+    def test_location_guard_counts_places_and_contract_reach_separately(self):
+        place = {"name": "Station", "system": "Pyro", "type": "Station"}
+        old = {"missionRewards": {"locations": {"a:property:0": place, "b:property:0": place}}}
+        new = {"missionRewards": {"locations": {"c:property:0": place}}}
+        validate_mission_coverage(new, old)
+        old["missionRewards"]["missions"] = {"a": {"requirements": {"acceptLocations": ["a:property:0"]}}}
+        with self.assertRaisesRegex(RuntimeError, "acceptLocations"):
+            validate_mission_coverage(new, old)
+
     def write_index(self, payload: dict) -> Path:
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
