@@ -50,6 +50,10 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn('git revert --no-edit "${{ steps.commit_refresh.outputs.commit_sha }}"', self.workflow)
 
     def test_backup_upload_includes_hidden_directory_with_two_week_retention(self) -> None:
+        self.assertIn("id: mineral_locations\n        if: steps.blueprint_refresh.outcome == 'success'", self.workflow)
+        rollback = self.workflow.split("Restore failed mining group")[1].split("- name:")[0]
+        for path in ("blueprint-index.json", "mineral-locations.json", "nas-keyed-names.json"):
+            self.assertIn(path, rollback)
         upload = self.workflow.split("- name: Upload data backup", 1)[1].split("- name:", 1)[0]
         self.assertIn("path: .data-backups/", upload)
         self.assertIn("include-hidden-files: true", upload)

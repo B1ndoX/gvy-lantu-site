@@ -45,9 +45,23 @@ def build_candidate(current: dict, synced_at: datetime, mining: dict | None = No
     candidate = {"metadata": {"schemaVersion": SCHEMA_VERSION, "source": "SCMDB", "sourceUrl": url,
                               "sourceVersion": version, "signalSourceVersion": version,
                               "retrievedAt": synced_at.isoformat()}, "materials": materials}
-    official = load_snapshot()
-    validate_snapshot(official, version)
-    OfficialNames(official).apply_minerals(candidate)
+    if (index.get("localization") or {}).get("pendingOfficial"):
+        translations = {option["name"]: option["nameZh"] for record in index["records"]
+                        for tier in record.get("tiers", []) for slot in tier.get("slots", [])
+                        for option in slot.get("options", []) if option.get("nameZh")}
+        for name, material in materials.items():
+            prior = current.get("materials", {}).get(name, {})
+            material["nameZh"] = translations.get(name) or prior.get("nameZh") or name
+            for group, rows in material["locations"].items():
+                old = {r["id"]: r for r in prior.get("locations", {}).get(group, [])}
+                for row in rows:
+                    before = old.get(row["id"], {})
+                    if before.get("en") == row.get("en") and before.get("zh"):
+                        row["zh"] = before["zh"]
+    else:
+        official = load_snapshot()
+        validate_snapshot(official, version)
+        OfficialNames(official).apply_minerals(candidate)
     for material in materials.values():
         for rows in material["locations"].values():
             for entry in rows:

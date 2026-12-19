@@ -25,7 +25,7 @@ LABEL_URL = f"https://raw.githubusercontent.com/StarCitizenWiki/scunpacked-data/
 SOURCE_REPO = "B1ndoX/gvy-lantu-site"
 SOURCE_BRANCH = "nas-localization"
 MAX_SOURCE_BYTES = 20 * 1024 * 1024
-ADAPTER_VERSION = 5
+ADAPTER_VERSION = 6
 SOURCE_POLICY = "nas-chinese-only-v1"
 MISSION_TOKEN = re.compile(r"~mission\(([^()\r\n]+)\)", re.IGNORECASE)
 MISSION_PLACEHOLDERS = {"LOCATION": "地点", "TARGET": "目标", "SHIP": "飞船", "OBJECTS": "目标物体", "CLAIM": "编号"}
@@ -48,6 +48,10 @@ def fetch_bytes(url: str, limit: int = MAX_SOURCE_BYTES) -> bytes:
             time.sleep(2 * (attempt + 1))
 
 
+class LocalizationPending(RuntimeError):
+    """A language source has not caught up with the gameplay series."""
+
+
 def read_github_source(version: str) -> tuple[bytes, dict]:
     ref = json.loads(fetch_bytes(f"https://api.github.com/repos/{SOURCE_REPO}/git/ref/heads/{SOURCE_BRANCH}"))
     commit = (ref.get("object") or {}).get("sha", "")
@@ -62,12 +66,12 @@ def read_github_source(version: str) -> tuple[bytes, dict]:
             or not 0 < manifest["byteLength"] <= MAX_SOURCE_BYTES):
         raise RuntimeError("invalid NAS source manifest")
     if series(manifest.get("versionLabel", "")) != series(version):
-        raise RuntimeError("NAS source manifest series does not match selected LIVE")
+        raise LocalizationPending("NAS source manifest series does not match selected LIVE")
     with gzip.GzipFile(fileobj=io.BytesIO(fetch_bytes(f"{base}/global.ini.gz"))) as stream:
         raw = stream.read(MAX_SOURCE_BYTES + 1)
     if len(raw) != manifest["byteLength"] or hashlib.sha256(raw).hexdigest() != manifest["sha256"]:
         raise RuntimeError("NAS source byte length or SHA256 mismatch; keeping verified cache")
-    if parse_ini(raw).get("frontend_pu_version") != manifest["versionLabel"]:
+    if keyed_value(parse_ini(raw), "frontend_pu_version") != manifest["versionLabel"]:
         raise RuntimeError("NAS source version label differs from manifest")
     print(f"NAS input verified at {commit}: {manifest['sha256']}")
     return raw, {"inputCommit": commit, "sourceUpdatedAt": manifest.get("sourceUpdatedAt", "")}
@@ -80,6 +84,11 @@ def series(version: str) -> str:
     return match[1]
 
 
+def keyed_value(entries: dict, key: str):
+    base = key.casefold().removesuffix(",p")
+    return entries.get(key.casefold(), entries.get(base, entries.get(base + ",p", "")))
+
+
 def parse_ini(raw: bytes) -> dict[str, str]:
     entries = {}
     for line in raw.decode("utf-8-sig").splitlines():
@@ -87,7 +96,8 @@ def parse_ini(raw: bytes) -> dict[str, str]:
             continue
         key, value = line.split("=", 1)
         key = key.strip().casefold()
-        if key in entries and entries[key] != value.strip():
+        base = key.removesuffix(",p")
+        if any(k in entries and entries[k] != value.strip() for k in (base, base + ",p")):
             raise RuntimeError(f"conflicting localization key: {key}")
         entries[key] = value.strip()
     return entries
@@ -173,7 +183,7 @@ def clean_label(text: str, english: str, *, group: str = "other") -> str:
 
 
 def domain(key: str) -> str:
-    key = key.casefold()
+    key = key.casefold().removesuffix(",p")
     if key.startswith("items_commodities_"):
         return "material"
     if key.startswith("manufacturer_name"):
@@ -203,7 +213,7 @@ def validate_chinese_source(chinese: dict, labels: dict) -> dict[str, int]:
                 or not english.strip() or len(english) > 160 or "\n" in english or "\\n" in english):
             continue
         lines = [re.sub(r"</?EM\d+>", "", line, flags=re.IGNORECASE).strip()
-                 for line in chinese.get(key, "").replace("\\n", "\n").splitlines()]
+                 for line in keyed_value(chinese, key).replace("\\n", "\n").splitlines()]
         lines = [line for line in lines if line and not is_item_annotation(line)]
         if not lines or not any(re.search(r"[\u3400-\u9fff]", line) for line in lines):
             continue
@@ -217,7 +227,7 @@ def validate_chinese_source(chinese: dict, labels: dict) -> dict[str, int]:
 
 def build_snapshot(raw: bytes, labels: dict, version: str, *, label_commit: str = LABEL_COMMIT, label_version: str = LABEL_VERSION) -> dict:
     chinese = parse_ini(raw)
-    declared = chinese.get("frontend_pu_version", "")
+    declared = keyed_value(chinese, "frontend_pu_version")
     if series(declared) != series(version) or series(label_version) != series(version):
         raise RuntimeError("NAS/English-key bridge series does not match the selected LIVE; no files replaced")
     if len(chinese) < 70000:
@@ -231,7 +241,7 @@ def build_snapshot(raw: bytes, labels: dict, version: str, *, label_commit: str 
         if "\n" in english or "\\n" in english or "desc" in key:
             continue
         group = domain(key)
-        translated = clean_label(chinese.get(key, ""), english.strip(), group=group)
+        translated = clean_label(keyed_value(chinese, key), english.strip(), group=group)
         if translated:
             entries[key] = {"english": english.strip(), "chinese": translated, "domain": group}
     if sum(entry["domain"] == "item" for entry in entries.values()) < 7000:
@@ -297,6 +307,8 @@ def refresh_snapshot(version: str) -> tuple[dict, bool]:
         if remote_hash != hashlib.sha256(raw).hexdigest():
             raise RuntimeError("NAS localization changed during read; retry without replacing files")
         provenance = {}
+    if series(keyed_value(parse_ini(raw), "frontend_pu_version")) != series(version):
+        raise LocalizationPending("Chinese localization is not on the selected LIVE series")
     source_hash = hashlib.sha256(raw).hexdigest()
     if (isinstance(current_metadata, dict) and source_hash == current_metadata.get("sourceSha256")
             and current_metadata.get("adapterVersion") == ADAPTER_VERSION):
@@ -312,7 +324,7 @@ def refresh_snapshot(version: str) -> tuple[dict, bool]:
     label_commit = source_sha_from_commit(bridge)
     label_version = source_version_from_commit(bridge)
     if series(label_version) != series(version):
-        raise RuntimeError("English localization-key bridge series does not match selected LIVE")
+        raise LocalizationPending("English localization-key bridge series does not match selected LIVE")
     labels = json.loads(fetch_bytes(f"https://raw.githubusercontent.com/StarCitizenWiki/scunpacked-data/{label_commit}/labels.json").decode("utf-8-sig"))
     candidate = build_snapshot(raw, labels, version, label_commit=label_commit, label_version=label_version)
     candidate["metadata"].update(provenance)
@@ -331,7 +343,7 @@ class OfficialNames:
             self.by_name.setdefault((entry["domain"], entry["english"]), []).append((key, entry))
 
     def resolve(self, name: str, group: str = "other", key: str = "") -> tuple[str, str] | None:
-        if key and (entry := self.entries.get(key.casefold())) and entry["domain"] == group:
+        if key and (entry := keyed_value(self.entries, key)) and entry["domain"] == group:
             value = clean_label(entry["chinese"], entry["english"], group=group) if group == "material" else entry["chinese"]
             return value, key.casefold()
         matches = self.by_name.get((group, name), [])
@@ -362,7 +374,7 @@ class OfficialNames:
         return result
 
     def _resolve_mission_template(self, title: str, key: str, tokens: dict) -> tuple[str, str] | None:
-        entry = self.entries.get(key)
+        entry = keyed_value(self.entries, key)
         if not entry or entry["domain"] != "other":
             return None
         english, chinese = entry["english"], entry["chinese"]
@@ -371,7 +383,7 @@ class OfficialNames:
             if not isinstance(raw, str):
                 return None
             if raw.startswith("@"):
-                value = self.entries.get(raw.lstrip("@").casefold())
+                value = keyed_value(self.entries, raw.lstrip("@"))
                 if value and not MISSION_TOKEN.search(value["english"] + value["chinese"]):
                     values[token.casefold()] = (value["english"], value["chinese"])
             else:
@@ -478,7 +490,7 @@ class OfficialNames:
                     assign_mission_title(mission)
                     assign(mission, "factionZh", mission.get("faction", ""), "manufacturer")
                     faction_key = (mission.get("factionKey") or "").lstrip("@")
-                    faction_entry = self.entries.get(faction_key.casefold())
+                    faction_entry = keyed_value(self.entries, faction_key)
                     if faction_entry and faction_entry["english"].casefold() == mission.get("faction", "").casefold():
                         assign(mission, "factionZh", mission.get("faction", ""), "other", faction_key)
         from build_data import reward_items
@@ -522,6 +534,58 @@ class OfficialNames:
                         english = location.get(english_field, "")
                         if match := self.resolve(english, "location") or self.resolve(english):
                             location[field], location[field + "LocalizationKey"] = match
+
+
+def material_rows(record: dict):
+    for tier in record.get("tiers", []):
+        for slot in tier.get("slots", []):
+            yield from slot.get("options", [])
+    yield from (record.get("dismantle") or {}).get("outputs", [])
+
+
+def apply_pending_names(index: dict, previous: dict) -> None:
+    """Carry only display strings, never gameplay fields or current-source claims."""
+    records = {r["id"]: r for r in previous["records"]}
+    materials = {}
+    for prior_record in records.values():
+        for row in material_rows(prior_record):
+            if row.get("nameZh") and row.get("name"):
+                materials.setdefault((row.get("kind"), row["name"]), set()).add(row["nameZh"])
+    locations = (previous.get("missionRewards") or {}).get("locations", {})
+    for identity, row in (index.get("missionRewards") or {}).get("locations", {}).items():
+        prior = locations.get(identity, {})
+        if all(row.get(key) == prior.get(key) for key in ("name", "system", "type")):
+            for key in ("nameZh", "systemZh"):
+                if prior.get(key):
+                    row[key] = prior[key]
+    missions = {m["id"]: m for r in records.values() for s in r.get("sources", [])
+                for m in s.get("missions", []) if m.get("id")}
+    for record in index["records"]:
+        old = records.get(record["id"], {})
+        for row in material_rows(record):
+            matches = materials.get((row.get("kind"), row.get("name")), set())
+            if len(matches) == 1:
+                row.update(nameZh=next(iter(matches)), nameSource="previous-material")
+        zh = record.setdefault("zh", {})
+        prior = old.get("zh") or {}
+        if (old.get("name") == record["name"] and prior.get("name")
+                and prior.get("nameSource") not in {"google-polished", "english-original"}):
+            zh.update(name=prior["name"], nameSource="previous-blueprint-id")
+        elif zh.get("nameSource") not in {"flowcld-calibration", "starcitizen-localization"}:
+            zh.update(name=record["name"], nameSource="english-original")
+        if (record.get("manufacturer") and record["manufacturer"] == old.get("manufacturer")
+                and prior.get("manufacturer")):
+            zh.update(manufacturer=prior["manufacturer"], manufacturerSource="previous-blueprint-id")
+            record.setdefault("stats", {}).setdefault("zh", {})["manufacturerCode"] = prior["manufacturer"]
+        for source in record.get("sources", []):
+            for mission in source.get("missions", []):
+                before = missions.get(mission.get("id"), {})
+                if before.get("titleZh") and all(before.get(k) == mission.get(k)
+                                                  for k in ("title", "titleKey", "titleTokens")):
+                    mission.update(titleZh=before["titleZh"], titleZhSource="previous-mission-id")
+                if before.get("factionZh") and before.get("faction") == mission.get("faction"):
+                    mission["factionZh"] = before["factionZh"]
+    index.setdefault("localization", {})["pendingOfficial"] = True
 
 
 def apply_verified_names(index: dict, path: Path = SNAPSHOT) -> dict:

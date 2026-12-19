@@ -33,7 +33,10 @@ def fetch_json(url: str, attempts: int = 3) -> Any:
         request = urllib.request.Request(url, headers={"User-Agent": "GVY Lantu Site/1.0"})
         try:
             with urllib.request.urlopen(request, timeout=45) as response:
-                return json.loads(response.read().decode("utf-8"))
+                body = response.read().decode("utf-8-sig")
+                if body.lstrip().startswith("<"):
+                    raise RuntimeError(f"SCMDB returned HTML instead of JSON: {url}")
+                return json.loads(body)
         except Exception:
             if attempt == attempts:
                 raise

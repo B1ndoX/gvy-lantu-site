@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
-from official_localization import apply_verified_names
+from official_localization import apply_pending_names, apply_verified_names
 
 
 MANUFACTURERS = {
@@ -717,12 +717,18 @@ def main() -> int:
         type=Path,
         default=Path(__file__).resolve().parents[1] / "data" / "flowcld-blueprint-calibration.json",
     )
+    parser.add_argument("--pending-previous", type=Path)
     args = parser.parse_args()
     index = load_json(args.index, {})
     local_names = load_names(args.bot_assets, args.local_names)
     flowcld_calibration = load_flowcld_calibration(args.flowcld_calibration)
     apply(index, local_names, flowcld_calibration, args.bot_assets)
-    report = apply_verified_names(index, args.bot_assets / "localization/starcitizen/nas-keyed-names.json")
+    if args.pending_previous:
+        apply_pending_names(index, json.loads(args.pending_previous.read_text(encoding="utf-8")))
+        print("Official localization pending; applied identity-checked display fallbacks")
+        report = {"changes": [], "unresolved": []}
+    else:
+        report = apply_verified_names(index, args.bot_assets / "localization/starcitizen/nas-keyed-names.json")
     print(f"NAS keyed calibration: {len(report['changes'])} field changes; {len(report['unresolved'])} distinct labels without an unambiguous key")
     for change in report["changes"][:40]:
         print(json.dumps(change, ensure_ascii=False))

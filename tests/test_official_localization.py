@@ -15,6 +15,26 @@ import official_localization as loc
 
 
 class OfficialLocalizationTests(unittest.TestCase):
+    def test_p_flag_is_optional_but_unknown_flags_are_not_aliases(self):
+        raw = b"Frontend_PU_Version,P=5.0\nitem_name_a,P=A\nitem_name_b=B\nkey,X=unknown"
+        data = loc.parse_ini(raw)
+        self.assertEqual(loc.keyed_value(data, "frontend_pu_version"), "5.0")
+        self.assertEqual(loc.keyed_value(data, "item_name_a"), "A")
+        self.assertEqual(loc.keyed_value(data, "item_name_b,p"), "B")
+        self.assertFalse(loc.keyed_value(data, "key"))
+        with self.assertRaisesRegex(RuntimeError, "conflicting"):
+            loc.parse_ini(raw + b"\nitem_name_b,P=other")
+
+    def test_pending_translation_cannot_copy_gameplay_or_renamed_products(self):
+        old = {"records": [{"id": "a", "name": "A", "zh": {"name": "甲", "nameSource": "nas-official-key"},
+                            "stats": {"size": 1}}, {"id": "b", "name": "B", "zh": {"name": "乙"}}]}
+        new = {"records": [{"id": "a", "name": "A", "stats": {"size": 2}},
+                           {"id": "b", "name": "C"}, {"id": "c", "name": "A"}]}
+        loc.apply_pending_names(new, old)
+        self.assertEqual([r["zh"]["name"] for r in new["records"]], ["甲", "C", "A"])
+        self.assertEqual(new["records"][0]["stats"], {"size": 2})
+        self.assertEqual(new["localization"], {"pendingOfficial": True})
+
     def source(self):
         raw = b"Frontend_PU_Version=4.10: Test\nitem_name_test=Test\n"
         return raw, {"schemaVersion": 1, "sourcePath": loc.NAS_PATH,
