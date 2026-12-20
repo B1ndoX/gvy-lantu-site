@@ -1740,6 +1740,7 @@ function recordSearchText(record) {
   const fields = [
     record.name,
     recordName(record),
+    ...(record.zh?.nameAliases || []),
     record.category.id,
     record.category.label,
     record.type,

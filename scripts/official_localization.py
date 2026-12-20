@@ -21,7 +21,7 @@ NAS_PATH = "/volume1/docker/starcitizen-shared-input/localization/data/localizat
 SOURCE_REPO = "B1ndoX/gvy-lantu-site"
 SOURCE_BRANCH = "nas-localization"
 MAX_SOURCE_BYTES = 20 * 1024 * 1024
-ADAPTER_VERSION = 7
+ADAPTER_VERSION = 8
 SOURCE_POLICY = "nas-chinese-only-v1"
 MISSION_TOKEN = re.compile(r"~mission\(([^()\r\n]+)\)", re.IGNORECASE)
 MISSION_PLACEHOLDERS = {"LOCATION": "地点", "TARGET": "目标", "SHIP": "飞船", "OBJECTS": "目标物体", "CLAIM": "编号"}
@@ -185,7 +185,8 @@ def domain(key: str) -> str:
     if key.startswith("manufacturer_name"):
         return "manufacturer"
     if key.startswith(("item_name", "item_mining_")) or (
-            key.startswith(("nozzle_", "item_fuelnozzle_", "itemgathering_")) and key.endswith("_name")):
+            key.startswith(("nozzle_", "item_fuelnozzle_", "itemgathering_", "item_scraper_",
+                            "item_cargo_shipmining_pod_")) and key.endswith("_name")):
         return "item"
     if key.startswith("vehicle_name"):
         return "vehicle"
@@ -361,6 +362,79 @@ class OfficialNames:
                 if match:
                     self.suffixes.setdefault(match[1].casefold(), []).append(key)
 
+    def equipment_description(self, record: dict) -> str:
+        """Only describe unnamed equipment; a hull suffix is not a product name."""
+        kind = record.get("type")
+        if kind not in ("cooler", "radar") or record.get("name") != "Unnamed blueprint":
+            return ""
+        tag = (record.get("tag") or "").casefold()
+        stem = tag.removesuffix("_scitem").removesuffix("_temp")
+        match = re.fullmatch(r"bp_craft_(cool|radr)_(?:[a-z]+_)?s(\d+)_(?:[a-z]+_)?([a-z]+)", stem)
+        if not match or match[1] != {"cooler": "cool", "radar": "radr"}[kind]:
+            return ""
+        size = int(match[2])
+        stats = record.get("stats") or {}
+        if (record.get("subtype") != f"size{size}" or stats.get("size") not in (None, size)
+                or stats.get("attachType") not in (None, "", kind.title())):
+            return ""
+        ships = {v["chinese"] for k, v in self.entries.items() if v["domain"] == "vehicle"
+                 and re.fullmatch(r"vehicle_name[a-z]+_" + match[3] + r"_short(?:,p)?", k)
+                 and re.search(r"[\u3400-\u9fff]", v["chinese"])}
+        if len(ships) != 1 or not any(
+                k.removesuffix(",p").endswith("_" + match[3]) and v["domain"] == "vehicle"
+                and v["english"].casefold().split()[-1:] == [match[3]]
+                for k, v in self.entries.items()):
+            return ""
+        return f"{'冷却器' if kind == 'cooler' else '雷达'}（S{size} {ships.pop()}）"
+
+    def identity_product(self, record: dict, name: str) -> tuple[str, str] | None:
+        tag = (record.get("tag") or "").casefold()
+        if not tag.startswith("bp_"):
+            return None
+        stem = tag.removeprefix("bp_").removeprefix("craft_").removesuffix("_scitem")
+        stats = record.get("stats") or {}
+        size, mount = stats.get("size"), stats.get("attachType")
+        keys = ["item_name" + stem, "item_name_" + stem]
+        if mount == "WeaponMining" and size == 0:
+            if stem == "mining_laser_grin_arbor_s0" and name == "Arbor MHV Mining Laser":
+                keys.append("item_mining_mininglaser_greycat_default_s0")
+            if stem == "mining_laser_thcn_helix_s0" and name == "S0 Helix":
+                keys.append("item_namemining_head_s00_helix_scitem")
+        matches = {}
+        for key in keys:
+            if key not in self.entries:
+                key += ",p"
+            entry = self.entries.get(key)
+            if not entry or entry["domain"] != "item":
+                continue
+            en = entry["english"]
+            value = clean_label(entry["chinese"], name, group="item")
+            if not value:
+                continue
+            valid = en == name
+            if not en:
+                maker = str(stats.get("manufacturerCode")).lower()
+                valid = (mount == "QuantumDrive" and isinstance(size, int)
+                         and stem == f"qdrv_{maker}_s{size:02}_{name.lower()}" and entry["chinese"].endswith(name))
+                if key.startswith(("item_mining_mininglaser_", "item_namemining_head_")):
+                    valid = any(entry["chinese"].endswith(alias) for alias in item_name_aliases(name))
+            # Only accept known bilingual inconsistencies with independent variant evidence.
+            if mount == "WeaponGun" and isinstance(size, int):
+                if stem == f"hrst_laserscattergun_s{size}" and name == f"Dominance-{size} Scattergun":
+                    valid |= en == f"Dominance-{size}" and value.startswith(f"统治-{size} ")
+                if stem == f"klwe_laserrepeater_s{size}" and re.fullmatch(r"CF-\d+ \w+ Repeater", name):
+                    model = name.split()[0]
+                    valid |= (en == f"{model} Bulldog Repeater" and value.startswith(model + " ")
+                              and value == record.get("zh", {}).get("name")
+                              and record.get("zh", {}).get("nameSource") == "previous-blueprint-id")
+            if mount == "Char_Armor_Helmet" and re.fullmatch(r"fta_medium_helmet_\d+_\d+_\d+", stem):
+                valid |= (name.startswith("Strata Helmet ") and en == name.replace("Strata ", "Ambrose ", 1)
+                          and value.startswith("岩层 头盔 ") and value == record.get("zh", {}).get("name")
+                          and record.get("zh", {}).get("nameSource") == "previous-blueprint-id")
+            if valid:
+                matches[value] = key
+        return next(iter(matches.items())) if len(matches) == 1 else None
+
     def product(self, record: dict) -> tuple[str, str] | None:
         name = record.get("name", "").strip()
         if not name or name == "Unnamed blueprint":
@@ -374,6 +448,9 @@ class OfficialNames:
         exact = self.resolve(name, "item")
         if exact:
             return exact
+        identity = self.identity_product(record, name)
+        if identity:
+            return identity
         if self.by_name.get(("item", name)):
             return None
         tag = (record.get("tag") or "").casefold()
@@ -560,13 +637,29 @@ class OfficialNames:
 
         for record in index.get("records") or []:
             zh = record.setdefault("zh", {})
+            before = zh.get("name", "") if zh.get("nameSource") == "previous-blueprint-id" else ""
             product = self.product(record)
             if product and (not re.search(r"[\u3400-\u9fff]", zh.get("name", ""))
                             or re.search(r"[\u3400-\u9fff]", product[0])):
                 zh["name"], zh["nameLocalizationKey"] = product
                 zh.pop("previousNameKey", None)
+                zh["nameMatch"] = "exact" if self.resolve(record["name"], "item") == product else "identity"
+            elif description := self.equipment_description(record):
+                zh.update(name=description, nameSource="equipment-description")
             elif record.get("name"):
                 unresolved.add(("item", record["name"]))
+                if before:
+                    candidates = {k for alias in item_name_aliases(record["name"])
+                                  for k in self.suffixes.get(alias.casefold(), [])}
+                    candidates.update(k for k, _ in self.by_name.get(("item", record["name"]), []))
+                    stem = (record.get("tag") or "").casefold().removeprefix("bp_craft_").removesuffix("_scitem")
+                    candidates.update(k for k in ("item_name" + stem, "item_name_" + stem) if k in self.entries)
+                    if len(candidates) > 1 and any(
+                            clean_label(self.entries[k]["chinese"], record["name"], group="item") == before
+                            for k in candidates):
+                        zh["nameMatch"] = "multiple-retained"
+            if before and before != zh.get("name") and re.search(r"[\u3400-\u9fff]", before):
+                zh["nameAliases"] = list(dict.fromkeys([before, *zh.get("nameAliases", [])]))[:3]
             if zh.get("nameLocalizationKey"):
                 zh["nameSource"] = "nas-official-key"
             elif zh.get("nameSource") == "starcitizen-localization":
@@ -679,6 +772,8 @@ def apply_fallback_names(index: dict, previous: dict) -> None:
         if (old.get("name") == record["name"] and prior.get("name")
                 and prior.get("nameSource") not in {"google-polished", "english-original"}):
             zh.update(name=prior["name"], nameSource="previous-blueprint-id")
+            if prior.get("nameAliases"):
+                zh["nameAliases"] = prior["nameAliases"]
             prior_key = prior.get("nameLocalizationKey") or prior.get("previousNameKey")
             if prior_key:
                 zh["previousNameKey"] = prior_key

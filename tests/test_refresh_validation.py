@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from refresh_blueprint_data import localization_for_refresh, validate_flowcld_calibration, validate_index, validate_mission_coverage
-from official_localization import LocalizationPending
+from official_localization import ADAPTER_VERSION, LocalizationPending
 from build_data import MISSION_REWARDS_SCHEMA
 
 
@@ -25,11 +25,14 @@ class RefreshValidationTests(unittest.TestCase):
             self.assertEqual(localization_for_refresh(pending, live), (None, False))
             with self.assertRaises(LocalizationPending):
                 localization_for_refresh({"version": live}, live)
-        ready = {"metadata": {"sourceSha256": "a" * 64, "adapterVersion": 7}}
+        ready = {"metadata": {"sourceSha256": "a" * 64, "adapterVersion": ADAPTER_VERSION}}
         with patch("refresh_blueprint_data.refresh_snapshot", return_value=(ready, False)):
             self.assertEqual(localization_for_refresh(pending, live), (ready, True))
             verified = {"version": live, "localization": {"nasOfficial": ready["metadata"]}}
             self.assertEqual(localization_for_refresh(verified, live), (ready, False))
+            for change in ({"adapterVersion": ADAPTER_VERSION - 1}, {"sourceSha256": "b" * 64}):
+                stale = {"version": live, "localization": {"nasOfficial": {**ready["metadata"], **change}}}
+                self.assertEqual(localization_for_refresh(stale, live), (ready, True))
         with patch("refresh_blueprint_data.refresh_snapshot", side_effect=RuntimeError("bad hash")):
             with self.assertRaisesRegex(RuntimeError, "bad hash"):
                 localization_for_refresh(pending, live)
