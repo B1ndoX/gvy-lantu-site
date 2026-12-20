@@ -237,7 +237,9 @@ test("small task tails are shown directly, never hidden behind a two-row expansi
 test("search includes localized systems and the displayed task title", () => {
   const api = app();
   const text = api.recordSearchText({ name: "Radar", category: { id: "ship_component", label: "舰船组件" },
+    zh: { name: "雷达", nameAliases: ["旧称"] },
     stats: {}, sources: [{ missions: [{ title: "Defend [LOCATION]", systems: ["Nyx"] }] }] });
+  assert.match(text, /旧称/);
   assert.match(text, /尼克斯/);
   assert.match(text, /nyx/);
   assert.match(text, /defend\[地点\]/);

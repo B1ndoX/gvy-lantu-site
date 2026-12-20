@@ -15,6 +15,48 @@ import official_localization as loc
 
 
 class OfficialLocalizationTests(unittest.TestCase):
+    def test_product_domains_and_exact_entity_disambiguation(self):
+        for key in ("item_scraper_grin_large_name", "item_cargo_shipmining_pod_golem_btgl_name"):
+            self.assertEqual(loc.domain(key), "item")
+            self.assertNotEqual(loc.domain(key + "_desc"), "item")
+        names = loc.OfficialNames({"entries": {
+            "item_name_a": {"domain": "item", "english": "Pistol", "chinese": "甲手枪"},
+            "item_name_b": {"domain": "item", "english": "Pistol", "chinese": "乙手枪"},
+        }})
+        self.assertIsNone(names.product({"name": "Pistol", "tag": "BP_CRAFT_unknown"}))
+        record = {"id": "1", "name": "Pistol", "tag": "BP_CRAFT_a"}
+        previous = {"records": [dict(record, zh={"name": "乙手枪"})]}
+        for _ in range(2):
+            index = {"records": [record.copy()]}
+            loc.apply_fallback_names(index, previous)
+            names.apply_index(index)
+            zh = index["records"][0]["zh"]
+            self.assertEqual((zh["name"], zh["nameAliases"]), ("甲手枪", ["乙手枪"]))
+            previous = index
+
+    def test_conflicting_weapon_caption_requires_model_size_and_trusted_prior(self):
+        names = loc.OfficialNames({"entries": {"item_nameklwe_laserrepeater_s2": {
+            "domain": "item", "english": "CF-227 Bulldog Repeater", "chinese": "CF-227 獾 激光速射炮"}}})
+        record = {"name": "CF-227 Badger Repeater", "tag": "BP_CRAFT_KLWE_LaserRepeater_S2",
+                  "stats": {"size": 2, "attachType": "WeaponGun"},
+                  "zh": {"name": "CF-227 獾 激光速射炮", "nameSource": "previous-blueprint-id"}}
+        self.assertIsNotNone(names.product(record))
+        for change in ({"zh": {}}, {"stats": {"size": 3, "attachType": "WeaponGun"}},
+                       {"name": "CF-227 Badger Special Repeater"}, {"name": "CF-337 Panther Repeater"}):
+            self.assertIsNone(names.product({**record, **change}))
+
+    def test_unnamed_requires_consistent_type_size_and_hull(self):
+        names = loc.OfficialNames({"entries": {
+            "vehicle_nameaegs_javelin_short": {"domain": "vehicle", "english": "", "chinese": "标枪"},
+            "vehicle_nameaegs_javelin": {"domain": "vehicle", "english": "Aegis Javelin", "chinese": "圣盾 标枪"},
+        }})
+        record = {"name": "Unnamed blueprint", "type": "cooler", "subtype": "size4",
+                  "tag": "BP_CRAFT_COOL_AEGS_S04_Javelin_SCItem"}
+        self.assertEqual(names.equipment_description(record), "冷却器（S4 标枪）")
+        for change in ({"type": "radar"}, {"subtype": "size1"}, {"stats": {"size": 0}},
+                       {"name": "Named"}, {"tag": "BP_CRAFT_COOL_AEGS_S04_Other"}):
+            self.assertFalse(names.equipment_description({**record, **change}))
+
     def test_reward_uses_vehicle_identity_and_keeps_armor_paint(self):
         names = loc.OfficialNames({"entries": {
             "vehicle_name_test": {"domain": "vehicle", "english": "Test", "chinese": "飞船"},

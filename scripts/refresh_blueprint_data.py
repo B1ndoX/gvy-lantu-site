@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -378,6 +379,21 @@ def localization_for_refresh(current: dict, latest_version: str) -> tuple[dict |
         for key in ("sourceSha256", "adapterVersion"))
 
 
+def report_products(index: dict, previous: dict) -> None:
+    prior = {r["id"]: r for r in previous.get("records", [])}
+    counts = Counter()
+    for record in index.get("records", []):
+        zh = record.get("zh") or {}
+        status = zh.get("nameMatch") or zh.get("nameSource") or "unresolved"
+        counts[status] += 1
+        old = prior.get(record["id"], {})
+        if status not in ("exact", "identity", "nas-official-key") and (
+                old.get("name") != record.get("name") or old.get("zh") != zh):
+            print("Product fallback: " + json.dumps(
+                [record["id"], record.get("name"), zh.get("name"), status], ensure_ascii=False))
+    print("Product localization: " + json.dumps(counts, sort_keys=True))
+
+
 def refresh(force: bool) -> bool:
     current = load_json(DATA_DIR / "blueprint-index.json", {})
     current_version = str(current.get("version") or "")
@@ -398,6 +414,7 @@ def refresh(force: bool) -> bool:
         print("Mission/item-stat schema is missing or outdated; rebuilding the selected LIVE snapshot.")
         force = True
     if current_version == latest_version and not force:
+        report_products(current, current)
         with tempfile.TemporaryDirectory(prefix="gvy-compact-") as directory:
             target = DATA_DIR / "blueprint-index.json"
             staged = Path(directory) / target.name
@@ -477,12 +494,14 @@ def refresh(force: bool) -> bool:
         completed_at = datetime.now(timezone.utc)
         annotate_refresh_metadata(index_path, latest_version, completed_at)
         validate_index(index_path, latest_version, previous=current)
+        candidate = load_json(index_path, {})
+        report_products(candidate, current)
 
         outputs = [(google_cache, DATA_DIR / google_cache.name),
                    (flowcld, DATA_DIR / flowcld.name), (local_names, DATA_DIR / local_names.name)]
         if official_snapshot is not None:
             outputs.append((staged_snapshot, SNAPSHOT))
-        if same_blueprint_content(load_json(index_path, {}), current):
+        if same_blueprint_content(candidate, current):
             print("Verified unchanged blueprint content; retaining timestamp.")
         else:
             outputs.append((index_path, DATA_DIR / index_path.name))
