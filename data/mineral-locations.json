@@ -2,10 +2,10 @@
   "metadata": {
     "schemaVersion": 2,
     "source": "SCMDB",
-    "sourceUrl": "https://scmdb.net/data/mining_data-5.0.0-live.13468618.json",
-    "sourceVersion": "5.0.0-live.13468618",
-    "signalSourceVersion": "5.0.0-live.13468618",
-    "retrievedAt": "2026-12-19T23:11:53.642495+00:00"
+    "sourceUrl": "https://scmdb.net/data/mining_data-5.0.0-live.13486822.json",
+    "sourceVersion": "5.0.0-live.13486822",
+    "signalSourceVersion": "5.0.0-live.13486822",
+    "retrievedAt": "2026-12-24T13:45:06.214471+00:00"
   },
   "materials": {
     "Agricium": {
@@ -1022,7 +1022,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "艾格瑞金属",
       "nameLocalizationKey": "items_commodities_agricium"
     },
@@ -1718,7 +1718,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "铝",
       "nameLocalizationKey": "items_commodities_aluminum"
     },
@@ -3028,7 +3028,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "紫钠水晶",
       "nameLocalizationKey": "items_commodities_aphorite"
     },
@@ -3922,7 +3922,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "阿斯莱晶体",
       "nameLocalizationKey": "items_commodities_aslarite"
     },
@@ -4815,7 +4815,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "冰蓝珀",
       "nameLocalizationKey": "items_commodities_beradom"
     },
@@ -5670,7 +5670,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "绿柱石",
       "nameLocalizationKey": "items_commodities_beryl"
     },
@@ -6446,7 +6446,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "贝沙电气石",
       "nameLocalizationKey": "items_commodities_bexalite"
     },
@@ -7222,7 +7222,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "波射石",
       "nameLocalizationKey": "items_commodities_borase"
     },
@@ -7299,7 +7299,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "科力晶",
       "nameLocalizationKey": "items_commodities_carinite"
     },
@@ -7313,7 +7313,7 @@
       },
       "hasReliableLocations": false,
       "status": "unmapped",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "纯净科力晶",
       "nameLocalizationKey": "items_commodities_carinite_pure"
     },
@@ -8390,7 +8390,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "铜",
       "nameLocalizationKey": "items_commodities_copper"
     },
@@ -9086,7 +9086,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "刚玉",
       "nameLocalizationKey": "items_commodities_corundum"
     },
@@ -9100,7 +9100,7 @@
       },
       "hasReliableLocations": false,
       "status": "unmapped",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "德古尼斯藻根",
       "nameLocalizationKey": "items_commodities_degnousroot"
     },
@@ -10367,7 +10367,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "暗橄榄石",
       "nameLocalizationKey": "items_commodities_dolivine"
     },
@@ -10381,7 +10381,7 @@
       },
       "hasReliableLocations": false,
       "status": "unmapped",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "俄列斯泼",
       "nameLocalizationKey": "items_commodities_elespo"
     },
@@ -11294,7 +11294,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "熵瞬晶",
       "nameLocalizationKey": "items_commodities_feynmaline"
     },
@@ -12187,7 +12187,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "冰碛棉",
       "nameLocalizationKey": "items_commodities_glacosite"
     },
@@ -13001,7 +13001,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "金",
       "nameLocalizationKey": "items_commodities_gold"
     },
@@ -13900,7 +13900,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "哈丹水晶",
       "nameLocalizationKey": "items_commodities_hadanite"
     },
@@ -14937,7 +14937,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "火神石",
       "nameLocalizationKey": "items_commodities_hephaestanite"
     },
@@ -16081,7 +16081,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "铁",
       "nameLocalizationKey": "items_commodities_iron"
     },
@@ -16616,7 +16616,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "加纳石",
       "nameLocalizationKey": "items_commodities_janalite"
     },
@@ -17242,7 +17242,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "砬兰石",
       "nameLocalizationKey": "items_commodities_laranite"
     },
@@ -17346,7 +17346,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "林登金",
       "nameLocalizationKey": "items_commodities_lindinium"
     },
@@ -17534,7 +17534,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "欧拉特烃",
       "nameLocalizationKey": "items_commodities_ouratite"
     },
@@ -17548,7 +17548,7 @@
       },
       "hasReliableLocations": false,
       "status": "unmapped",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "水囊草",
       "nameLocalizationKey": "items_commodities_pouchweed"
     },
@@ -18364,7 +18364,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "压缩冰",
       "nameLocalizationKey": "items_commodities_pressurized_ice"
     },
@@ -19051,7 +19051,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "量子矿物",
       "nameLocalizationKey": "items_commodities_quantainium"
     },
@@ -19656,7 +19656,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "石英",
       "nameLocalizationKey": "items_commodities_quartz"
     },
@@ -19670,7 +19670,7 @@
       },
       "hasReliableLocations": false,
       "status": "unmapped",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "再生复合材料",
       "nameLocalizationKey": "items_commodities_type_rmc"
     },
@@ -19981,7 +19981,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "愈金",
       "nameLocalizationKey": "items_commodities_riccite"
     },
@@ -20040,7 +20040,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "萨达瑞晶",
       "nameLocalizationKey": "items_commodities_sadaryx"
     },
@@ -20099,7 +20099,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "烁迪银矿石",
       "nameLocalizationKey": "items_commodities_saldynium_ore"
     },
@@ -20236,7 +20236,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "萨维里金属",
       "nameLocalizationKey": "items_commodities_savrilium"
     },
@@ -21273,7 +21273,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "硅",
       "nameLocalizationKey": "items_commodities_silicon"
     },
@@ -21569,7 +21569,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "稀钛铁",
       "nameLocalizationKey": "items_commodities_stileron"
     },
@@ -22119,7 +22119,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "塔兰导电石",
       "nameLocalizationKey": "items_commodities_taranite"
     },
@@ -23196,7 +23196,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "锡",
       "nameLocalizationKey": "items_commodities_tin"
     },
@@ -24090,7 +24090,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "钛",
       "nameLocalizationKey": "items_commodities_titanium"
     },
@@ -24367,7 +24367,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "托瑞特金属",
       "nameLocalizationKey": "items_commodities_torite"
     },
@@ -24814,7 +24814,7 @@
       },
       "hasReliableLocations": true,
       "status": "current",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "钨",
       "nameLocalizationKey": "items_commodities_tungsten"
     },
@@ -24828,7 +24828,7 @@
       },
       "hasReliableLocations": false,
       "status": "unmapped",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "瓦拉卡獠牙 (巅峰期)",
       "nameLocalizationKey": "items_commodities_valakkarfang_apex"
     },
@@ -24842,7 +24842,7 @@
       },
       "hasReliableLocations": false,
       "status": "unmapped",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "“黑寡妇Widow”",
       "nameLocalizationKey": "items_commodities_widow"
     },
@@ -24856,7 +24856,7 @@
       },
       "hasReliableLocations": false,
       "status": "unmapped",
-      "sourceVersion": "5.0.0-live.13468618",
+      "sourceVersion": "5.0.0-live.13486822",
       "nameZh": "约曼迪之眼",
       "nameLocalizationKey": "items_commodities_yormandi_eye"
     }
