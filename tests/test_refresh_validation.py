@@ -19,6 +19,16 @@ import refresh_blueprint_data as rb
 
 
 class RefreshValidationTests(unittest.TestCase):
+    def test_translation_interruption_keeps_complete_cache_and_index(self):
+        from translate_index_google import save_json
+        for compact in (False, True):
+            path = self.write_index({"old": True})
+            with self.assertRaises(TypeError):
+                save_json(path, {"half": 1, "invalid": object()}, compact=compact)
+            self.assertEqual(json.loads(path.read_text()), {"old": True})
+            save_json(path, {"complete": True}, compact=compact)
+            self.assertEqual(json.loads(path.read_text()), {"complete": True})
+
     def test_optional_translation_timeout_does_not_swallow_required_failures(self):
         with patch.object(rb.subprocess, "run", side_effect=subprocess.TimeoutExpired(["translator"], 90)) as run:
             self.assertFalse(rb.run(["translator"], allow_failure=True))

@@ -382,6 +382,10 @@ def refresh_snapshot(version: str) -> tuple[dict, bool]:
     return candidate, True
 
 
+def loses_chinese(before, after) -> bool:
+    return bool(re.search(r"[\u3400-\u9fff]", before or "") and not re.search(r"[\u3400-\u9fff]", after or ""))
+
+
 def compatible_size(record: dict, key: str) -> bool:
     size = (record.get("stats") or {}).get("size")
     if size is None or (record.get("category") or {}).get("id") not in {"ship_weapon", "ship_component"}:
@@ -647,7 +651,7 @@ class OfficialNames:
 
         def assign(target, field, raw, group, key=""):
             match = self.resolve(raw, group, key)
-            if not match:
+            if not match or loses_chinese(target.get(field), match[0]):
                 if raw:
                     unresolved.add((group, raw))
                 return
@@ -661,7 +665,7 @@ class OfficialNames:
 
         def assign_mission_title(mission):
             match = self.resolve_mission_title(mission)
-            if match:
+            if match and not loses_chinese(mission.get("titleZh"), match[0]):
                 value, key = match
                 if mission.get("titleZh") != value:
                     changes.append({"english": mission.get("title", ""), "field": "titleZh", "before": mission.get("titleZh"), "after": value, "key": key})
@@ -684,8 +688,7 @@ class OfficialNames:
             zh = record.setdefault("zh", {})
             before = zh.get("name", "") if zh.get("nameSource") == "previous-blueprint-id" else ""
             product = self.product(record)
-            if product and (not re.search(r"[\u3400-\u9fff]", zh.get("name", ""))
-                            or re.search(r"[\u3400-\u9fff]", product[0])):
+            if product and not loses_chinese(zh.get("name"), product[0]):
                 zh["name"], zh["nameLocalizationKey"] = product
                 zh.pop("previousNameKey", None)
                 zh["nameMatch"] = "exact" if self.resolve(record["name"], "item", product=record) == product else "identity"
@@ -769,13 +772,15 @@ class OfficialNames:
 
     def apply_minerals(self, payload: dict) -> None:
         for name, material in (payload.get("materials") or {}).items():
-            if match := self.resolve(name, "material"):
+            match = self.resolve(name, "material")
+            if match and not loses_chinese(material.get("nameZh"), match[0]):
                 material["nameZh"], material["nameLocalizationKey"] = match
             for locations in (material.get("locations") or {}).values():
                 for location in locations:
                     for field, english_field in (("zh", "en"), ("systemZh", "systemEn"), ("parentZh", "parentEn")):
                         english = location.get(english_field, "")
-                        if match := self.resolve(english, "location") or self.resolve(english):
+                        match = self.resolve(english, "location") or self.resolve(english)
+                        if match and not loses_chinese(location.get(field), match[0]):
                             location[field], location[field + "LocalizationKey"] = match
 
 
@@ -907,6 +912,5 @@ def validate_name_continuity(index: dict, previous: dict) -> None:
             raise RuntimeError(f"localization key conflicts with product size: {record['id']}")
         if is_item_annotation(now):
             raise RuntimeError(f"specification in place of product name: {record['id']}")
-        if (old.get("name") == record.get("name") and re.search(r"[\u3400-\u9fff]", before)
-                and not re.search(r"[\u3400-\u9fff]", now)):
+        if old.get("name") == record.get("name") and loses_chinese(before, now):
             raise RuntimeError(f"lost Chinese product name: {record['id']}")

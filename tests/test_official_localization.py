@@ -15,6 +15,19 @@ import official_localization as loc
 
 
 class OfficialLocalizationTests(unittest.TestCase):
+    def test_untranslated_new_source_does_not_erase_verified_nested_labels(self):
+        names = loc.OfficialNames({"entries": {}})
+        mission = {"title": "Test", "titleZh": "测试"}
+        item = {"name": "Core", "nameZh": "核心"}
+        index = {"records": [{"name": "Test", "sources": [{"missions": [mission]}]}],
+                 "missionRewards": {"missions": {"one": {"items": [item]}}}}
+        with (patch.object(names, "resolve", return_value=("Core", "core")),
+              patch.object(names, "resolve_mission_title", return_value=("Test", "test"))):
+            names.apply_index(index)
+            names.apply_minerals({"materials": {"Core": item}})
+        self.assertEqual(mission["titleZh"], "测试")
+        self.assertEqual(item, {"name": "Core", "nameZh": "核心"})
+
     def test_size_constrains_history_exact_and_suffix_keys_without_forcing_a_match(self):
         record = {"category": {"id": "ship_component"}, "name": "Core", "stats": {"size": 2},
                   "zh": {"name": "核心", "previousNameKey": "item_name_x_s01_core"}}
