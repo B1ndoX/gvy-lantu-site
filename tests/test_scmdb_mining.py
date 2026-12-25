@@ -120,8 +120,9 @@ class MiningTests(unittest.TestCase):
             path = Path(directory) / "mineral-locations.json"
             current = normalized(); path.write_text(json.dumps(current), encoding="utf-8")
             original = path.read_bytes()
-            with patch("refresh_mineral_locations.DATA_PATH", path), patch("refresh_mineral_locations.build_candidate", return_value=current), patch("refresh_mineral_locations.prune_old_backups"):
+            with patch("refresh_mineral_locations.DATA_PATH", path), patch("refresh_mineral_locations.build_candidate", return_value=current), patch("refresh_mineral_locations.reserve_local_backup") as reserve:
                 self.assertFalse(refresh()); self.assertEqual(path.read_bytes(), original)
+                reserve.assert_not_called()
             with patch("refresh_mineral_locations.DATA_PATH", path), patch("refresh_mineral_locations.build_candidate", side_effect=TimeoutError("source unavailable")):
                 with self.assertRaises(TimeoutError): refresh()
                 self.assertEqual(path.read_bytes(), original)

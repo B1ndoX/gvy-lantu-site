@@ -3,7 +3,7 @@ name: Refresh blueprint data
 on:
   schedule:
     # Requested cadence; actual start times may vary. Same-build corrections are allowed.
-    - cron: "17 */6 * * *"
+    - cron: "17 */4 * * *"
     # Rebuild the current LIVE snapshot twice monthly. This catches same-version
     # upstream corrections and keeps GitHub scheduled workflows active.
     - cron: "43 17 1,15 * *"
@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: gvy-lantu-blueprint-refresh
@@ -86,6 +87,9 @@ jobs:
         run: |
           python scripts/refresh_mineral_locations.py --validate-only
           node --check assets/app.js
+          if ! git diff --quiet -- data/blueprint-index.json; then
+            node --test tests/*.test.mjs
+          fi
           npm run build
 
       - name: Record maintenance heartbeat
@@ -98,9 +102,17 @@ jobs:
             --mineral-locations-outcome "${{ steps.mineral_locations.outcome }}" \
             --mineral-signals-outcome "${{ steps.mineral_locations.outcome }}"
 
+      - name: Check backup capacity and verify Git recovery point
+        id: capacity
+        if: always() && hashFiles('.data-backups/**/backup-meta.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/refresh_blueprint_data.py --check-backup-capacity >> "$GITHUB_OUTPUT"
+
       - name: Upload data backup
         uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && steps.capacity.outputs.upload == 'true'
         with:
           name: gvy-lantu-data-backup
           path: .data-backups/

@@ -119,7 +119,10 @@ class MissionRewardTests(unittest.TestCase):
         self.assertEqual(req["linkedIntros"][0]["title"], "Optional")
         self.assertEqual(req["missionLocations"], ["site"])
         self.assertEqual(req["regions"][0]["locations"], ["nyx"])
-        validate_mission_rewards({"version": data["version"], "records": [], "missionRewards": rewards})
+        sources, _ = build_source_maps(data)
+        validate_mission_rewards({"version": data["version"], "records": [{"sources": sources["bp"]}], "missionRewards": rewards})
+        with self.assertRaisesRegex(RuntimeError, "no blueprint source"):
+            validate_mission_rewards({"version": data["version"], "records": [], "missionRewards": rewards})
         rewards["locations"].pop("site")
         with self.assertRaisesRegex(RuntimeError, "missing location"):
             validate_mission_rewards({"version": data["version"], "records": [], "missionRewards": rewards})

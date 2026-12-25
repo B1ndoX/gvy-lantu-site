@@ -762,8 +762,9 @@ function getFirstTier(record) {
 
 function getAllMaterials(record) {
   return getFirstTier(record).slots.flatMap((slot, slotIndex) =>
-    slot.options.map((option) => ({
+    slot.options.map((option, optionIndex) => ({
       ...option,
+      optionIndex,
       slot: slot.name,
       slotZh: slot.nameZh,
       slotIndex,
@@ -836,7 +837,9 @@ function materialKind(item) {
 }
 
 function materialSlot(item) {
-  return preferZh(item.slotZh, item.slot);
+  const label = preferZh(item.slotZh, item.slot);
+  const count = item.slotData?.options?.length;
+  return count > 1 ? label + " · " + count + " 选 1" : label;
 }
 
 function modifierName(modifier) {
@@ -1102,7 +1105,7 @@ function renderDismantle(record, standalone = false) {
   return `
     <section class="detail-section dismantle-section">
       <h3>${standalone ? "拆解所得" : "拆解回收"}</h3>
-      <p class="detail-note">按当前 LIVE 拆解规则计算，显示可回收的资源与物品；实际结果以游戏版本为准。</p>
+      <p class="detail-note">${getFirstTier(record).slots.some(slot => slot.options.length > 1) ? "仅列出确定可回收的材料，不计入多选槽位。" : "按当前 LIVE 拆解规则计算，显示可回收的资源与物品；实际结果以游戏版本为准。"}</p>
       <div class="dismantle-summary">
         <span>效率 ${Math.round((Number(dismantle.efficiency) || 0) * 100)}%</span>
         <span>耗时 ${formatTime(dismantle.timeSeconds)}</span>
@@ -2576,7 +2579,7 @@ function renderDetail() {
                     (item) => {
                       const locationInfo = mineralLocationInfo(item.name);
                       const locationLabel = locationInfo?.hasReliableLocations ? "矿点" : "暂无矿点";
-                      const hasQuality = Boolean(item.slotData?.modifiers?.length);
+                      const hasQuality = item.optionIndex === 0 && Boolean(item.slotData?.modifiers?.length);
                       return `
                     <div class="material-item${hasQuality ? " has-quality" : ""}">
                       <button class="material-summary material-item-button" type="button" data-mineral="${escapeHtml(item.name)}">
@@ -2585,7 +2588,7 @@ function renderDetail() {
                           <small>${escapeHtml(materialSlot(item))} · ${escapeHtml(materialKind(item))}${["resource", "item"].includes(item.kind) ? ` · <span class="material-unit">${item.kind === "resource" ? "SCU" : "件"}</span>` : ""}${item.minQuality > 1 ? ` · <span class="material-min-quality">最低品质 ${formatNumber(item.minQuality)}</span>` : ""}</small>
                         </span>
                       </button>
-                      ${renderMaterialQuality(record, item.slotData, item.slotIndex)}
+                      ${hasQuality ? renderMaterialQuality(record, item.slotData, item.slotIndex) : ""}
                       <span class="material-side">
                         <button class="material-location-badge" type="button" data-mineral="${escapeHtml(item.name)}">${locationLabel}</button>
                         <strong>x${formatNumber(item.quantity)}</strong>

@@ -15,6 +15,63 @@ import official_localization as loc
 
 
 class OfficialLocalizationTests(unittest.TestCase):
+    def test_untranslated_new_source_does_not_erase_verified_nested_labels(self):
+        names = loc.OfficialNames({"entries": {}})
+        mission = {"title": "Test", "titleZh": "测试"}
+        item = {"name": "Core", "nameZh": "核心"}
+        index = {"records": [{"name": "Test", "sources": [{"missions": [mission]}]}],
+                 "missionRewards": {"missions": {"one": {"items": [item]}}}}
+        with (patch.object(names, "resolve", return_value=("Core", "core")),
+              patch.object(names, "resolve_mission_title", return_value=("Test", "test"))):
+            names.apply_index(index)
+            names.apply_minerals({"materials": {"Core": item}})
+        self.assertEqual(mission["titleZh"], "测试")
+        self.assertEqual(item, {"name": "Core", "nameZh": "核心"})
+
+    def test_size_constrains_history_exact_and_suffix_keys_without_forcing_a_match(self):
+        record = {"category": {"id": "ship_component"}, "name": "Core", "stats": {"size": 2},
+                  "zh": {"name": "核心", "previousNameKey": "item_name_x_s01_core"}}
+        for english in ("Core", ""):
+            entry = {"domain": "item", "english": english, "chinese": "核心" if english else "核心Core"}
+            names = loc.OfficialNames({"entries": {"item_name_x_s01_core": entry, "item_name_x_s02_core": entry}})
+            self.assertEqual(names.product(record), ("核心", "item_name_x_s02_core"))
+            self.assertIsNone(names.product({**record, "stats": {"size": 0}}))
+
+    def test_same_input_reuses_verified_snapshot_and_rejects_rollback_or_corrupt_gzip(self):
+        raw, manifest = self.source()
+        commit = "a" * 40
+        ref = json.dumps({"object": {"sha": commit}}).encode()
+        current = {"metadata": {"inputCommit": commit, "series": "4.10", "adapterVersion": loc.ADAPTER_VERSION}}
+        with patch.object(loc, "fetch_bytes", side_effect=[ref]), patch.object(loc, "validate_snapshot") as verify:
+            self.assertIsNone(loc.read_github_source("4.10.2-live.1", current)[0])
+            verify.assert_called_once()
+        current["metadata"]["inputCommit"] = "b" * 40
+        for status in ("behind", "diverged", "ahead"):
+            replies = [ref, json.dumps(manifest), json.dumps({"status": status}), b"invalid"]
+            with patch.object(loc, "fetch_bytes", side_effect=replies), self.assertRaisesRegex(
+                    RuntimeError, "compressed" if status == "ahead" else "history"):
+                loc.read_github_source("4.10.2-live.1", current)
+
+    def test_pending_nested_fallback_preserves_identity_not_values_or_order(self):
+        intro = {"title": "Find", "titleKey": "find", "titleTokens": {"target": "ship"}}
+        rank = {"name": "Junior", "nameKey": "rank1"}
+        reward = {"name": "Core", "entityClass": "entity"}
+        old = {"missions": {"m": {"requirements": {"linkedIntros": [{**intro, "titleZh": "寻找"}],
+                "minStanding": {**rank, "nameZh": "初级", "minReputation": 500}},
+                "items": [{**reward, "amount": 3, "nameZh": "核心"}]}}}
+        new = {"missions": {"m": {"requirements": {"linkedIntros": [{**intro, "titleTokens": {}}, intro],
+                "minStanding": {**rank, "minReputation": 0}},
+                "items": [{"type": "weighted_choice", "groups": [{"items": [{**reward, "amount": 7},
+                                                                             {**reward, "entityClass": "other"}]}]}]}}}
+        loc.inherit_reward_labels(new, old)
+        req = new["missions"]["m"]["requirements"]
+        self.assertNotIn("titleZh", req["linkedIntros"][0])
+        self.assertEqual(req["linkedIntros"][1]["titleZh"], "寻找")
+        self.assertEqual(req["minStanding"], {**rank, "minReputation": 0, "nameZh": "初级"})
+        items = new["missions"]["m"]["items"][0]["groups"][0]["items"]
+        self.assertEqual(items[0], {**reward, "amount": 7, "nameZh": "核心"})
+        self.assertNotIn("nameZh", items[1])
+
     def test_product_domains_and_exact_entity_disambiguation(self):
         for key in ("item_scraper_grin_large_name", "item_cargo_shipmining_pod_golem_btgl_name"):
             self.assertEqual(loc.domain(key), "item")

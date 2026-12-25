@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,9 +15,62 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from refresh_blueprint_data import localization_for_refresh, validate_flowcld_calibration, validate_index, validate_mission_coverage
 from official_localization import ADAPTER_VERSION, LocalizationPending
 from build_data import MISSION_REWARDS_SCHEMA
+import refresh_blueprint_data as rb
 
 
 class RefreshValidationTests(unittest.TestCase):
+    def test_translation_interruption_keeps_complete_cache_and_index(self):
+        from translate_index_google import save_json
+        for compact in (False, True):
+            path = self.write_index({"old": True})
+            with self.assertRaises(TypeError):
+                save_json(path, {"half": 1, "invalid": object()}, compact=compact)
+            self.assertEqual(json.loads(path.read_text()), {"old": True})
+            save_json(path, {"complete": True}, compact=compact)
+            self.assertEqual(json.loads(path.read_text()), {"complete": True})
+
+    def test_optional_translation_timeout_does_not_swallow_required_failures(self):
+        with patch.object(rb.subprocess, "run", side_effect=subprocess.TimeoutExpired(["translator"], 90)) as run:
+            self.assertFalse(rb.run(["translator"], allow_failure=True))
+            self.assertEqual(run.call_args.kwargs["timeout"], 90)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                rb.run(["translator", "--cache-only"])
+
+    def test_backup_cap_includes_manual_and_local_slots_and_checks_git_bytes(self):
+        self.assertLessEqual(1 + rb.LOCAL_BACKUPS + rb.CLOUD_BACKUPS, 10)
+        with tempfile.TemporaryDirectory() as temp, patch.object(rb, "BACKUP_DIR", Path(temp)):
+            archive = Path(temp) / "before"
+            archive.mkdir()
+            (archive / "blueprint-index.json").write_bytes(b"saved")
+            for count in (rb.CLOUD_BACKUPS - 1, rb.CLOUD_BACKUPS):
+                listing = json.dumps({"total_count": count, "artifacts": [{"expired": False}] * count})
+                with patch.object(rb.subprocess, "check_output", side_effect=[b"saved", listing]):
+                    self.assertEqual(rb.allow_backup_upload(), count < rb.CLOUD_BACKUPS)
+            with patch.object(rb.subprocess, "check_output", return_value=b"other"), self.assertRaisesRegex(RuntimeError, "Git"):
+                rb.allow_backup_upload()
+
+    def test_effect_time_recovery_and_verified_source_cannot_disappear(self):
+        old = self.valid_index()
+        old["records"][0]["tiers"][0].update(craftTimeSeconds=10)
+        with self.assertRaisesRegex(RuntimeError, "timed recipes"):
+            validate_index(self.write_index(self.valid_index()), old["version"], old)
+        old = self.valid_index()
+        old["records"][0]["dismantle"]["outputs"].append({"kind": "item", "name": "Core", "quantity": 1})
+        with self.assertRaisesRegex(RuntimeError, "recoverable"):
+            validate_index(self.write_index(self.valid_index()), old["version"], old)
+        current = self.valid_index()
+        current["localization"].pop("pendingOfficial")
+        with self.assertRaisesRegex(RuntimeError, "NAS metadata"):
+            validate_index(self.write_index(current), old["version"])
+        old = self.valid_index()
+        mod = {"propertyKey": "x", "propertyName": "Speed", "modifierAtStart": 0, "modifierAtEnd": 1,
+               "startQuality": 0, "endQuality": 1000}
+        old["records"][0]["tiers"][0]["slots"][0]["modifiers"] = [mod]
+        current = self.valid_index()
+        current["records"][0]["tiers"][0]["slots"][0]["modifiers"] = [{**mod, "modifierAtStart": 1}]
+        with self.assertRaisesRegex(RuntimeError, "varying modifiers"):
+            validate_index(self.write_index(current), old["version"], old)
+
     def test_transition_retries_localization_and_never_downgrades_verified_data(self):
         live = "5.0.0-live.1"
         pending = {"version": live, "localization": {"pendingOfficial": True}}
@@ -59,6 +113,7 @@ class RefreshValidationTests(unittest.TestCase):
                 "id": f"example-{index}",
                 "name": f"Example {index}",
                 "sourceCount": 0,
+                "dismantle": {"efficiency": 0.5, "timeSeconds": 15, "outputs": []},
                 "sources": [],
                 "tiers": [{"slots": [{"options": [{"kind": "resource", "name": "Iron", "quantity": 1, "minQuality": 0}]}]}],
             }
@@ -70,7 +125,9 @@ class RefreshValidationTests(unittest.TestCase):
             "dataUpdatedAt": "2026-08-12T01:44:08Z",
             "records": records,
             "counts": {"blueprints": len(records), "categories": {"other": len(records)}},
-            "localization": {"starCitizenLocalizationCount": 7000},
+            "localization": {"starCitizenLocalizationCount": 7000, "pendingOfficial": True},
+            "dismantle": {"efficiency": 0.5, "timeSeconds": 15},
+            "qualityEffects": {"version": "4.9.0-live.12344265", "recordsWithModifiers": 0, "matchedItems": 0, "recordsWithBaseStats": 0},
             "missionRewards": {"schemaVersion": MISSION_REWARDS_SCHEMA, "version": "4.9.0-live.12344265", "missions": {}, "systems": [], "locations": {}},
             "itemStats": {"schemaVersion": 1, "version": "4.9.0-live.12344265", "matchedItems": 0, "recordsWithBaseStats": 0},
         }
@@ -94,12 +151,12 @@ class RefreshValidationTests(unittest.TestCase):
         new["records"][0]["tiers"][0]["slots"][0]["options"][0]["quantity"] = 2
         self.assertFalse(same_blueprint_content(new, old))
 
-    def test_check_only_never_prunes(self):
+    def test_check_only_never_reserves_backup(self):
         from unittest.mock import patch
         import refresh_mineral_locations as mineral
-        with patch.object(mineral, "build_candidate", side_effect=lambda current, *_: current), patch.object(mineral, "prune_old_backups") as prune:
+        with patch.object(mineral, "build_candidate", side_effect=lambda current, *_: current), patch.object(mineral, "reserve_local_backup") as reserve:
             self.assertFalse(mineral.refresh(check_only=True))
-            prune.assert_not_called()
+            reserve.assert_not_called()
 
     def test_accepts_live_index_with_timestamp(self) -> None:
         validate_index(self.write_index(self.valid_index()), "4.9.0-live.12344265")
@@ -163,7 +220,9 @@ class RefreshValidationTests(unittest.TestCase):
 
     def test_accepts_consistent_quality_metadata(self) -> None:
         payload = self.valid_index()
-        payload["records"][0]["tiers"][0]["slots"][0]["modifiers"] = [{"propertyKey": "weapon_damage"}]
+        payload["records"][0]["tiers"][0]["slots"][0]["modifiers"] = [
+            {"propertyKey": "weapon_damage", "propertyName": "Damage", "startQuality": 0,
+             "endQuality": 1000, "modifierAtStart": 0.9, "modifierAtEnd": 1.1}]
         payload["records"][0]["qualityStats"] = [{"id": "damage", "label": "伤害", "value": 10, "properties": ["weapon_damage"]}]
         payload["qualityEffects"] = {
             "version": payload["version"].upper(),

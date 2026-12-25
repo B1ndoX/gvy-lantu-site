@@ -24,10 +24,15 @@ def load_json(path: Path, default: Any) -> Any:
         return json.load(handle)
 
 
-def save_json(path: Path, data: Any) -> None:
+def save_json(path: Path, data: Any, *, compact: bool = False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as handle:
-        json.dump(data, handle, ensure_ascii=False, indent=2, sort_keys=True)
+    staged = path.with_name(f".{path.name}.staged")
+    with staged.open("w", encoding="utf-8") as handle:
+        if compact:
+            json.dump(data, handle, ensure_ascii=False, separators=(",", ":"))
+        else:
+            json.dump(data, handle, ensure_ascii=False, indent=2, sort_keys=True)
+    staged.replace(path)
 
 
 def is_translatable(value: Any) -> bool:
@@ -239,8 +244,7 @@ def main() -> int:
     apply_translations(index, cache)
     translate_mission_rewards(index, cache)
     save_json(args.cache, cache)
-    with args.index.open("w", encoding="utf-8") as handle:
-        json.dump(index, handle, ensure_ascii=False, separators=(",", ":"))
+    save_json(args.index, index, compact=True)
     print(f"translated missing: {count}; wrote {args.index}")
     return 0
 
