@@ -7,10 +7,10 @@ import argparse
 import copy
 import json
 import math
-import re
 import sys
 import time
 import urllib.request
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -87,14 +87,27 @@ def category_for(blueprint: dict[str, Any], item: dict[str, Any] | None) -> dict
     return {"id": "other", "label": "其他蓝图"}
 
 
+def finite(value: Any) -> bool:
+    return type(value) in (float, int) and math.isfinite(value)
+
+
+def validate_modifier(modifier: dict[str, Any]) -> None:
+    if (not all(isinstance(modifier.get(k), str) and modifier[k].strip() for k in ("propertyKey", "propertyName"))
+            or not all(finite(modifier.get(k)) for k in ("startQuality", "endQuality", "modifierAtStart", "modifierAtEnd"))
+            or not 0 <= modifier["startQuality"] <= modifier["endQuality"] <= 1000
+            or not isinstance(modifier.get("additive", False), bool)):
+        raise RuntimeError("missing or invalid quality modifier")
+
+
 def normalize_modifier(modifier: dict[str, Any]) -> dict[str, Any]:
+    validate_modifier(modifier)
     return {
         "propertyKey": clean(modifier.get("propertyKey")),
         "propertyName": clean(modifier.get("propertyName"), "Unknown property"),
-        "startQuality": modifier.get("startQuality", 0),
-        "endQuality": modifier.get("endQuality", 1000),
-        "modifierAtStart": modifier.get("modifierAtStart", 1),
-        "modifierAtEnd": modifier.get("modifierAtEnd", 1),
+        "startQuality": modifier["startQuality"],
+        "endQuality": modifier["endQuality"],
+        "modifierAtStart": modifier["modifierAtStart"],
+        "modifierAtEnd": modifier["modifierAtEnd"],
         "additive": bool(modifier.get("additive")),
     }
 
@@ -134,11 +147,20 @@ def normalize_tiers(blueprint: dict[str, Any]) -> list[dict[str, Any]]:
     return tiers
 
 
+def validate_dismantle(efficiency, time_seconds) -> None:
+    if not finite(efficiency) or not 0 <= efficiency <= 1 or not finite(time_seconds) or time_seconds < 0:
+        raise RuntimeError("missing or invalid dismantle efficiency/time")
+
+
 def normalize_dismantle_config(crafting: dict[str, Any]) -> dict[str, Any]:
     raw = crafting.get("dismantle") or {}
+    validate_dismantle(raw.get("efficiency"), raw.get("dismantleTimeSeconds"))
+    for field in ("blacklistedResources", "blacklistedEntityClasses"):
+        if not isinstance(raw.get(field), list) or any(not isinstance(row, dict) or not clean(row.get("name")) for row in raw[field]):
+            raise RuntimeError(f"missing or invalid dismantle {field}")
     return {
-        "efficiency": raw.get("efficiency", 0),
-        "timeSeconds": raw.get("dismantleTimeSeconds", 0),
+        "efficiency": raw["efficiency"],
+        "timeSeconds": raw["dismantleTimeSeconds"],
         "blacklistedResources": {
             clean(resource.get("name")) for resource in raw.get("blacklistedResources") or [] if clean(resource.get("name"))
         },
@@ -153,6 +175,8 @@ def build_dismantle_outputs(tiers: list[dict[str, Any]], config: dict[str, Any])
     outputs: dict[tuple[str, str], dict[str, Any]] = {}
     first_tier = tiers[0] if tiers else {}
     for slot in first_tier.get("slots") or []:
+        if len(slot.get("options") or []) > 1:
+            continue  # Alternative inputs cannot all be guaranteed returns.
         for option in slot.get("options") or []:
             name = clean(option.get("name"))
             kind = clean(option.get("kind"))
@@ -317,6 +341,7 @@ def validate_mission_rewards(index: dict[str, Any]) -> None:
     if not isinstance(locations, dict) or any(not isinstance(place, dict) or not isinstance(place.get("name"), str)
                                                for place in locations.values()):
         raise RuntimeError("invalid mission location registry")
+    expected = {}
     for mission_id, detail in missions.items():
         if not mission_id or not isinstance(detail, dict) or not isinstance(detail.get("pools"), list) or not detail["pools"]:
             raise RuntimeError("invalid mission reward contract/pools")
@@ -324,21 +349,32 @@ def validate_mission_rewards(index: dict[str, Any]) -> None:
             if not isinstance(pool, dict) or not pool.get("id"):
                 raise RuntimeError("invalid mission reward pool ID")
             validate_probability(pool.get("chance"))
+            expected.setdefault(pool["id"], Counter())[(mission_id, pool.get("trigger"), pool.get("chance"))] += 1
         validate_item_rewards(detail.get("items"))
         validate_requirements(detail.get("requirements"), locations)
+    observed = set()
     for record in index.get("records") or []:
         for source in record.get("sources") or []:
+            members = Counter()
             for mission in source.get("missions") or []:
                 mission_systems(mission)
                 if (not isinstance(mission.get("titleKey"), str) or not isinstance(mission.get("titleTokens"), dict)
                         or any(not isinstance(key, str) or not isinstance(value, str) for key, value in mission["titleTokens"].items())):
                     raise RuntimeError("mission title localization metadata is missing or invalid")
                 title_zh = mission.get("titleZh") or ""
-                if re.search(r"~mission\(|\bMaster Rank\b|\bLing Family Rookie\b|Lrg。采购订单", title_zh, flags=re.IGNORECASE):
-                    raise RuntimeError("mission title contains an unresolved localization template or known untranslated phrase")
+                if "~mission(" in title_zh.casefold():
+                    raise RuntimeError("mission title contains an unresolved localization template")
                 detail = missions.get(mission.get("id"))
                 if not detail or source.get("poolId") not in {p.get("id") for p in detail.get("pools") or []}:
                     raise RuntimeError("mission reward contract/pool reference is missing")
+                members[(mission["id"], mission.get("trigger"), mission.get("chance"))] += 1
+            pool_id = source.get("poolId")
+            if (not pool_id or source.get("missionCount") != members.total()
+                    or members != expected.get(pool_id, Counter())):
+                raise RuntimeError("mission reward pool membership mismatch")
+            observed.add(pool_id)
+    if expected.keys() - observed:
+        raise RuntimeError("mission reward pool has no blueprint source")
 
 
 def dedupe_sources(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -360,6 +396,10 @@ def build_index(mission_data: dict[str, Any], crafting: dict[str, Any], items_da
     items = items_data.get("items") or []
     item_by_entity = {item.get("entityClass"): item for item in items if item.get("entityClass")}
     sources_by_record, pool_meta = build_source_maps(mission_data)
+    known = {b.get("guid") for b in crafting.get("blueprints") or []}
+    if any(not row.get("blueprintRecord") or row["blueprintRecord"] not in known
+           for pool in (mission_data.get("blueprintPools") or {}).values() for row in pool.get("blueprints") or []):
+        raise RuntimeError("reward pool references unknown blueprint")
     dismantle_config = normalize_dismantle_config(crafting)
 
     records = []

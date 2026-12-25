@@ -13,7 +13,7 @@ from pathlib import Path
 
 from build_data import BASE_URL, fetch_json, load_json
 from official_localization import OfficialNames, load_snapshot, validate_snapshot
-from refresh_blueprint_data import BACKUP_DIR, prune_old_backups, replace_if_exists
+from refresh_blueprint_data import BACKUP_DIR, replace_if_exists, reserve_local_backup, validate_index
 from scmdb_mining import GROUPS, SCHEMA_VERSION, build_mining_materials, validate_mining
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,8 +118,6 @@ def refresh(check_only: bool = False, mining_path: Path | None = None) -> bool:
     counts = validate_candidate(candidate, current)
     print(f"verified exact-LIVE mining: {counts[0]} materials, {counts[1]} located, {counts[2]} entries, {counts[3]} signal locations")
     if comparable(candidate) == comparable(current):
-        if not check_only:
-            prune_old_backups(now)
         print("mineral distributions/signals unchanged; keeping the existing cache and timestamp")
         return False
     if check_only:
@@ -129,11 +127,11 @@ def refresh(check_only: bool = False, mining_path: Path | None = None) -> bool:
         staged = Path(tmp) / DATA_PATH.name
         staged.write_text(json.dumps(candidate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         backup = BACKUP_DIR / f"{now.strftime('%Y%m%dT%H%M%S%fZ')}-mining"
+        reserve_local_backup()
         backup.mkdir(parents=True)
         shutil.copy2(DATA_PATH, backup / DATA_PATH.name)
         (backup / "backup-meta.json").write_text(json.dumps({"createdAt": now.isoformat(), "reason": "SCMDB mineral distribution and signal refresh", "retentionDays": 14}), encoding="utf-8")
         replace_if_exists(staged, DATA_PATH)
-    prune_old_backups(now)
     print(f"mineral distributions and signals updated atomically; backup: {backup}")
     return True
 
@@ -147,7 +145,15 @@ def main() -> int:
     if args.validate_only:
         current = load_json(DATA_PATH)
         validate_candidate(current, current)
-        if current["metadata"]["sourceVersion"] != load_json(BLUEPRINT_INDEX)["version"]:
+        validate_index(BLUEPRINT_INDEX, current["metadata"]["sourceVersion"])
+        index = load_json(BLUEPRINT_INDEX)
+        if not index["localization"].get("pendingOfficial"):
+            snapshot = load_snapshot()
+            validate_snapshot(snapshot, index["version"])
+            if any(index["localization"]["nasOfficial"].get(key) != snapshot["metadata"].get(key)
+                   for key in ("sourceSha256", "adapterVersion", "sourceVersionLabel", "sourcePolicy")):
+                raise RuntimeError("verified NAS snapshot does not match published blueprint metadata")
+        if current["metadata"]["sourceVersion"] != index["version"]:
             raise RuntimeError("cached mining and blueprint LIVE versions do not match")
         print("cached blueprint/mining version pair and coverage are valid")
         return 0

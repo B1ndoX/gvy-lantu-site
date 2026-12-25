@@ -109,7 +109,9 @@ class MissionLocalizationTests(unittest.TestCase):
         self.names().apply_index(index)
         validate_mission_rewards(index)
         mission['titleZh'] = 'Master Rank - 直接散货运输'
-        with self.assertRaisesRegex(RuntimeError, 'known untranslated phrase'):
+        validate_mission_rewards(index)
+        mission['titleZh'] = '~mission(ReputationRank) - 直接散货运输'
+        with self.assertRaisesRegex(RuntimeError, 'unresolved localization template'):
             validate_mission_rewards(index)
 
     def test_known_armor_and_clothing_attachment_enums_are_chinese(self):

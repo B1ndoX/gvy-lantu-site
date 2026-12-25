@@ -26,8 +26,10 @@ def load_json(path: Path, default: Any) -> Any:
 
 def save_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as handle:
+    staged = path.with_name(f".{path.name}.staged")
+    with staged.open("w", encoding="utf-8") as handle:
         json.dump(data, handle, ensure_ascii=False, indent=2, sort_keys=True)
+    staged.replace(path)
 
 
 def is_translatable(value: Any) -> bool:

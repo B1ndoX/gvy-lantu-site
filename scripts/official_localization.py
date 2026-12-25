@@ -21,7 +21,7 @@ NAS_PATH = "/volume1/docker/starcitizen-shared-input/localization/data/localizat
 SOURCE_REPO = "B1ndoX/gvy-lantu-site"
 SOURCE_BRANCH = "nas-localization"
 MAX_SOURCE_BYTES = 20 * 1024 * 1024
-ADAPTER_VERSION = 8
+ADAPTER_VERSION = 9
 SOURCE_POLICY = "nas-chinese-only-v1"
 MISSION_TOKEN = re.compile(r"~mission\(([^()\r\n]+)\)", re.IGNORECASE)
 MISSION_PLACEHOLDERS = {"LOCATION": "地点", "TARGET": "目标", "SHIP": "飞船", "OBJECTS": "目标物体", "CLAIM": "编号"}
@@ -48,11 +48,20 @@ class LocalizationPending(RuntimeError):
     """A language source has not caught up with the gameplay series."""
 
 
-def read_github_source(version: str) -> tuple[bytes, dict]:
+def read_github_source(version: str, current: dict | None = None) -> tuple[bytes | None, dict]:
     ref = json.loads(fetch_bytes(f"https://api.github.com/repos/{SOURCE_REPO}/git/ref/heads/{SOURCE_BRANCH}"))
     commit = (ref.get("object") or {}).get("sha", "")
     if not re.fullmatch(r"[a-f0-9]{40}", commit):
         raise RuntimeError("NAS source branch has no immutable commit SHA")
+    metadata = (current or {}).get("metadata") or {}
+    previous = metadata.get("inputCommit")
+    if previous == commit and metadata.get("series") == series(version) and metadata.get("adapterVersion") == ADAPTER_VERSION:
+        try:
+            validate_snapshot(current, version)
+        except RuntimeError:
+            print("Invalid cached names; recovering from immutable input")
+        else:
+            return None, {"inputCommit": commit}
     base = f"https://raw.githubusercontent.com/{SOURCE_REPO}/{commit}"
     manifest = json.loads(fetch_bytes(f"{base}/source.json"))
     if (manifest.get("schemaVersion") != 1 or manifest.get("sourcePath") != NAS_PATH
@@ -63,8 +72,19 @@ def read_github_source(version: str) -> tuple[bytes, dict]:
         raise RuntimeError("invalid NAS source manifest")
     if series(manifest.get("versionLabel", "")) != series(version):
         raise LocalizationPending("NAS source manifest series does not match selected LIVE")
-    with gzip.GzipFile(fileobj=io.BytesIO(fetch_bytes(f"{base}/global.ini.gz"))) as stream:
-        raw = stream.read(MAX_SOURCE_BYTES + 1)
+    if previous and previous != commit and metadata.get("series") == series(version):
+        if not re.fullmatch(r"[a-f0-9]{40}", previous):
+            raise RuntimeError("invalid previous NAS source commit")
+        comparison = json.loads(fetch_bytes(
+            f"https://api.github.com/repos/{SOURCE_REPO}/compare/{previous}...{commit}?per_page=1"))
+        if comparison.get("status") != "ahead":
+            raise RuntimeError("NAS input history did not advance; refusing stale or diverged input")
+    compressed = fetch_bytes(f"{base}/global.ini.gz")
+    try:
+        with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as stream:
+            raw = stream.read(MAX_SOURCE_BYTES + 1)
+    except (gzip.BadGzipFile, EOFError) as error:
+        raise RuntimeError("invalid compressed NAS input") from error
     if len(raw) != manifest["byteLength"] or hashlib.sha256(raw).hexdigest() != manifest["sha256"]:
         raise RuntimeError("NAS source byte length or SHA256 mismatch; keeping verified cache")
     if keyed_value(parse_ini(raw), "frontend_pu_version") != manifest["versionLabel"]:
@@ -317,7 +337,10 @@ def refresh_snapshot(version: str) -> tuple[dict, bool]:
         current = {}
     current_metadata = current.get("metadata") if isinstance(current, dict) else None
     if os.environ.get("GITHUB_ACTIONS") == "true":
-        raw, provenance = read_github_source(version)
+        raw, provenance = read_github_source(version, current if isinstance(current_metadata, dict) else None)
+        if raw is None:
+            print("Reusing verified localization at unchanged NAS commit")
+            return current, False
     else:
         command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "nas"]
         raw = subprocess.run([*command, f"cat {shlex.quote(NAS_PATH)}"], check=True, capture_output=True, timeout=60).stdout
@@ -330,6 +353,13 @@ def refresh_snapshot(version: str) -> tuple[dict, bool]:
     if series(keyed_value(parse_ini(raw), "frontend_pu_version")) != series(version):
         raise LocalizationPending("Chinese localization is not on the selected LIVE series")
     source_hash = hashlib.sha256(raw).hexdigest()
+    if (isinstance(current_metadata, dict) and current_metadata.get("series") == series(version)
+            and source_hash != current_metadata.get("sourceSha256")):
+        if source_hash in current_metadata.get("supersededHashes", []):
+            raise RuntimeError("refusing replay of a superseded NAS input")
+        old_time, new_time = current_metadata.get("sourceUpdatedAt"), provenance.get("sourceUpdatedAt")
+        if old_time and new_time and datetime.fromisoformat(new_time) < datetime.fromisoformat(old_time):
+            raise RuntimeError("refusing older NAS source revision")
     if (isinstance(current_metadata, dict) and source_hash == current_metadata.get("sourceSha256")
             and current_metadata.get("adapterVersion") == ADAPTER_VERSION):
         try:
@@ -341,9 +371,22 @@ def refresh_snapshot(version: str) -> tuple[dict, bool]:
             return current, False
     candidate = build_snapshot(raw, version)
     candidate["metadata"].update(provenance)
+    if isinstance(current_metadata, dict) and current_metadata.get("series") == series(version):
+        history = current_metadata.get("supersededHashes", [])
+        if current_metadata.get("sourceSha256") not in (None, source_hash):
+            history = [current_metadata["sourceSha256"], *history]
+        if history:
+            candidate["metadata"]["supersededHashes"] = history[:16]
     validate_snapshot(candidate, version)
     print(f"NAS localization verified: {source_hash}; series {series(version)} only, not an exact LIVE build")
     return candidate, True
+
+
+def compatible_size(record: dict, key: str) -> bool:
+    size = (record.get("stats") or {}).get("size")
+    if size is None or (record.get("category") or {}).get("id") not in {"ship_weapon", "ship_component"}:
+        return True
+    return all(int(n) == size for n in re.findall(r"(?:^|_)s(\d+)(?=_|,|$)", key, re.I))
 
 
 class OfficialNames:
@@ -431,7 +474,7 @@ class OfficialNames:
                 valid |= (name.startswith("Strata Helmet ") and en == name.replace("Strata ", "Ambrose ", 1)
                           and value.startswith("岩层 头盔 ") and value == record.get("zh", {}).get("name")
                           and record.get("zh", {}).get("nameSource") == "previous-blueprint-id")
-            if valid:
+            if valid and compatible_size(record, key):
                 matches[value] = key
         return next(iter(matches.items())) if len(matches) == 1 else None
 
@@ -442,10 +485,10 @@ class OfficialNames:
         name = name.replace("\xa0", " ")
         prior = record.get("zh") or {}
         history = prior.get("previousNameKey")
-        if history and (entry := keyed_value(self.entries, history)) and entry["domain"] == "item":
+        if history and compatible_size(record, history) and (entry := keyed_value(self.entries, history)) and entry["domain"] == "item":
             if not entry["english"] and clean_label(entry["chinese"], name, group="item") == prior.get("name"):
                 return prior["name"], history
-        exact = self.resolve(name, "item")
+        exact = self.resolve(name, "item", product=record)
         if exact:
             return exact
         identity = self.identity_product(record, name)
@@ -464,7 +507,7 @@ class OfficialNames:
         matches = {}
         for key in sorted(keys):
             entry = keyed_value(self.entries, key)
-            if not entry or entry["domain"] != "item":
+            if not entry or entry["domain"] != "item" or not compatible_size(record, key):
                 continue
             if entry["english"] and entry["english"].casefold() != name.casefold():
                 continue
@@ -475,7 +518,7 @@ class OfficialNames:
             return next(iter(matches.items()))
         return None
 
-    def resolve(self, name: str, group: str = "other", key: str = "") -> tuple[str, str] | None:
+    def resolve(self, name: str, group: str = "other", key: str = "", *, product=None) -> tuple[str, str] | None:
         if not key and name:
             if group == "material":
                 slug = re.sub(r"[ ()]+", "_", name.casefold()).strip("_")
@@ -501,6 +544,8 @@ class OfficialNames:
             # SCMDB includes the category before the body part; keep slot and paint exact.
             matches = self.by_name.get((group, name.replace("Monolith Armor ", "Monolith ", 1)), [])
         if group == "item":
+            if product:
+                matches = [(k, v) for k, v in matches if compatible_size(product, k)]
             full_names = [(entry_key, entry) for entry_key, entry in matches
                           if not entry_key.removesuffix(",p").endswith("_short")]
             matches = full_names or matches
@@ -643,7 +688,7 @@ class OfficialNames:
                             or re.search(r"[\u3400-\u9fff]", product[0])):
                 zh["name"], zh["nameLocalizationKey"] = product
                 zh.pop("previousNameKey", None)
-                zh["nameMatch"] = "exact" if self.resolve(record["name"], "item") == product else "identity"
+                zh["nameMatch"] = "exact" if self.resolve(record["name"], "item", product=record) == product else "identity"
             elif description := self.equipment_description(record):
                 zh.update(name=description, nameSource="equipment-description")
             elif record.get("name"):
@@ -709,10 +754,7 @@ class OfficialNames:
                 standing = requirements.get(field)
                 if standing:
                     assign(standing, "nameZh", standing.get("name", ""), "other", standing.get("nameKey", "").lstrip("@"))
-            intros = [*requirements.get("requiredIntros", []), *requirements.get("linkedIntros", []),
-                      *(requirements.get("completedContracts") or {}).get("candidates", []),
-                      *(requirements.get("excludedContracts") or {}).get("candidates", [])]
-            for intro in intros:
+            for intro in mission_intros(requirements):
                 assign_mission_title(intro)
             for reward in mission.get("items") or []:
                 for item in reward_items(reward):
@@ -744,6 +786,52 @@ def material_rows(record: dict):
     yield from (record.get("dismantle") or {}).get("outputs", [])
 
 
+def mission_intros(req: dict):
+    for field in ("requiredIntros", "linkedIntros"):
+        yield from req.get(field) or []
+    for field in ("completedContracts", "excludedContracts"):
+        yield from (req.get(field) or {}).get("candidates") or []
+
+
+def inherit_labels(rows, previous, identity, target="nameZh"):
+    """Unordered rows: only inherit unique display text on matching raw identity."""
+    def key(row):
+        return json.dumps([row.get(k) for k in identity], sort_keys=True)
+
+    labels = {}
+    for row in previous:
+        if row.get(identity[0]) and row.get(target):
+            labels.setdefault(key(row), set()).add(row[target])
+    for row in rows:
+        matches = labels.get(key(row))
+        if matches and len(matches) == 1:
+            value = next(iter(matches))
+            if re.search(r"[\u3400-\u9fff]", value):
+                row[target] = value
+                if target == "titleZh":
+                    row["titleZhSource"] = "previous-mission-id"
+                elif target == "propertyNameZh":
+                    row["propertyNameSource"] = "previous-property"
+
+
+def inherit_reward_labels(current: dict, previous: dict) -> None:
+    from build_data import reward_items
+
+    def items(detail):
+        for reward in detail.get("items") or []:
+            yield from reward_items(reward)
+
+    inherit_labels(current.get("systems", []), previous.get("systems", []), ("name",))
+    for mid, detail in current.get("missions", {}).items():
+        prior = previous.get("missions", {}).get(mid, {})
+        req, old = detail.get("requirements") or {}, prior.get("requirements") or {}
+        inherit_labels(req.get("regions", []), old.get("regions", []), ("name", "system"))
+        for field in ("minStanding", "maxStanding"):
+            inherit_labels([req.get(field) or {}], [old.get(field) or {}], ("name", "nameKey"))
+        inherit_labels(mission_intros(req), mission_intros(old), ("title", "titleKey", "titleTokens", "id"), "titleZh")
+        inherit_labels(items(detail), items(prior), ("name", "itemType", "entityClass", "nameKey"))
+
+
 def apply_fallback_names(index: dict, previous: dict) -> None:
     """Carry only display strings, never gameplay fields or current-source claims."""
     records = {r["id"]: r for r in previous["records"]}
@@ -753,6 +841,7 @@ def apply_fallback_names(index: dict, previous: dict) -> None:
             if row.get("nameZh") and row.get("name"):
                 materials.setdefault((row.get("kind"), row["name"]), set()).add(row["nameZh"])
     locations = (previous.get("missionRewards") or {}).get("locations", {})
+    inherit_reward_labels(index.get("missionRewards") or {}, previous.get("missionRewards") or {})
     for identity, row in (index.get("missionRewards") or {}).get("locations", {}).items():
         prior = locations.get(identity, {})
         if all(row.get(key) == prior.get(key) for key in ("name", "system", "type")):
@@ -763,6 +852,13 @@ def apply_fallback_names(index: dict, previous: dict) -> None:
                 for m in s.get("missions", []) if m.get("id")}
     for record in index["records"]:
         old = records.get(record["id"], {})
+        if old.get("name") == record["name"]:
+            slots = [s for t in record.get("tiers", []) for s in t.get("slots", [])]
+            prior_slots = [s for t in old.get("tiers", []) for s in t.get("slots", [])]
+            inherit_labels(slots, prior_slots, ("name",))
+            inherit_labels((m for s in slots for m in s.get("modifiers", [])),
+                           (m for s in prior_slots for m in s.get("modifiers", [])),
+                           ("propertyKey", "propertyName"), "propertyNameZh")
         for row in material_rows(record):
             matches = materials.get((row.get("kind"), row.get("name")), set())
             if len(matches) == 1:
@@ -775,7 +871,7 @@ def apply_fallback_names(index: dict, previous: dict) -> None:
             if prior.get("nameAliases"):
                 zh["nameAliases"] = prior["nameAliases"]
             prior_key = prior.get("nameLocalizationKey") or prior.get("previousNameKey")
-            if prior_key:
+            if prior_key and compatible_size(record, prior_key):
                 zh["previousNameKey"] = prior_key
         elif zh.get("nameSource") not in {"flowcld-calibration", "starcitizen-localization"}:
             zh.update(name=record["name"], nameSource="english-original")
@@ -789,8 +885,10 @@ def apply_fallback_names(index: dict, previous: dict) -> None:
                 if before.get("titleZh") and all(before.get(k) == mission.get(k)
                                                   for k in ("title", "titleKey", "titleTokens")):
                     mission.update(titleZh=before["titleZh"], titleZhSource="previous-mission-id")
-                if before.get("factionZh") and before.get("faction") == mission.get("faction"):
+                if before.get("factionZh") and all(before.get(k) == mission.get(k) for k in ("faction", "factionKey")):
                     mission["factionZh"] = before["factionZh"]
+                if "~mission(" in (mission.get("titleZh") or "").casefold():
+                    mission.update(titleZh=mission.get("title") or "", titleZhSource="original")
 
 
 def apply_verified_names(index: dict, path: Path = SNAPSHOT) -> dict:
@@ -805,6 +903,8 @@ def validate_name_continuity(index: dict, previous: dict) -> None:
         old = prior.get(record["id"], {})
         before = (old.get("zh") or {}).get("name") or ""
         now = (record.get("zh") or {}).get("name") or ""
+        if not compatible_size(record, (record.get("zh") or {}).get("nameLocalizationKey") or ""):
+            raise RuntimeError(f"localization key conflicts with product size: {record['id']}")
         if is_item_annotation(now):
             raise RuntimeError(f"specification in place of product name: {record['id']}")
         if (old.get("name") == record.get("name") and re.search(r"[\u3400-\u9fff]", before)

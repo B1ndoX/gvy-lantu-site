@@ -7,19 +7,21 @@ import argparse
 import filecmp
 import json
 import math
+import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from scmdb_versions import is_live_version, select_latest_live_version, version_sort_key
-from build_data import fetch_json, reward_items, validate_mission_rewards
+from build_data import fetch_json, finite, reward_items, validate_dismantle, validate_mission_rewards, validate_modifier
 from scmdb_item_stats import validate_item_stats
-from official_localization import SNAPSHOT, LocalizationPending, refresh_snapshot, validate_name_continuity
+from official_localization import SNAPSHOT, SOURCE_POLICY, LocalizationPending, refresh_snapshot, series, validate_name_continuity
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +31,10 @@ SCMDB_VERSIONS_URL = "https://scmdb.net/data/versions.json"
 OFFICIAL_LOCALIZATION_ASSETS = DATA_DIR / "official-localization"
 OFFICIAL_LOCALIZATION_SOURCE = "data/official-localization/localization/starcitizen"
 BACKUP_RETENTION_DAYS = 14
+# One manual snapshot and two local slots (blueprints + mining) are reserved
+# even when the maintenance machine is offline. A CI run uploads one archive.
+LOCAL_BACKUPS = 2
+CLOUD_BACKUPS = 10 - 1 - LOCAL_BACKUPS
 MIN_BLUEPRINT_RECORDS = 1000
 MIN_OFFICIAL_LOCALIZATION_COUNT = 7000
 MIN_FLOWCLD_RECORDS = 1000
@@ -62,7 +68,13 @@ def fetch_latest_live_scmdb_version(attempts: int = 3) -> str:
 
 def run(args: list[str], *, allow_failure: bool = False) -> bool:
     print("+", " ".join(args))
-    result = subprocess.run(args, cwd=ROOT)
+    try:
+        result = subprocess.run(args, cwd=ROOT, timeout=90 if allow_failure else None)
+    except subprocess.TimeoutExpired:
+        if not allow_failure:
+            raise
+        print("warning: optional translation timed out", file=sys.stderr)
+        return False
     if result.returncode == 0:
         return True
     if allow_failure:
@@ -94,33 +106,46 @@ def clean_version_slug(version: str) -> str:
     return safe.strip("-") or "unknown"
 
 
-def prune_old_backups(now: datetime) -> None:
-    if not BACKUP_DIR.exists():
-        return
-    cutoff = now - timedelta(days=BACKUP_RETENTION_DAYS)
-    for child in BACKUP_DIR.iterdir():
-        if not child.is_dir() or child.is_symlink():
+def reserve_local_backup() -> None:
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        return  # Ephemeral staging; check the persistent artifact budget before upload.
+    trees = subprocess.check_output(["git", "worktree", "list", "--porcelain", "-z"], cwd=ROOT)
+    paths = [Path(os.fsdecode(field[9:])) for field in trees.split(b"\0") if field.startswith(b"worktree ")]
+    if not paths or ROOT not in paths:
+        raise RuntimeError("cannot verify local backup scope")
+    manual = paths[0] / ".git/visual-backups"
+    if sum(1 for entry in manual.glob("*") if entry.is_dir()) > 1:
+        raise RuntimeError("manual backup slot exceeded; review before replacing data")
+    if sum(1 for tree in paths for p in (tree / ".data-backups").glob("*") if p.is_dir()) >= LOCAL_BACKUPS:
+        raise RuntimeError("local backup slots full; review backups before replacing data")
+
+
+def allow_backup_upload() -> bool:
+    # HEAD is the immutable pre-refresh tree. Only rely on it after comparing
+    # every staged recovery file, including the nested localization snapshot.
+    for path in BACKUP_DIR.glob("*/*"):
+        if path.name == "backup-meta.json":
             continue
-        try:
-            meta = load_json(child / "backup-meta.json", {})
-            if not isinstance(meta, dict) or meta.get("retentionDays") != BACKUP_RETENTION_DAYS:
-                continue
-            created = datetime.fromisoformat(meta["createdAt"])
-            if created.tzinfo is None:
-                continue
-            if meta.get("reason") == "SCMDB mineral distribution and signal refresh":
-                expected = created.strftime("%Y%m%dT%H%M%S%fZ-mining")
-            else:
-                expected = created.strftime("%Y%m%dT%H%M%SZ-") + clean_version_slug(meta["version"])
-            if child.name != expected:
-                continue
-        except (OSError, ValueError, KeyError, TypeError):
-            continue
-        if created < cutoff:
-            shutil.rmtree(child)
+        original = SNAPSHOT if path.name == SNAPSHOT.name else DATA_DIR / path.name
+        blob = subprocess.check_output(["git", "show", f"HEAD:{original.relative_to(ROOT)}"], cwd=ROOT)
+        if blob != path.read_bytes():
+            raise RuntimeError(f"backup differs from Git recovery point: {path.name}")
+    try:
+        result = subprocess.check_output([
+            "gh", "api", "repos/{owner}/{repo}/actions/artifacts?name=gvy-lantu-data-backup&per_page=100",
+        ], cwd=ROOT, timeout=30)
+        listing = json.loads(result)
+        artifacts = listing["artifacts"]
+        if listing["total_count"] == len(artifacts) and sum(not a["expired"] for a in artifacts) < CLOUD_BACKUPS:
+            return True
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        print("::warning::Unable to verify artifact quota", file=sys.stderr)
+    print("::notice::Skipping additional archive; verified all backup bytes against the starting Git commit", file=sys.stderr)
+    return False
 
 
 def backup_current_data(current_version: str, now: datetime) -> Path:
+    reserve_local_backup()
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
     backup_name = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{clean_version_slug(current_version)}"
     target = BACKUP_DIR / backup_name
@@ -148,7 +173,6 @@ def backup_current_data(current_version: str, now: datetime) -> Path:
         encoding="utf-8",
     )
     print(f"backup saved: {target}")
-    prune_old_backups(now)
     return target
 
 
@@ -243,6 +267,17 @@ def validate_mission_coverage(index: dict[str, Any], previous: dict[str, Any]) -
             raise RuntimeError(f"mission reward {label} coverage dropped unexpectedly: {old_count} -> {current_counts[label]}")
 
 
+def gameplay_coverage(records: list[dict]) -> dict[str, int]:
+    tiers = [tier for record in records for tier in record["tiers"]]
+    modifiers = [m for tier in tiers for slot in tier["slots"] for m in slot.get("modifiers", [])]
+    return {
+        "timed recipes": sum((tier.get("craftTimeSeconds") or 0) > 0 for tier in tiers),
+        "recoverable recipes": sum(bool(r["dismantle"]["outputs"]) for r in records),
+        "modifiers": len(modifiers),
+        "varying modifiers": sum(m["modifierAtStart"] != m["modifierAtEnd"] for m in modifiers),
+    }
+
+
 def validate_index(path: Path, expected_version: str, previous: dict[str, Any] | None = None) -> None:
     index = load_json(path, {})
     records = index.get("records") or []
@@ -282,16 +317,31 @@ def validate_index(path: Path, expected_version: str, previous: dict[str, Any] |
         for record in records
     ):
         raise RuntimeError("blueprint source counts do not match source missions")
+    dismantle = index.get("dismantle") or {}
+    validate_dismantle(dismantle.get("efficiency"), dismantle.get("timeSeconds"))
     slot_count = option_count = 0
     for record in records:
+        recovery = record.get("dismantle") or {}
+        if (not isinstance(recovery.get("outputs"), list)
+                or any(recovery.get(key) != dismantle[key] for key in ("timeSeconds", "efficiency"))):
+            raise RuntimeError("inconsistent dismantle configuration")
+        for output in recovery["outputs"]:
+            if (not output.get("name") or output.get("kind") not in {"item", "resource"}
+                    or not finite(output.get("quantity")) or output["quantity"] <= 0):
+                raise RuntimeError("invalid dismantle output")
         if not record.get("tiers"):
             raise RuntimeError("missing recipe tiers")
         for tier in record["tiers"]:
+            duration = tier.get("craftTimeSeconds")
+            if duration is not None and (not finite(duration) or duration < 0):
+                raise RuntimeError("invalid craft time")
             slots = tier.get("slots")
             if not isinstance(slots, list) or not slots:
                 raise RuntimeError("missing crafting slots")
             slot_count += len(slots)
             for slot in slots:
+                for modifier in slot.get("modifiers", []):
+                    validate_modifier(modifier)
                 options = slot.get("options")
                 if not isinstance(options, list) or not options:
                     raise RuntimeError("missing crafting options")
@@ -310,6 +360,10 @@ def validate_index(path: Path, expected_version: str, previous: dict[str, Any] |
             if tier.get("slotCount", len(slots)) != len(slots) or tier.get("materialCount", total) != total:
                 raise RuntimeError("recipe coverage metadata mismatch")
     if previous:
+        coverage = gameplay_coverage(records)
+        for key, before in gameplay_coverage(previous["records"]).items():
+            if coverage[key] < before * 0.8:
+                raise RuntimeError(f"{key} coverage dropped unexpectedly: {before} -> {coverage[key]}")
         old_slots = [s for r in previous["records"] for t in r.get("tiers") or [] for s in t.get("slots") or []]
         if slot_count < len(old_slots) * 0.8 or option_count < sum(len(s.get("options") or []) for s in old_slots) * 0.8:
             raise RuntimeError("recipe coverage dropped unexpectedly")
@@ -324,7 +378,19 @@ def validate_index(path: Path, expected_version: str, previous: dict[str, Any] |
                 raise RuntimeError(f"SCMDB item stat {key} coverage dropped unexpectedly")
     if int(localization.get("starCitizenLocalizationCount") or 0) < MIN_OFFICIAL_LOCALIZATION_COUNT:
         raise RuntimeError("official Star Citizen localization coverage is unexpectedly low")
+    official = localization.get("nasOfficial") or {}
+    if localization.get("pendingOfficial") is True:
+        if official or (previous and previous.get("version") == expected_version
+                        and previous.get("localization", {}).get("nasOfficial")):
+            raise RuntimeError("invalid pending localization downgrade")
+    elif (not re.fullmatch("[a-f0-9]{64}", str(official.get("sourceSha256", "")))
+          or official.get("sourcePolicy") != SOURCE_POLICY or type(official.get("adapterVersion")) is not int
+          or series(official.get("sourceVersionLabel", "")) != series(expected_version)):
+        raise RuntimeError("missing or inconsistent verified NAS metadata")
     quality_effects = index.get("qualityEffects")
+    if not quality_effects or any(type(quality_effects.get(k)) is not int
+                                  for k in ("recordsWithModifiers", "matchedItems", "recordsWithBaseStats")):
+        raise RuntimeError("missing quality coverage metadata")
     if quality_effects:
         quality_version = str(quality_effects.get("version") or "")
         if quality_version.lower() != expected_version.lower():
@@ -415,6 +481,9 @@ def refresh(force: bool) -> bool:
         force = True
     if current_version == latest_version and not force:
         report_products(current, current)
+        if not any(PUBLIC_RECORD_FIELDS_TO_REMOVE.intersection(r) for r in current["records"]):
+            print("SCMDB version unchanged; keeping existing data cache.")
+            return False
         with tempfile.TemporaryDirectory(prefix="gvy-compact-") as directory:
             target = DATA_DIR / "blueprint-index.json"
             staged = Path(directory) / target.name
@@ -424,11 +493,7 @@ def refresh(force: bool) -> bool:
                 validate_index(staged, latest_version, current)
                 backup_current_data(current_version, datetime.now(timezone.utc))
                 replace_if_exists(staged, target)
-        if removed:
-            print(f"SCMDB version unchanged; removed {removed} pipeline-only fields from the public index.")
-        else:
-            print("SCMDB version unchanged; keeping existing data cache.")
-        prune_old_backups(datetime.now(timezone.utc))
+        print(f"SCMDB version unchanged; removed {removed} pipeline-only fields from the public index.")
         return removed > 0
 
     with tempfile.TemporaryDirectory(prefix="gvy-lantu-refresh-") as tmp_name:
@@ -508,7 +573,6 @@ def refresh(force: bool) -> bool:
         changed = [(src, dst) for src, dst in outputs if src.exists() and
                    (not dst.exists() or not filecmp.cmp(src, dst, shallow=False))]
         if not changed:
-            prune_old_backups(datetime.now(timezone.utc))
             return False
         backup_current_data(current_version or "none", datetime.now(timezone.utc))
         for src, dst in changed:
@@ -521,7 +585,11 @@ def refresh(force: bool) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Refresh GVY blueprint data from the latest stable SCMDB LIVE release.")
     parser.add_argument("--force", action="store_true", help="Rebuild the current LIVE release even when unchanged.")
+    parser.add_argument("--check-backup-capacity", action="store_true")
     args = parser.parse_args()
+    if args.check_backup_capacity:
+        print(f"upload={str(allow_backup_upload()).lower()}")
+        return 0
     refresh(args.force)
     return 0
 

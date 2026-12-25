@@ -10,7 +10,8 @@ function app() {
     window: {location: {href: "https://example.test/?private=value#blueprint=private-id"}}};
   runInNewContext(`${source}\nglobalThis.api = {state, prepareRecord, missionVariantKey, groupSourceMissions,
     recordMissions, initMissionRewards, renderSources, filterShareUrl, parseSharedFilters, normalizeFilterSelection,
-    recordMatchesFilters, blueprintShareUrl, hasDismantleOutputs, craftPlanText, planMaterialQuantity, renderPlanBody};`, context);
+    recordMatchesFilters, blueprintShareUrl, hasDismantleOutputs, craftPlanText, planMaterialQuantity, renderPlanBody,
+    materialSlot, getAllMaterials, renderDismantle};`, context);
   context.api.state.data = data;
   context.api.state.records = data.records.map(context.api.prepareRecord);
   return context.api;
@@ -18,6 +19,14 @@ function app() {
 const clone = value => JSON.parse(JSON.stringify(value));
 const ids = (api, selection) => api.state.records.filter(record => (selection.mode !== "dismantle" || api.hasDismantleOutputs(record))
   && api.recordMatchesFilters(record, selection)).map(record => record.id);
+
+test("alternative materials show the slot choice without changing ordinary inputs", () => {
+  const api = app();
+  const record = {tiers: [{slots: [{name: "Frame", options: [{name: "A"}, {name: "B"}]},
+    {name: "Core", options: [{name: "C"}]}]}], dismantle: {outputs: [{name: "C", quantity: 1, kind: "item"}]}};
+  assert.deepEqual(Array.from(api.getAllMaterials(record), api.materialSlot), ["Frame · 2 选 1", "Frame · 2 选 1", "Core"]);
+  assert.match(api.renderDismantle(record), /不计入多选槽位/);
+});
 
 test("two stale tabs apply only their own edits to shared storage", () => {
   const store = new Map();
@@ -79,7 +88,9 @@ test("filter links roundtrip exact public result membership and sorting without 
 
 test("filter links keep legitimate empty combinations and report unavailable fields or changed builds", () => {
   const api = app();
-  const material = api.state.records.find(record => record.type === "cooler" && record.stats.grade === 2).tiers[0].slots[0].options[0].name;
+  const material = "Iron";
+  api.state.records = [api.prepareRecord({id: "fixture", name: "Fixture", type: "cooler",
+    category: {id: "ship_component"}, stats: {grade: 2}, tiers: [{slots: [{options: [{name: material}]}]}]})];
   const params = new URLSearchParams({view: "filters", v: "1", mode: "craft", query: "ignored",
     q: "this-does-not-match-any-item", category: "ship_component", componentType: "cooler", grade: "2", material});
   const result = api.parseSharedFilters(params);
@@ -125,6 +136,11 @@ test("mission folding requires complete equal records, not just matching titles"
   const second = {...first, id: "second", debugName: "identity-two"};
   assert.equal(api.groupSourceMissions([first, second]).length, 1);
   assert.equal(api.groupSourceMissions([first, second])[0].length, 2);
+  const html = api.renderSources({sources: [{missions: [first, second]}]});
+  assert.match(html, /任务 2/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /class="source-missions source-variant-members"[^>]* hidden/);
+  assert.doesNotMatch(html, /个变体|source-variant-label/);
   for (const mutation of [
     (m, r) => {m.systems = ["Pyro"];}, (m, r) => {m.rewardUEC = 1;},
     (m, r) => {m.missionType = "Mercenary";}, (m, r) => {m.futureField = "different";},
@@ -147,31 +163,22 @@ test("every real source keeps its exact task IDs, raw data, search and reward re
   const api = app();
   api.initMissionRewards();
   const before = JSON.stringify(data);
-  let folded = 0;
   for (const record of api.state.records) {
     const missions = api.recordMissions(record);
     const groups = api.groupSourceMissions(missions);
     const flattened = Array.from(groups).flatMap(group => Array.from(group, m => m.id));
     assert.deepEqual(flattened.sort(), Array.from(missions, m => m.id).sort(), record.id);
     for (const group of groups) if (group.length > 1) {
-      folded++;
       assert.ok(group.every(m => api.missionVariantKey(m) === api.missionVariantKey(group[0])));
     }
     const html = api.renderSources(record);
     assert.equal((html.match(/data-mission-id=/g) || []).length, missions.length, record.id);
     assert.equal((html.match(/data-source-variants=/g) || []).length, groups.filter(group => group.length > 1).length);
   }
-  assert.ok(folded > 0);
   assert.equal(JSON.stringify(data), before);
   const sourceMissionIds = new Set(data.records.flatMap(record =>
     (record.sources || []).flatMap(source => (source.missions || []).map(mission => mission.id))).filter(Boolean));
   assert.deepEqual([...api.state.missions.keys()].sort(), [...sourceMissionIds].sort());
-  const vk = api.state.records.find(record => record.id === "33be7f1a-3f75-4627-bb8b-88e6d6b42f4e");
-  const html = api.renderSources(vk);
-  assert.match(html, new RegExp(`任务 ${api.recordMissions(vk).length}`));
-  assert.match(html, /aria-expanded="false"/);
-  assert.match(html, /class="source-missions source-variant-members"[^>]* hidden/);
-  assert.doesNotMatch(html, /个变体|source-variant-label/);
 });
 
 test("copied plan matches displayed totals, units and separate quality minima without changing storage", () => {

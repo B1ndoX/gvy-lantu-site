@@ -9,7 +9,19 @@ const context = { document: { querySelector: () => null, querySelectorAll: () =>
 runInNewContext(`${source}\nglobalThis.api = {state, prepareRecord, recordFilterValues, normalizeFilterSelection, recordMatchesFilters, buildFilterModel, optionTag, activeFilterCount};`, context);
 const api = context.api;
 api.state.data = data;
-const records = data.records.map(api.prepareRecord);
+const live = data.records.map(api.prepareRecord);
+const makeRecord = (id, type, size, grade, category = "ship_component") => ({
+  id, name: id, category: {id: category}, type, stats: {size, grade, componentClass: "Military"},
+  tiers: [{slots: []}], sources: [],
+});
+const records = [
+  makeRecord("weapon", "weapon", 3, 2, "ship_weapon"),
+  makeRecord("armor", "armor", 3, 2, "armor"),
+  makeRecord("drive", "quantumdrive", 3, 2),
+  makeRecord("coolerA", "cooler", 1, 1), makeRecord("coolerB", "cooler", 2, 2),
+  ...["mininglaser", "miningmodule", "salvage", "refuelling", "tractorbeam", "orepod"]
+    .map(type => makeRecord(type, type, 1, 4)),
+].map(api.prepareRecord);
 const initial = { ...api.state };
 const selection = (changes = {}, list = records) => api.normalizeFilterSelection({ ...initial, ...changes }, list);
 const matches = (filters, list = records) => list.filter((record) => api.recordMatchesFilters(record, filters));
@@ -19,7 +31,7 @@ test("ship weapons disable component grades and clear stale B without losing wea
   assert.equal(filters.grade, "none");
   assert.equal(filters.componentClass, "none");
   assert.equal(filters.componentType, "none");
-  assert.equal(matches(filters).length, data.records.filter((record) => record.category.id === "ship_weapon").length);
+  assert.deepEqual(matches(filters).map(record => record.id), ["weapon"]);
   assert.equal(api.buildFilterModel(records, filters).grade.disabled, true);
 });
 
@@ -88,6 +100,8 @@ test("material counts deduplicate repeated slot inputs and use recipe mode", () 
 });
 
 test("facet counts equal the actual normalized click result, including parent switches", () => {
+  const records = live;
+  const selection = changes => api.normalizeFilterSelection({...initial, ...changes}, records);
   const states = [selection(), selection({ category: "ship_weapon", size: "3" }),
     selection({ category: "ship_component", componentType: "cooler", grade: "2" }),
     selection({ category: "ship_component", componentType: "quantumdrive", sourceOnly: true }),
@@ -98,7 +112,7 @@ test("facet counts equal the actual normalized click result, including parent sw
       if (facet.disabled) continue;
       for (const option of facet.options) {
         const next = api.normalizeFilterSelection({ ...filters, [key]: option.value }, records);
-        assert.equal(option.count, matches(next).length, `${filters.category}/${filters.componentType}: ${key}=${option.value}`);
+        assert.equal(option.count, matches(next, records).length, `${filters.category}/${filters.componentType}: ${key}=${option.value}`);
       }
     }
   }
@@ -131,8 +145,8 @@ test("disabled none fields do not count as active filters", () => {
 
 test("raw unique blueprint membership independently verifies material and mission counts", () => {
   for (const mode of ["craft", "dismantle"]) {
-    const list = mode === "craft" ? records : records.filter((record) => record.dismantle?.outputs?.length);
-    for (const category of ["all", "ship_component", "ship_weapon", "armor"]) {
+    const list = mode === "craft" ? live : live.filter((record) => record.dismantle?.outputs?.length);
+    for (const category of new Set(["all", ...list.map(record => record.category.id)])) {
       const filters = selection({ mode, category }, list);
       const scope = data.records.filter((record) => (mode === "craft" || record.dismantle?.outputs?.length)
         && (category === "all" || record.category.id === category));
@@ -159,8 +173,8 @@ test("raw unique blueprint membership independently verifies material and missio
 });
 
 test("filter preparation preserves every raw snapshot field", () => {
-  for (let index = 0; index < records.length; index++) {
-    const { _filterValues, _searchText, ...raw } = records[index];
+  for (let index = 0; index < live.length; index++) {
+    const { _filterValues, _searchText, ...raw } = live[index];
     assert.deepEqual(raw, data.records[index]);
   }
 });
