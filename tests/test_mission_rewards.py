@@ -11,11 +11,81 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from build_data import build_mission_rewards, build_source_maps, validate_mission_rewards
-from official_localization import OfficialNames
+from official_localization import OfficialNames, mission_entries
 from translate_index_google import collect_strings, translate_mission_rewards
 
 
 class MissionRewardTests(unittest.TestCase):
+    def test_board_issuer_ranks_and_description_are_contract_specific(self):
+        data = self.data()
+        data["factions"] = {"org": {"name": "Company", "nameKey": "@company_from"},
+                            "guild": {"name": "Guild", "nameKey": "@guild_from"}}
+        data["boardPools"] = {"board": {"kind": "career", "terminals": [
+            {"guildGuid": "other", "label": "Other"},
+            {"guildGuid": "guild", "label": "Contracts", "labelKey": "@maps_amenities_careerboard_guild"}]}}
+        data["contracts"][0].update(
+            contractorName="Company", contractorNameKey="@company_from", factionGuid="guild",
+            board={"id": "board", "reach": "Global", "reachKey": "@ContractScope_PlanetryBody"},
+            hideInMobiGlas=False, descriptionLocKey="job_desc",
+            tokenSubstitutions={"Count": "2"},
+            minStanding={"name": "Rank", "factions": [{"guid": "org", "name": "Company"}]},
+            additionalStandings=[{"factionGuid": "guild", "includeWhenSharing": False,
+                "minStanding": {"name": "Veteran", "minReputation": 0},
+                "maxStanding": {"name": None, "minReputation": 1000}}])
+        labels = {"company_from": "安保公司", "guild_from": "雇佣兵公会",
+                  "contractscope_planetrybody": "全球",
+                  "maps_amenities_careerboard_guild,p": "公会合约",
+                  "job_desc": r"**** 任务 ****\n去<EM4>~mission(Location|Address)</EM4>检查 ~mission(Count) 处。\n**** <EM4>[任务蓝图奖励]</EM4> ****\n反馈群"}
+        names = OfficialNames({"entries": {k: {"chinese": v, "domain": d, "english": ""}
+                                          for k, d, v in mission_entries(labels)}})
+        sources, _ = build_source_maps(data)
+        index = {"version": data["version"], "records": [{"sources": sources["bp"]}],
+                 "missionRewards": build_mission_rewards(data)}
+        names.apply_index(index)
+        validate_mission_rewards(index)
+        req = index["missionRewards"]["missions"]["one"]["requirements"]
+        self.assertEqual(req["issuer"]["nameZh"], "安保公司")
+        self.assertEqual(req["board"]["nameZh"], "公会合约")
+        self.assertEqual(req["board"]["kind"], "career")
+        self.assertEqual(req["board"]["reach"]["nameZh"], "全球")
+        self.assertNotIn("acceptLocations", req)
+        self.assertFalse(req["hideInMobiGlas"])
+        self.assertEqual(req["descriptionZh"], "任务\n去[地点]检查 2 处。")
+        self.assertNotIn("descriptionZh", index["missionRewards"]["missions"]["two"]["requirements"])
+        self.assertEqual(req["minStanding"]["owners"][0]["nameZh"], "安保公司")
+        extra = req["additionalStandings"][0]
+        self.assertEqual(extra["owner"]["nameZh"], "雇佣兵公会")
+        self.assertFalse(extra["minStanding"]["includeWhenSharing"])
+        self.assertIsNone(extra["maxStanding"]["name"])
+        extra["minStanding"]["minReputation"] = float("nan")
+        with self.assertRaisesRegex(RuntimeError, "standing XP"):
+            validate_mission_rewards(index)
+        data["contracts"][0]["factionGuid"] = "unknown"
+        self.assertNotIn("name", build_mission_rewards(data)["missions"]["one"]["requirements"]["board"])
+        self.assertFalse(names.mission_description("job_desc", {}))
+
+    def test_board_and_parent_references_do_not_depend_on_category_title_or_system(self):
+        data = self.data()
+        first, second = data["contracts"]
+        first.update(parentId=None, category="career", hideInMobiGlas=False)
+        second.update(parentId="one", board={"id": "new"}, hideInMobiGlas=True)
+        details = build_mission_rewards(data)["missions"]
+        self.assertNotIn("board", details["one"]["requirements"])
+        self.assertEqual(details["two"]["requirements"]["board"], {"id": "new"})
+        data["boardPools"] = {"new": {"kind": "notice", "terminals": []}}
+        details = build_mission_rewards(data)["missions"]
+        self.assertIsNone(details["one"]["requirements"]["board"])
+        self.assertIsNone(details["one"]["requirements"]["parentId"])
+        self.assertEqual(details["two"]["requirements"]["parentId"], "one")
+        self.assertEqual(details["two"]["requirements"]["board"], {"id": "new", "kind": "notice"})
+        data["boardPools"]["new"]["kind"] = "future"
+        self.assertEqual(build_mission_rewards(data)["missions"]["two"]["requirements"]["board"]["kind"], "future")
+        details["two"]["requirements"]["board"]["id"] = ""
+        sources, _ = build_source_maps(data)
+        with self.assertRaisesRegex(RuntimeError, "board ID"):
+            validate_mission_rewards({"version": data["version"], "records": [{"sources": sources["bp"]}],
+                                      "missionRewards": {**build_mission_rewards(data), "missions": details}})
+
     def data(self):
         return {
             "version": "4.10.2-live.12913470",

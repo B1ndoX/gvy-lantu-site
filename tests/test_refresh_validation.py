@@ -194,6 +194,17 @@ class RefreshValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "locations coverage dropped"):
             validate_mission_coverage(self.valid_index(), previous)
 
+    def test_rejects_lost_board_types_and_visibility_including_explicit_false(self) -> None:
+        def snapshot(req):
+            return {"missionRewards": {"missions": {"one": {"requirements": req}}}}
+
+        previous = snapshot({"board": {"id": "b", "kind": "career"}, "hideInMobiGlas": False})
+        with self.assertRaisesRegex(RuntimeError, "board types"):
+            validate_mission_coverage(snapshot({"board": {"id": "b"}, "hideInMobiGlas": False}), previous)
+        with self.assertRaisesRegex(RuntimeError, "mobiGlas visibility"):
+            validate_mission_coverage(snapshot({"board": {"id": "b", "kind": "career"}}), previous)
+        validate_mission_coverage(snapshot({"board": {"id": "b", "kind": "notice"}, "hideInMobiGlas": True}), previous)
+
     def test_rejects_missing_update_timestamp(self) -> None:
         payload = self.valid_index()
         payload.pop("dataUpdatedAt")
