@@ -442,9 +442,13 @@ function addToPlan(recordId, opener) {
 }
 
 function blueprintShareUrl(id, mode = state.mode) {
+  return shareUrl({blueprint: id, mode: mode === "dismantle" ? mode : "craft"});
+}
+
+function shareUrl(fields) {
   const url = new URL(window.location.href);
   url.search = "";
-  url.hash = new URLSearchParams({blueprint: id, mode: mode === "dismantle" ? mode : "craft"}).toString();
+  url.hash = new URLSearchParams(fields).toString();
   return url.href;
 }
 
@@ -533,11 +537,30 @@ async function shareFilters(button) {
 
 function restoreSharedLocation() {
   const params = new URLSearchParams(window.location.hash.slice(1));
+  // dialog.close() queues its close event. Finish cleanup before changing routes.
+  const dialog = document.querySelector("dialog.mission-dialog");
+  if (dialog) {
+    if (dialog.dataset.rerouting) return;
+    dialog.dataset.rerouting = "true";
+    dialog.addEventListener("close", restoreSharedLocation, {once: true});
+    if (dialog.open) dialog.close();
+    return;
+  }
+  if (params.has("mission")) {
+    closeMineralInfo(false);
+    closeDropdowns();
+    const id = params.get("mission");
+    if ([...params].length !== 1 || !state.missions.has(id) || !state.data.missionRewards?.missions?.[id]) {
+      openUtilityDialog("任务未收录", '<p class="mission-empty">任务链接无效，或当前版本已不再收录这项任务。</p>');
+      return;
+    }
+    openMissionInfo(id);
+    return;
+  }
   if (params.get("view") !== "filters") { restoreSharedBlueprint(); return; }
   const result = parseSharedFilters(params);
   if (result.error) { openUtilityDialog("筛选链接未应用", `<p class="mission-empty">${escapeHtml(result.error)}</p>`); return; }
   window.clearTimeout(searchInputTimer);
-  document.querySelector("dialog[open]")?.close();
   closeMineralInfo(false);
   closeDropdowns();
   Object.assign(state, result.selection, {selectedId: null});
@@ -1475,52 +1498,209 @@ function renderMissionItems(rewards) {
   }).join("");
 }
 
-function renderMissionRequirements(requirements) {
-  if (!requirements) return '<p class="mission-reward-meta">接取条件未记录；请以游戏内任务为准。</p>';
-  const rows = [];
-  const add = (label, value) => rows.push(`<div><dt>${escapeHtml(label)}</dt><dd>${renderMissionText(value)}</dd></div>`);
-  for (const [field, label] of [["minStanding", "最低声望"], ["maxStanding", "最高声望"]]) {
-    const standing = requirements[field];
-    if (standing) add(label, `${preferZh(standing.nameZh, standing.name)}${standing.minReputation != null ? ` · 该级起始 ${formatNumber(standing.minReputation)} XP` : ""}${requirements.canBeShared !== true ? "" : standing.includeWhenSharing === true ? " · 共享时同样要求" : standing.includeWhenSharing === false ? " · 不限制共享接收者" : ""}`);
+function missionTypeLabel(mission) {
+  return missionTypeOrder.find(([id]) => id === mission.missionType)?.[1] || mission.missionType || "类型未注明";
+}
+
+function missionLabel(item) {
+  return preferZh(item?.nameZh, item?.name || "");
+}
+
+function missionChannel(req = {}) {
+  const {board, parentId, hideInMobiGlas: hidden} = req;
+  const notListed = "手环（mobiGlas）不显示";
+  if (board) {
+    const guild = board.kind === "career";
+    const personal = board.kind === "notice";
+    const label = guild ? "公会面板" : personal ? "个人合约板" : "面板待确认";
+    const name = missionLabel(board);
+    const where = guild ? `公会大厅 → ${name ? `「${name}」` : "公会合约"}终端`
+      : personal ? "前往当地的个人合约板" : "已关联面板，类型未确认";
+    return {label, tone: guild || personal ? "board" : "unknown",
+      detail: `${where}。${hidden === true ? notListed : "手环接取未确认"}。`};
   }
-  const crime = requirements.crimeStat;
-  if (crime) add("犯罪等级", `${crime.min}–${crime.max}${crime.includeWhenSharing === true ? " · 共享时同样要求" : ""}`);
-  for (const [field, label, yes, no] of [
-    ["canBeShared", "任务共享", "可以共享", "不可共享"],
-    ["illegal", "任务性质", "非法任务", "合法任务"],
-    ["onceOnly", "次数限制", "仅一次", "非一次性任务"],
-    ["canReacceptAfterAbandoning", "放弃后重接", "允许", "不允许"],
-    ["canReacceptAfterFailing", "失败后重接", "允许", "不允许"],
-  ]) if (typeof requirements[field] === "boolean") add(label, requirements[field] ? yes : no);
-  if (requirements.hasPersonalCooldown === true && requirements.personalCooldownTime != null) add("个人冷却", `${formatNumber(requirements.personalCooldownTime)} 分钟`);
-  if (requirements.abandonedCooldownTime > 0) add("放弃后冷却", `${formatNumber(requirements.abandonedCooldownTime)} 分钟`);
-  const titles = (intros) => [...new Set((intros || []).map(missionTitle))].join(" / ");
-  if (requirements.requiredIntros?.length) add("必需入门任务", titles(requirements.requiredIntros));
-  if (requirements.linkedIntros?.length) add("派系入门（非硬前置）", titles(requirements.linkedIntros));
-  const completed = requirements.completedContracts;
-  if (completed) add("前置完成标记", `${completed.requiredCount != null ? `要求 ${formatNumber(completed.requiredCount)} 项` : "要求数量未注明"}${completed.candidates?.length ? `；对应任务：${titles(completed.candidates)}` : "；具体任务未明确"}（候选任务并非全部必做）`);
-  const excluded = requirements.excludedContracts;
-  if (excluded) add("已完成标记排除", `${excluded.candidates?.length ? titles(excluded.candidates) : `${formatNumber(excluded.tagCount)} 项标记，具体任务未明确`}；满足这些完成标记时可能无法接取，不是必做前置。`);
-  const location = (id) => {
-    const item = state.data.missionRewards?.locations?.[id];
-    if (!item) return "";
-    const name = !item.nameZh && item.name?.startsWith("@") ? "地点名称未解析" : preferZh(item.nameZh, item.name);
-    return [name, item.system ? preferZh(item.systemZh, item.system) : ""].filter(Boolean).join(" · ");
+  if (parentId) {
+    const parent = state.missions.get(parentId);
+    return {label: "子任务", tone: "subtask",
+      detail: `先查看主任务${parent ? `「${missionTitle(parent)}」` : ""}，${hidden === true ? notListed : "能否单独接取未确认"}。`};
+  }
+  // Visibility is not eligibility. Only suggest the wrist UI after both references were checked.
+  if (board === null && parentId === null && hidden === false) {
+    return {label: "手环查找", tone: "wrist", detail: "可先查手环（mobiGlas）合约。未关联实体面板，不保证当前可接。"};
+  }
+  return {label: "渠道待确认", tone: "unknown",
+    detail: hidden === true ? `${notListed}，接取方式未注明。` : "接取方式未注明。"};
+}
+
+function renderMissionTags(mission, req = {}) {
+  const tags = [];
+  const add = (color, label) => tags.push(`<span class="mission-tag tag-${color}">${escapeHtml(label)}</span>`);
+  if (mission.missionType) add("type", missionTypeLabel(mission));
+  if (typeof req.illegal === "boolean") add(req.illegal ? "illegal" : "legal", req.illegal ? "非法任务" : "合法任务");
+  const channel = missionChannel(req);
+  if (Object.keys(req).length) add(channel.tone, channel.label);
+  if (typeof req.canBeShared === "boolean") add("sharing", req.canBeShared ? "可共享" : "不可共享");
+  if (req.onceOnly) add("limited", "仅限一次");
+  return tags.length ? `<div class="mission-tags">${tags.join("")}</div>` : "";
+}
+
+function missionRegionName(region) {
+  return region.system === "Pyro" && /^Region[A-D]$/.test(region.name)
+    ? `派罗区域 ${region.name.slice(-1)}` : missionLabel(region);
+}
+
+function missionRanks(req) {
+  const owners = rank => (rank?.owners || []).map(missionLabel).filter(Boolean).join(" / ");
+  const ranks = [];
+  const {minStanding: min, maxStanding: max} = req;
+  if (min && max && (owners(min) !== owners(max) ||
+      JSON.stringify(min.owners?.map(o => o.guid)) !== JSON.stringify(max.owners?.map(o => o.guid)))) {
+    ranks.push({name: owners(min), min}, {name: owners(max), max});
+  } else if (min || max) {
+    ranks.push({name: owners(min || max), min, max});
+  }
+  for (const group of req.additionalStandings || []) {
+    ranks.push({name: missionLabel(group.owner), min: group.minStanding, max: group.maxStanding});
+  }
+  return ranks;
+}
+
+function sameMissionRank(min, max) {
+  return Boolean(min?.name && max && min.name === max.name && min.nameKey === max.nameKey
+    && min.minReputation === max.minReputation && min.includeWhenSharing === max.includeWhenSharing
+    && missionLabel(min) === missionLabel(max));
+}
+
+function renderMissionAccess(req, ranks) {
+  const rows = [];
+  const row = (label, content) => rows.push(`<div><dt>${label}</dt><dd>${content}</dd></div>`);
+  row("接取方式", renderMissionText(missionChannel(req).detail));
+  const regions = (req.regions || []).map(missionRegionName);
+  if (regions.length) row("接取区域", regions.map(label => `<span class="mission-channel">${escapeHtml(label)}</span>`).join(" "));
+  if (req.acceptLocations?.length) {
+    const ids = req.acceptLocations;
+    row("接取位置", ids.length <= 2 ? ids.map(id => escapeHtml(missionLocation(id))).join(" / ") : `${formatNumber(ids.length)} 处位置限制`);
+  } else if (req.board?.kind === "career" || req.board?.kind === "notice") {
+    row("接取地点", "未注明具体站点，各地面板提供的任务不同。");
+  }
+  if (ranks.length) row("声望要求", ranks.map(({name, min, max}) => {
+    const low = missionLabel(min);
+    const high = missionLabel(max);
+    const range = sameMissionRank(min, max) ? `仅限 ${low}` : low && high ? `${low} 至 ${high}`
+      : low ? `最低 ${low}` : high ? `最高 ${high}` : "等级未注明";
+    return `<span class="mission-rank">${name ? `<b>${escapeHtml(name)}</b>` : ""}${escapeHtml(range)}</span>`;
+  }).join(""));
+  if (req.crimeStat) row("犯罪等级", `${req.crimeStat.min}–${req.crimeStat.max}${req.crimeStat.includeWhenSharing === true ? " · 共享时同样要求" : ""}`);
+  if (req.requiredIntros?.length) row("必需入门任务", renderMissionText(missionTitles(req.requiredIntros).join(" / ")));
+  if (req.completedContracts || req.excludedContracts || req.additionalRestrictions?.length) {
+    const count = req.completedContracts?.requiredCount;
+    row("其他限制", [req.completedContracts && (count != null ? `需完成 ${formatNumber(count)} 项前置` : "有前置要求"), req.excludedContracts && "有完成记录限制",
+      req.additionalRestrictions?.length && "有额外接取条件"].filter(Boolean).join(" · "));
+  }
+  return rows.length ? `<dl class="mission-access">${rows.join("")}</dl>` : "";
+}
+
+function missionTitles(missions) {
+  return [...new Set(missions.map(missionTitle))];
+}
+
+function renderMissionPrerequisites(req) {
+  const entries = [];
+  const add = (label, missions, note) => {
+    const titles = missionTitles(missions || []);
+    const heading = `${label}${note ? ` · ${note}` : ""}`;
+    if (titles.length < 2) {
+      entries.push(`<p>${escapeHtml(heading)}${titles.length ? `：${renderMissionText(titles[0])}` : "，具体任务未注明"}</p>`);
+    } else {
+      entries.push(`<details class="mission-places"><summary>${escapeHtml(heading)}</summary><ul>${titles.map(title => `<li>${renderMissionText(title)}</li>`).join("")}</ul></details>`);
+    }
   };
-  const locationList = (label, ids) => ids?.length ? `<details class="mission-places"><summary>${escapeHtml(label)} · ${formatNumber(ids.length)} 处</summary><ul>${ids.map((id) => `<li>${escapeHtml(location(id))}</li>`).join("")}</ul></details>` : "";
-  const regions = (requirements.regions || []).map((region) => {
-    const label = region.system === "Pyro" && /^Region[A-D]$/.test(region.name) ? `派罗区域 ${region.name.slice(-1)}` : preferZh(region.nameZh, region.name);
-    return `<div class="mission-region"><p class="mission-reward-meta">接取区域：${escapeHtml(label)}</p>${locationList("区域覆盖地点", region.locations)}</div>`;
+  const completed = req.completedContracts;
+  if (completed) add("前置任务", completed.candidates, completed.requiredCount != null
+    ? `需完成 ${formatNumber(completed.requiredCount)} 项` : "要求数量未注明");
+  if (req.excludedContracts) add("完成后可能无法接取", req.excludedContracts.candidates,
+    req.excludedContracts.candidates?.length ? "" : `${formatNumber(req.excludedContracts.tagCount)} 项记录`);
+  if (req.linkedIntros?.length) add("派系入门（非必需）", req.linkedIntros);
+  const extraLabels = {reputationLockout: "其他派系声望限制", requiredScenarios: "活动状态限制", subLocationVariants: "子地点变体限制"};
+  if (req.additionalRestrictions?.length) {
+    const limits = req.additionalRestrictions.map(key => extraLabels[key] || "其他条件需在游戏内确认");
+    entries.push(`<p>${escapeHtml([...new Set(limits)].join("、"))}</p>`);
+  }
+  return entries.length ? `<h4>前置与限制</h4><div class="mission-limits">${entries.join("")}</div>` : "";
+}
+
+function missionLocation(id) {
+  const item = state.data.missionRewards?.locations?.[id];
+  if (!item) return "地点未解析";
+  const name = !item.nameZh && item.name?.startsWith("@") ? "地点名称未解析" : missionLabel(item);
+  return [name, item.system ? preferZh(item.systemZh, item.system) : ""].filter(Boolean).join(" · ");
+}
+
+function renderMissionPlaces(req) {
+  const list = (label, ids) => ids?.length ? `<details class="mission-places"><summary>${escapeHtml(label)} · ${formatNumber(ids.length)} 处</summary><ul>${ids.map(id => `<li>${escapeHtml(missionLocation(id))}</li>`).join("")}</ul></details>` : "";
+  const sections = [];
+  if (req.acceptLocations?.length > 2) sections.push(list("接取位置条件", req.acceptLocations));
+  const regions = req.regions || [];
+  const candidates = req.missionLocations || [];
+  // Region GUIDs and mission location keys differ. Compare complete, unique source identities.
+  const signature = ids => {
+    const rows = ids.map(id => state.data.missionRewards?.locations?.[id]);
+    if (!rows.every(item => item?.name && item.system && item.type)) return null;
+    const keys = rows.map((item, i) => JSON.stringify([item.system, item.type, item.name, missionLocation(ids[i])]));
+    return new Set(keys).size === ids.length ? JSON.stringify(keys.sort()) : null;
+  };
+  const coverage = regions.length === 1 ? regions[0].locations || [] : [];
+  const regionKey = candidates.length && candidates.length === coverage.length && signature(coverage);
+  const combined = regionKey && regionKey === signature(candidates);
+  for (const region of regions) {
+    const title = combined ? "区域覆盖及任务候选地点" : "区域覆盖地点";
+    if (region.locations?.length) sections.push(list(`${missionRegionName(region)} · ${title}`, region.locations));
+  }
+  if (!combined && candidates.length) sections.push(list("任务候选地点（非接取保证）", candidates));
+  if (req.unresolvedLocations) sections.push(`<p class="mission-reward-meta">另有 ${formatNumber(req.unresolvedLocations)} 个地点未解析。</p>`);
+  const note = candidates.length ? '<p class="mission-reward-meta">任务可能在候选地点发生，不保证能在那里接取。</p>' : "";
+  return sections.length ? `<h4>地点明细</h4>${sections.join("")}${note}` : "";
+}
+
+function renderMissionRequirements(req) {
+  if (!req) return '<p class="mission-reward-meta">接取条件未记录；请以游戏内任务为准。</p>';
+  const ranks = missionRanks(req);
+  const table = rows => `<dl class="mission-facts">${rows.map(([label, value]) =>
+    `<div><dt>${escapeHtml(label)}</dt><dd>${renderMissionText(value)}</dd></div>`).join("")}</dl>`;
+  const rankDetails = ranks.map(({name, min, max}) => {
+    const rows = [];
+    const shared = req.canBeShared && min && max && min.includeWhenSharing === max.includeWhenSharing;
+    const note = flag => flag === true ? "共享时同样要求" : flag === false ? "不限制共享接收者" : "";
+    const levels = sameMissionRank(min, max) ? [[min, "限定等级"]] : [[min, "最低等级"], [max, "最高等级"]];
+    for (const [rank, label] of levels) {
+      if (!rank) continue;
+      const extra = [!missionLabel(rank) && "等级未注明", rank.minReputation != null && `该级起始 ${formatNumber(rank.minReputation)} XP`,
+        req.canBeShared && !shared && note(rank.includeWhenSharing)].filter(Boolean);
+      if (extra.length) rows.push([label, extra.join(" · ")]);
+    }
+    const sharing = shared && note(min.includeWhenSharing);
+    if (!rows.length && !sharing) return "";
+    return `<h4>${name ? `${escapeHtml(name)}声望` : "声望等级"}${sharing ? `<small>${sharing}</small>` : ""}</h4>${rows.length ? table(rows) : ""}`;
   }).join("");
-  const extraLabels = { reputationLockout: "其他派系声望限制", requiredScenarios: "活动状态限制", subLocationVariants: "子地点变体限制" };
-  const extra = (requirements.additionalRestrictions || []).map((key) => extraLabels[key] || "额外接取限制");
-  return `<details class="mission-requirements"><summary>接取条件与地点</summary>
-    <dl class="mission-condition-grid">${rows.join("")}</dl>${regions}
-    ${locationList("接取位置条件", requirements.acceptLocations)}${locationList("任务候选地点（非接取保证）", requirements.missionLocations)}
-    ${requirements.unresolvedLocations ? `<p class="mission-reward-meta">另有 ${formatNumber(requirements.unresolvedLocations)} 个地点未解析。</p>` : ""}
-    ${extra.length ? `<p class="mission-reward-meta">另含${escapeHtml(extra.join("、"))}，详情需在游戏内确认。</p>` : ""}
-    <p class="mission-reward-meta">区域和条件来自当前任务配置，不表示服务器当前一定可接；未列出的限制不代表不存在。</p>
-  </details>`;
+  const retry = [];
+  if (typeof req.onceOnly === "boolean") retry.push(["次数限制", req.onceOnly ? "仅一次" : "非一次性任务"]);
+  if (req.hasPersonalCooldown === true && req.personalCooldownTime != null) retry.push(["个人冷却", `${formatNumber(req.personalCooldownTime)} 分钟`]);
+  const reaccept = value => typeof value === "boolean" ? (value ? "可以重接" : "不能重接") : "";
+  const abandoned = [reaccept(req.canReacceptAfterAbandoning), req.abandonedCooldownTime > 0 && `冷却 ${formatNumber(req.abandonedCooldownTime)} 分钟`].filter(Boolean);
+  if (abandoned.length) retry.push(["放弃后", abandoned.join(" · ")]);
+  if (reaccept(req.canReacceptAfterFailing)) retry.push(["失败后", reaccept(req.canReacceptAfterFailing)]);
+  const places = renderMissionPlaces(req);
+  const prerequisites = renderMissionPrerequisites(req);
+  const sections = [places && "地点", prerequisites && "前置与限制", rankDetails && "声望明细", retry.length && "重接规则"].filter(Boolean);
+  return `${renderMissionAccess(req, ranks)}
+    ${sections.length ? `<details class="mission-requirements"><summary>${sections.join(" · ")}</summary>
+      ${places}
+      ${prerequisites}
+      ${rankDetails}
+      ${retry.length ? `<h4>重接与冷却</h4>${table(retry)}` : ""}
+      <p class="mission-reward-meta">实际可接任务及其他限制以游戏内为准。</p>
+    </details>` : ""}
+    ${req.descriptionZh ? `<details class="mission-requirements mission-briefing"><summary>任务介绍</summary><p>${renderMissionText(req.descriptionZh)}</p></details>` : ""}`;
 }
 
 function renderMissionPools(rewardPools) {
@@ -1545,30 +1725,65 @@ function renderMissionPools(rewardPools) {
   }).join("");
 }
 
+async function shareMission(id, dialog) {
+  const link = shareUrl({mission: id});
+  const fallback = dialog.querySelector("[data-mission-link]");
+  const status = dialog.querySelector("[data-mission-status]");
+  try {
+    await navigator.clipboard.writeText(link);
+    if (!dialog.open) return;
+    fallback.hidden = true;
+    const notice = document.createElement("span");
+    notice.textContent = "任务链接已复制";
+    notice.addEventListener("animationend", () => notice.remove(), {once: true});
+    status.replaceChildren(notice);
+  } catch {
+    if (!dialog.open) return;
+    status.textContent = "";
+    fallback.hidden = false;
+    const input = fallback.querySelector("input");
+    input.value = link;
+    input.focus();
+    input.select();
+  }
+}
+
 function openMissionInfo(id, opener) {
   const mission = state.missions.get(id);
   const rewards = state.data.missionRewards?.missions?.[id];
   if (!mission || !rewards) return;
   if (document.querySelector(".mission-dialog")) return;
   const previousOverflow = document.body.style.overflow;
+  const req = rewards.requirements;
+  const faction = missionFaction(mission);
+  const issuer = missionLabel(req?.issuer);
+  const reach = missionLabel(req?.board?.reach);
+  const byline = [issuer && `发布方：${issuer}`, faction && faction !== issuer && `派系：${faction}`, missionSystemLabels(mission),
+    reach && `任务范围：${reach}`].filter(Boolean);
   document.body.insertAdjacentHTML("beforeend", `
-    <dialog class="mission-dialog" aria-labelledby="missionDialogTitle">
+    <dialog class="mission-dialog mission-detail" aria-labelledby="missionDialogTitle">
       <header class="mission-dialog-head">
-        <div><span class="mission-eyebrow">任务奖励</span><h2 id="missionDialogTitle">${renderMissionText(missionTitle(mission))}</h2>
-          <p>${escapeHtml(missionSystemLabels(mission))}</p>
-          <small>${escapeHtml([missionFaction(mission), mission.rewardUEC != null ? `${formatNumber(mission.rewardUEC)} aUEC` : ""].filter(Boolean).join(" · "))}</small>
+        <span class="mission-eyebrow">任务详情 <span data-mission-status role="status"></span></span>
+        <h2 id="missionDialogTitle">${renderMissionText(missionTitle(mission))}</h2>
+        <div class="mission-actions">
+          <button class="icon-button" type="button" data-share-mission aria-label="复制任务链接"><span class="action-icon icon-share" aria-hidden="true"></span><span class="action-tooltip" role="tooltip">复制任务链接</span></button>
+          <button type="button" class="mission-close" data-close-mission aria-label="关闭任务详情" autofocus>×</button>
         </div>
-        <button type="button" class="mission-close" data-close-mission aria-label="关闭任务奖励" autofocus>×</button>
+        <div class="mission-byline">${byline.map(label => `<span>${escapeHtml(label)}</span>`).join("")}
+          ${mission.rewardUEC != null ? `<strong>${formatNumber(mission.rewardUEC)} aUEC</strong>` : ""}
+        </div>
+        ${renderMissionTags(mission, req)}
       </header>
       <div class="mission-dialog-body">
-        ${renderMissionRequirements(rewards.requirements)}
+        <label class="share-link-label" data-mission-link hidden>请手动复制任务链接<input class="share-link-input" readonly aria-label="任务链接"></label>
+        ${renderMissionRequirements(req)}
         <section class="mission-reward-section">
           <h3>蓝图奖励</h3>
-          <p class="mission-draw-note">本任务含 ${formatNumber(rewards.pools.length)} 个蓝图奖励池。各池独立按对应条件及触发概率发放 1 张蓝图，已集齐的池不再发放。以下为候选蓝图，并非一次全部获得。</p>
+          <p class="mission-reward-note">${rewards.pools.length === 1 ? "触发后从池中获得 1 张蓝图，集齐后不再发放。" : `本任务含 ${formatNumber(rewards.pools.length)} 个蓝图奖励池。各池独立按对应条件及触发概率发放 1 张蓝图，已集齐的池不再发放。以下为候选蓝图，并非一次全部获得。`}</p>
           ${renderMissionPools(rewards.pools || [])}
-          <p class="mission-reward-meta">池触发概率不等于单张蓝图的掉率。N 选 1 不代表必得未拥有的蓝图，也不保证 N 次集齐；重复和保底规则未完整确认。实际发放以游戏任务和完成条件为准。</p>
+          <p class="mission-reward-meta">池触发概率不等于单张蓝图的掉率。获得的蓝图可能重复，集齐所需次数不确定。</p>
         </section>
-        <section class="mission-reward-section"><h3>物品奖励</h3><p class="mission-reward-note">以下是实物，不是蓝图；数量与蓝图奖励分别计算。领取对象和发放条件以任务配置及游戏内结果为准。</p>${renderMissionItems(rewards.items || [])}</section>
+        ${rewards.items?.length ? `<section class="mission-reward-section"><h3>物品奖励</h3><p class="mission-reward-note">以下为实物，与蓝图奖励分开计算。</p>${renderMissionItems(rewards.items)}</section>` : '<p class="mission-reward-meta no-items">暂无已记录的物品奖励</p>'}
       </div>
       <footer class="mission-dialog-footer"><span>${escapeHtml(formatDataUpdatedAt(state.data.dataUpdatedAt).replace(/^更新/, "数据更新"))}</span><span>制作：Ayuan</span></footer>
     </dialog>`);
@@ -1577,9 +1792,14 @@ function openMissionInfo(id, opener) {
   dialog.addEventListener("close", () => {
     document.body.style.overflow = previousOverflow;
     dialog.remove();
+    if (!dialog.dataset.rerouting && new URLSearchParams(window.location.hash.slice(1)).get("mission") === id) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   }, { once: true });
   dialog.addEventListener("click", (event) => {
+    const share = event.target.closest("[data-share-mission]");
+    if (share) { shareMission(id, dialog); return; }
     const target = event.target.closest("[data-mission-blueprint]");
     if (target) {
       const record = state.records.find((record) => record.id === target.dataset.missionBlueprint);
@@ -1589,7 +1809,9 @@ function openMissionInfo(id, opener) {
       state.query = recordName(record);
       els.searchInput.value = state.query;
       state.favoritesOnly = false;
-      resetFilters();
+      if (state.mode === "dismantle") setMode("craft");
+      else resetFilters();
+      updateFavoriteControl();
       selectRecord(target.dataset.missionBlueprint);
       const heading = els.detailPanel.querySelector("h2");
       heading?.setAttribute("tabindex", "-1");
@@ -2668,10 +2890,12 @@ function renderSources(record) {
   const renderMission = (mission) => {
     const reward = mission.rewardUEC != null ? ` · ${formatNumber(mission.rewardUEC)} aUEC` : "";
     const faction = missionFaction(mission) ? ` · ${escapeHtml(missionFaction(mission))}` : "";
-    const type = mission.missionType ? missionTypeOrder.find(([id]) => id === mission.missionType)?.[1] || mission.missionType : "类型未注明";
-    const clickable = Boolean(mission.id && state.data.missionRewards?.missions?.[mission.id]);
-    const content = `<strong>${renderMissionText(missionTitle(mission))}</strong> <small>· <b>${escapeHtml(missionSystemLabels(mission))}</b> · <span class="source-mission-type">${escapeHtml(type)}</span>${faction}${reward}</small>`;
-    return clickable ? `<button type="button" class="source-mission-button" data-mission-id="${escapeHtml(mission.id)}" aria-haspopup="dialog" title="查看任务奖励">${content}<span aria-hidden="true">›</span></button>` : `<div class="source-mission-button">${content}</div>`;
+    const type = missionTypeLabel(mission);
+    const detail = mission.id && state.data.missionRewards?.missions?.[mission.id];
+    const channel = detail?.requirements && missionChannel(detail.requirements);
+    const cue = channel ? ` <span class="source-channel tag-${channel.tone}">· ${channel.label}</span>` : "";
+    const content = `<strong>${renderMissionText(missionTitle(mission))}</strong> <small>· <b>${escapeHtml(missionSystemLabels(mission))}</b> · <span class="source-mission-type">${escapeHtml(type)}</span>${faction}${reward}${cue}</small>`;
+    return detail ? `<button type="button" class="source-mission-button" data-mission-id="${escapeHtml(mission.id)}" aria-haspopup="dialog" title="查看任务奖励">${content}<span aria-hidden="true">›</span></button>` : `<div class="source-mission-button">${content}</div>`;
   };
   const rows = groupSourceMissions(missions).map((group, index) => {
     const first = renderMission(group[0]);

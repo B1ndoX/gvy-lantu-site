@@ -8,6 +8,7 @@ function app(document = { querySelector: () => ({}), querySelectorAll: () => [] 
   const context = { document, URL, URLSearchParams, window: { location: {href: "https://example.test/?q=private#old"}, getComputedStyle: () => ({ lineHeight: "14px" }) } };
   runInNewContext(`${source}\n globalThis.api = { state, initMissionRewards, missionSystemLabels, renderSources, renderMissionItems, renderMissionPools, renderMissionRequirements, renderBaseStats, renderQualitySummaryContent, renderDismantle, openMissionInfo, recordSearchText, recordMissions, recordWeaponType, recordSpecificationType, manufacturingSpecifications, recordClassGrade, recordSummary, renderRecordSummary, recordType, validPlan, planTotals, renderPlanBody, blueprintShareUrl, renderMaterialQuality, renderLocationSignals, renderMineralLocationGroups, mineralLocationEntries, mineralSystems, renderMineralSystems, mineralLocationSubline, mineralSignalBounds, recordMissionTypes, recordComponentClass, formatTime };`, context);
   runInNewContext("globalThis.api.renderResults = renderResults;", context);
+  runInNewContext("Object.assign(globalThis.api, {renderMissionTags, shareUrl, renderMissionPlaces});", context);
   runInNewContext("globalThis.api.positionFilterMenu = positionFilterMenu;", context);
   runInNewContext("globalThis.api.renderCompactableQualityValue = renderCompactableQualityValue; globalThis.api.fitQualitySummary = fitQualitySummary;", context);
   context.api.state.data = { missionRewards: { systems: [{ name: "Nyx", nameZh: "尼克斯" }, { name: "Pyro", nameZh: "派罗" }], missions: {} } };
@@ -278,7 +279,7 @@ test("mission dialog explains independent draws without hiding verified pools as
   assert.match(html, /已集齐的池不再发放/);
   assert.match(html, /并非一次全部获得/);
   assert.match(html, /池触发概率不等于单张蓝图的掉率/);
-  assert.match(html, /不保证 N 次集齐/);
+  assert.match(html, /可能重复，集齐所需次数不确定/);
   assert.doesNotMatch(html, /范围未确认|非已确认掉落清单|<details/);
 });
 
@@ -289,8 +290,8 @@ test("prerequisite and excluded mission titles remove blueprint hints and color 
   assert.equal((html.match(/class="mission-placeholder"/g)||[]).length,4);
   assert.match(html, /&lt;task&gt;<span class="mission-placeholder">\[地点\]<\/span>/);
   assert.doesNotMatch(html, /\[蓝图\]/);
-  assert.match(html, /前置完成标记/);
-  assert.match(html, /已完成标记排除/);
+  assert.match(html, /前置任务 · 需完成 1 项/);
+  assert.match(html, /完成后可能无法接取/);
   assert.doesNotMatch(html, /<task>/);
 });
 
@@ -391,22 +392,101 @@ test("manufacturing specifications retain only approved fields, exact unit time 
 test("requirements keep optional entry points, distinct locations, false flags and zero XP", () => {
   const api = app();
   api.state.data.missionRewards.locations = { site: { name: "Checkmate", nameZh: "死局空间站", system: "Pyro", systemZh: "派罗" } };
-  const html = api.renderMissionRequirements({ minStanding: { name: "Neutral", nameZh: "中立", minReputation: 0, includeWhenSharing: false },
+  const req = { minStanding: { name: "Neutral", nameZh: "中立", minReputation: 0, includeWhenSharing: false },
     canBeShared: true, illegal: false, onceOnly: false, hasPersonalCooldown: true, personalCooldownTime: 45,
     linkedIntros: [{ title: "Establishing Security", titleZh: "建立安全保障" }],
-    regions: [{ name: "RegionA", system: "Pyro", locations: ["site"] }], missionLocations: ["site"] });
+    regions: [{ name: "RegionA", system: "Pyro", locations: ["site"] }], missionLocations: ["site"] };
+  const html = api.renderMissionRequirements(req);
   assert.match(html, /<details class="mission-requirements">/);
   assert.doesNotMatch(html, /<details[^>]* open/);
-  assert.match(html, /中立 · 该级起始 0 XP · 不限制共享接收者/);
-  assert.match(html, /派系入门（非硬前置）/);
+  assert.equal(html.match(/中立/g).length, 1);
+  assert.match(html, /该级起始 0 XP · 不限制共享接收者/);
+  assert.doesNotMatch(html, /<summary>接取条件与地点/);
+  assert.match(html, /派系入门（非必需）/);
   assert.doesNotMatch(html, /必需入门任务/);
-  assert.match(html, /合法任务/);
+  assert.match(api.renderMissionTags({}, req), /合法任务/);
   assert.match(html, /非一次性任务/);
   assert.match(html, /45 分钟/);
   assert.match(html, /派罗区域 A/);
   assert.match(html, /任务候选地点（非接取保证）/);
   assert.match(html, /死局空间站 · 派罗/);
   assert.match(api.renderMissionRequirements(null), /接取条件未记录/);
+});
+
+test("mission links contain only contract identity and labels keep unknown flags absent", () => {
+  const api = app();
+  assert.equal(api.shareUrl({mission: "a&b"}), "https://example.test/#mission=a%26b");
+  assert.equal(api.renderMissionTags({}, {}), "");
+  const html = api.renderMissionTags({missionType:"Mercenary"}, {illegal:true, canBeShared:false, board:{kind:"career",name:"Contracts"}});
+  assert.match(html, /雇佣兵.*非法任务.*公会面板.*不可共享/);
+  assert.doesNotMatch(html, /<button/);
+});
+
+test("the same region and mission destinations share a list only on a complete match", () => {
+  const api = app();
+  const site = {name:"Site", system:"Pyro", type:"Station"};
+  const locations = api.state.data.missionRewards.locations = {one:site, two:{...site}};
+  const req = {regions:[{name:"RegionB", system:"Pyro", locations:["one"]}], missionLocations:["two"]};
+  const html = api.renderMissionPlaces(req);
+  assert.match(html, /区域覆盖及任务候选地点/);
+  assert.equal(html.match(/<li>/g).length, 1);
+  locations.two.type = "Planet";
+  assert.equal(api.renderMissionPlaces(req).match(/<li>/g).length, 2);
+});
+
+test("mission access displays both organizations, a single exact rank, and no invented board access", () => {
+  const api = app();
+  const rank = {name:"Neutral",nameZh:"中立",minReputation:0,owners:[{name:"安保公司"}]};
+  const req = {board:{kind:"career",name:"公会合约"},hideInMobiGlas:false,minStanding:rank,maxStanding:rank,
+    additionalStandings:[{owner:{name:"独立公会"},minStanding:{name:"新秀"},maxStanding:{name:null,minReputation:800}}],
+    descriptionZh:"<script>[目标]"};
+  const html = api.renderMissionRequirements(req);
+  assert.match(html, /「公会合约」终端。手环接取未确认/);
+  assert.match(html, /<summary>声望明细<\/summary>/);
+  assert.equal(html.match(/中立/g).length,1);
+  assert.doesNotMatch(html, /mobiGlas|<script>/);
+  assert.match(html, /安保公司.*仅限 中立.*独立公会.*最低 新秀/);
+  assert.match(html, /等级未注明 · 该级起始 800 XP/);
+  assert.match(html, /&lt;script&gt;<span class="mission-placeholder">\[目标\]/);
+});
+
+test("sources and dialogs use contract-specific channels, with no inferred terminals or pickup sites", () => {
+  const api = app();
+  const missions = api.state.data.missionRewards.missions;
+  const standard = {board:null, parentId:null, hideInMobiGlas:false};
+  const board = {id:"new", kind:"career", name:"<Guild>", reach:{name:"Global"}};
+  const cases = [
+    [{...standard,board,hideInMobiGlas:true}, "公会面板", "手环（mobiGlas）不显示"],
+    [{...standard,board}, "公会面板", "手环接取未确认"],
+    [{board}, "公会面板", "手环接取未确认"],
+    [{board:{id:"n",kind:"notice"}}, "个人合约板", "当地的个人合约板"],
+    [{...standard,board:{id:"b",kind:"unknown"}}, "面板待确认", "类型未确认"],
+    [{...standard,board:{id:"missing"}}, "面板待确认", "类型未确认"],
+    [standard, "手环查找", "不保证当前可接"],
+    [{...standard,parentId:"p"}, "子任务", "先查看主任务"],
+    [{...standard,hideInMobiGlas:true}, "渠道待确认", "不显示"],
+    [{hideInMobiGlas:false}, "渠道待确认", "接取方式未注明"],
+    [{board:null,parentId:null}, "渠道待确认", "接取方式未注明"],
+  ];
+  const sources = cases.map(([req,label,description],i) => {
+    const id = String(i);
+    missions[id] = {requirements:req,pools:[{id:"p",trigger:"complete",chance:1}],items:[]};
+    const source = {id, title:"Same", systems:["Nyx"], missionType:"Mercenary"};
+    const html = api.renderMissionRequirements(req);
+    assert.ok(api.renderMissionTags(source,req).includes(label));
+    assert.ok(html.includes(description));
+    assert.doesNotMatch(html, /<Guild>|Nyx I|全球|手环可接|双渠道/);
+    if (req.board === board) assert.match(html, /&lt;Guild&gt;.*未注明具体站点/);
+    return source;
+  });
+  const html = api.renderSources({sources:[{missions:sources}]});
+  assert.doesNotMatch(html,/data-source-variants=/);
+  const labels = [...html.matchAll(/class="source-channel [^"]+">· ([^<]+)</g)].map(m=>m[1]);
+  assert.deepEqual(labels,cases.map(([,label]) => label));
+  api.state.data.missionRewards.locations = {a:{name:"Station"}};
+  const places = api.renderMissionRequirements({board,acceptLocations:["a"]});
+  assert.match(places,/接取位置.*Station/);
+  assert.doesNotMatch(places,/未注明具体站点/);
 });
 
 test("base stats preserve exact units and escape labels, while dismantling includes items", () => {

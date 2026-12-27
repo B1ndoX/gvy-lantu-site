@@ -254,8 +254,10 @@ def mission_coverage(index: dict[str, Any]) -> dict[str, int]:
     return {"contracts": len(missions), "pools": len(pools), "blueprints": records_with_missions,
             "conditions": sum(any(key in (detail.get("requirements") or {}) for key in ("canBeShared", "minStanding", "crimeStat")) for detail in rewards.values()),
             "locations": len(places),
+            "mobiGlas visibility": sum("hideInMobiGlas" in (detail.get("requirements") or {}) for detail in rewards.values()),
+            "board types": sum(bool(((detail.get("requirements") or {}).get("board") or {}).get("kind")) for detail in rewards.values()),
             **{field: sum(bool((detail.get("requirements") or {}).get(field)) for detail in rewards.values())
-               for field in ("acceptLocations", "missionLocations", "regions")},
+               for field in ("acceptLocations", "missionLocations", "regions", "board", "additionalStandings")},
             "itemRewards": sum(len(reward_items(reward)) for detail in rewards.values()
                                for reward in detail.get("items") or [])}
 

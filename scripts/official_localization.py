@@ -21,7 +21,7 @@ NAS_PATH = "/volume1/docker/starcitizen-shared-input/localization/data/localizat
 SOURCE_REPO = "B1ndoX/gvy-lantu-site"
 SOURCE_BRANCH = "nas-localization"
 MAX_SOURCE_BYTES = 20 * 1024 * 1024
-ADAPTER_VERSION = 9
+ADAPTER_VERSION = 10
 SOURCE_POLICY = "nas-chinese-only-v1"
 MISSION_TOKEN = re.compile(r"~mission\(([^()\r\n]+)\)", re.IGNORECASE)
 MISSION_PLACEHOLDERS = {"LOCATION": "地点", "TARGET": "目标", "SHIP": "飞船", "OBJECTS": "目标物体", "CLAIM": "编号"}
@@ -265,6 +265,36 @@ def native_labels(chinese: dict) -> dict:
     return labels
 
 
+def mission_copy(text: str) -> str:
+    """Strip appended community lists, not gameplay data from the contract."""
+    text = text.replace("\\n", "\n")
+    text = re.sub(r"</?EM\d+>", "", text, flags=re.I)
+    text = re.split(r"(?m)^[ *]*\[任务蓝图奖励\]", text, maxsplit=1)[0]
+    text = re.sub(r"(?m)^(?:\*{4,}|>)[ /]*|[ /]*(?:\*{4,}|<)$", "", text)
+    text = re.sub(r"(?m)^\*\*([^*\n]+)\*\*$", r"\1", text)
+    text = re.sub(r"\n{3,}", "\n\n", text.strip())
+    if len(text) > 2400 or re.search(r"反馈群|数据来自|蓝图池\s*\d|https?://|scmdb\.|<[/a-z]", text, re.I):
+        return ""
+    return text
+
+
+def mission_entries(chinese: dict):
+    for key, text in chinese.items():
+        base = key.removesuffix(",p")
+        if "[任务蓝图奖励]" in text or ("desc" in key and "~mission(" in text):
+            value = mission_copy(text)
+            if value and re.search(r"[\u3400-\u9fff]", value):
+                yield key, "briefing", value
+        elif (base.endswith("_from") or "_from_" in base or
+              base.startswith(("maps_amenities_careerboard_", "contractscope_", "mission_contractor_", "missiongivers_",
+                               "freightelevator_", "industrial_hint_", "destoryitems_", "refuelrequest_",
+                               "fueltype_", "covalex_signoff_", "ftl_signoff_", "mineabletype_type_",
+                               "battaglia_rpt_rarity_")) or base.endswith("system")):
+            value = mission_copy(text)
+            if value and len(value) <= 240:
+                yield key, "mission-label", value
+
+
 def build_snapshot(raw: bytes, version: str) -> dict:
     chinese = parse_ini(raw)
     declared = keyed_value(chinese, "frontend_pu_version")
@@ -284,6 +314,8 @@ def build_snapshot(raw: bytes, version: str) -> dict:
         translated = clean_label(value, english, group=group)
         if translated and not (group == "item" and is_item_annotation(translated)):
             entries[key] = {"english": english, "chinese": translated, "domain": group}
+    for key, group, value in mission_entries(chinese):
+        entries.setdefault(key, {"english": "", "chinese": value, "domain": group})
     items = [e for e in entries.values() if e["domain"] == "item"]
     if sum(bool(re.search(r"[\u3400-\u9fff]", e["chinese"])) for e in items) < len(items) // 2:
         raise RuntimeError("NAS Chinese item coverage is unexpectedly low")
@@ -645,9 +677,64 @@ class OfficialNames:
             return None
         return result, key
 
+    def mission_description(self, key: str, tokens: dict) -> str:
+        entry = keyed_value(self.entries, key.lstrip("@"))
+        if not entry or entry["domain"] != "briefing":
+            return ""
+        dynamic = {
+            "targetname": "目标", "ambushtarget": "伏击目标", "location": "地点", "destination": "目的地",
+            "pickuplocation": "取货地点", "pickup1": "取货地点 1", "system": "星系", "approvalcode": "授权码",
+            "ship": "飞船", "item": "物品", "item1": "物品 1", "objects": "目标物体", "hint_tool": "所需工具",
+            "hint_location": "采矿地点提示", "missionmaxscusize": "最大货箱规格", "contractor|destroyprobeamount": "数量",
+            "fueltype": "燃料类型", "refuelrequest": "加油需求", "multitosingletoken": "取货地点",
+            "singletomultitoken": "交付地点", "location|cavesize": "洞穴规模",
+            "resources": "指定矿物", "mineabletype": "矿体类型", "rarity": "稀有度提示",
+        }
+        substitutions = {k.casefold(): v for k, v in tokens.items()}
+
+        def replace(match):
+            token = match[1].casefold()
+            raw = substitutions.get(token, "")
+            if raw.startswith("@"):
+                linked = keyed_value(self.entries, raw[1:])
+                raw = linked["chinese"] if linked and linked["domain"] != "briefing" else ""
+            if raw and len(raw) <= 160 and not re.search(r"[~<>@\\\n]", raw):
+                return raw
+            field = token.split("|")[0]
+            if numbered := re.fullmatch(r"location0?(\d+)", field):
+                return f"[地点 {numbered[1]}]"
+            label = dynamic.get(token) or dynamic.get(field)
+            return f"[{label}]" if label else "~"
+
+        result = MISSION_TOKEN.sub(replace, entry["chinese"])
+        return "" if "~" in result else mission_copy(result)
+
+    def apply_mission_access(self, requirements: dict, tokens: dict) -> None:
+        for row in mission_labels(requirements):
+            key = (row.get("nameKey") or "").lstrip("@")
+            entry = keyed_value(self.entries, key)
+            if not entry or entry["domain"] not in ("mission-label", "other"):
+                continue
+            value = entry["chinese"]
+            if (re.search(r"[\u3400-\u9fff]", value) and not re.search(r"[~<>@\\\n]", value)
+                    and (not entry["english"] or entry["english"].casefold() == row["name"].casefold())):
+                row["nameZh"] = value
+        issuer = requirements.get("issuer")
+        if issuer and not issuer.get("nameZh"):
+            # Only use an exact organization label from this contract, never the guild by default.
+            aliases = {row["nameZh"] for key in ("minStanding", "maxStanding")
+                       for row in requirements.get(key, {}).get("owners", [])
+                       if row.get("name") == issuer.get("name") and row.get("nameZh")}
+            if len(aliases) == 1:
+                issuer["nameZh"] = aliases.pop()
+        description = self.mission_description(requirements.get("descriptionKey", ""), tokens)
+        if description:
+            requirements["descriptionZh"] = description
+
     def apply_index(self, index: dict) -> dict:
         changes = []
         unresolved = set()
+        contract_tokens = {}
 
         def assign(target, field, raw, group, key=""):
             match = self.resolve(raw, group, key)
@@ -734,6 +821,7 @@ class OfficialNames:
                 assign(output, "nameZh", output.get("name", ""), group)
             for source in record.get("sources") or []:
                 for mission in source.get("missions") or []:
+                    contract_tokens[mission.get("id")] = mission.get("titleTokens") or {}
                     assign_mission_title(mission)
                     assign(mission, "factionZh", mission.get("faction", ""), "manufacturer")
                     faction_key = (mission.get("factionKey") or "").lstrip("@")
@@ -749,8 +837,9 @@ class OfficialNames:
             raw = location.get("name", "")
             assign(location, "nameZh", raw, "location", raw.lstrip("@") if raw.startswith("@") else "")
             assign(location, "systemZh", location.get("system", ""), "location")
-        for mission in reward_data.get("missions", {}).values():
+        for mid, mission in reward_data.get("missions", {}).items():
             requirements = mission.get("requirements") or {}
+            self.apply_mission_access(requirements, contract_tokens.get(mid, {}))
             for region in requirements.get("regions") or []:
                 assign(region, "nameZh", region.get("name", ""), "location")
             for field in ("minStanding", "maxStanding"):
@@ -789,6 +878,23 @@ def material_rows(record: dict):
         for slot in tier.get("slots", []):
             yield from slot.get("options", [])
     yield from (record.get("dismantle") or {}).get("outputs", [])
+
+
+def mission_labels(req: dict):
+    for key in ("issuer", "board"):
+        if (req.get(key) or {}).get("name"):
+            yield req[key]
+    reach = (req.get("board") or {}).get("reach")
+    if reach:
+        yield reach
+    for key in ("minStanding", "maxStanding"):
+        yield from (req.get(key) or {}).get("owners", [])
+    for group in req.get("additionalStandings", []):
+        if group.get("owner"):
+            yield group["owner"]
+        for key in ("minStanding", "maxStanding"):
+            if group.get(key, {}).get("name"):
+                yield group[key]
 
 
 def mission_intros(req: dict):
@@ -830,6 +936,7 @@ def inherit_reward_labels(current: dict, previous: dict) -> None:
     for mid, detail in current.get("missions", {}).items():
         prior = previous.get("missions", {}).get(mid, {})
         req, old = detail.get("requirements") or {}, prior.get("requirements") or {}
+        inherit_labels(mission_labels(req), mission_labels(old), ("name", "nameKey", "guid", "id"))
         inherit_labels(req.get("regions", []), old.get("regions", []), ("name", "system"))
         for field in ("minStanding", "maxStanding"):
             inherit_labels([req.get(field) or {}], [old.get(field) or {}], ("name", "nameKey"))
