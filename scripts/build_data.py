@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import copy
+import gzip
+import hashlib
 import json
 import math
 import re
@@ -22,8 +24,8 @@ from mission_requirements import build_requirements, validate_requirements
 
 
 BASE_URL = "https://scmdb.net/data"
+ACQUISITION_SCHEMA = 3
 MISSION_REWARDS_SCHEMA = 3
-ENTITY_TAG = re.compile(r'(?:W/)?"[!#-~]{1,256}"')
 
 
 def load_json(path: Path) -> Any:
@@ -32,29 +34,21 @@ def load_json(path: Path) -> Any:
 
 
 def fetch_json(url: str, attempts: int = 3) -> Any:
-    data, _ = fetch_source(url, attempts)
-    return data
-
-
-def fetch_source(url: str, attempts: int = 3, etag: str = "") -> tuple[Any, str] | None:
-    """Return data with its own validator; only a conditional 304 means unchanged."""
-    headers = {"User-Agent": "GVY Lantu Site/1.0"}
-    if isinstance(etag, str) and ENTITY_TAG.fullmatch(etag):
-        headers["If-None-Match"] = etag
+    # The same LIVE URL can change without its cache validator changing.
+    headers = {"User-Agent": "GVY Lantu Site/1.0", "Cache-Control": "no-cache", "Accept-Encoding": "gzip"}
     for attempt in range(1, attempts + 1):
         request = urllib.request.Request(url, headers=headers)
         try:
             with urllib.request.urlopen(request, timeout=45) as response:
-                body = response.read().decode("utf-8-sig")
-                if body.lstrip().startswith("<"):
+                body = response.read()
+                if response.headers.get("Content-Encoding", "").lower() == "gzip":
+                    body = gzip.decompress(body)
+                if body.lstrip().startswith(b"<"):
                     raise RuntimeError(f"SCMDB returned HTML instead of JSON: {url}")
-                tag = response.headers.get("ETag", "")
-                return json.loads(body), tag if ENTITY_TAG.fullmatch(tag) else ""
+                return json.loads(body)
         except Exception as error:
             if isinstance(error, urllib.error.HTTPError):
                 error.close()
-                if "If-None-Match" in headers and error.code == 304:
-                    return None
             if attempt == attempts:
                 raise
             wait_seconds = attempt * 2
@@ -221,8 +215,52 @@ def mission_systems(contract: dict[str, Any]) -> list[str]:
     return systems
 
 
-def build_source_maps(mission_data: dict[str, Any]) -> tuple[dict[str, list[dict[str, Any]]], dict[str, dict[str, Any]]]:
+def event_rewards(data: dict[str, Any], products: dict[str, str]) -> dict[str, dict[str, Any]]:
+    # Verified reward track: RSI Alpha 4.8.3, Return of XenoThreat. SCMDB
+    # does not link arbitrary orphan pools to events; never infer one by title.
+    scopes = data.get("eventScopes")
+    if not isinstance(scopes, dict):
+        return {}
+    tracks = [(key, scope) for key, scope in scopes.items()
+              if isinstance(scope, dict) and scope.get("eventName") == "RoX"]
+    if len(tracks) != 1:
+        return {}
+    scope_id, track = tracks[0]
+    tiers = track.get("tiers")
+    if not scope_id or not isinstance(tiers, list) or not tiers:
+        return {}
+    points = [t.get("minPoints") if isinstance(t, dict) else None for t in tiers]
+    if any(type(p) is not int or p <= 0 for p in points) or sorted(set(points)) != points:
+        return {}
+    if not any(isinstance(tag, dict) and tag.get("tag") == scope_id
+               and finite(tag.get("count")) and tag["count"] > 0
+               for contract in data.get("contracts") or [] if contract.get("id")
+               for tag in (contract["completionTags"] if isinstance(contract.get("completionTags"), list) else [])):
+        return {}
+    result = {}
+    for pool_id, pool in (data.get("blueprintPools") or {}).items():
+        if pool.get("source") != "xenothreat2rewards":
+            continue
+        rewards = pool.get("blueprints") or []
+        if len(rewards) != 1:
+            continue
+        reward = rewards[0]
+        if (not reward.get("entityClass") or reward["entityClass"] != products.get(reward.get("blueprintRecord"))
+                or not finite(reward.get("weight")) or reward["weight"] <= 0):
+            continue
+        match = re.fullmatch(r"BP_REWARDS_Xenothreat2_(\d{1,3})_\d+", clean(pool.get("name")))
+        if match:
+            percent = int(match[1])
+            for threshold in points:
+                if threshold * 100 == points[-1] * percent:
+                    result[pool_id] = {"name": "异种威胁回归", "percent": percent, "points": threshold}
+    return result
+
+
+def build_source_maps(mission_data: dict[str, Any], products: dict[str, str] | None = None
+                      ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, dict[str, Any]]]:
     blueprint_pools = mission_data.get("blueprintPools") or {}
+    events = event_rewards(mission_data, products or {})
     factions = mission_data.get("factions") or {}
     pool_to_contracts: dict[str, list[dict[str, Any]]] = {}
 
@@ -264,6 +302,7 @@ def build_source_maps(mission_data: dict[str, Any]) -> tuple[dict[str, list[dict
                 "poolId": pool_id,
                 "poolName": pool_name,
                 "poolSource": clean(pool.get("source")),
+                **({"event": events[pool_id]} if pool_id in events else {}),
                 "weight": reward.get("weight"),
                 "missions": missions,
                 "missionCount": len(missions),
@@ -409,7 +448,19 @@ def validate_mission_rewards(index: dict[str, Any]) -> None:
         validate_requirements(detail.get("requirements"), locations)
     observed = set()
     for record in index.get("records") or []:
+        if any(type(record.get(key, False)) is not bool for key in ("isDefault", "recipeIssue")):
+            raise RuntimeError("invalid blueprint acquisition flags")
         for source in record.get("sources") or []:
+            if source.get("weight") is not None and (not finite(source["weight"]) or source["weight"] < 0):
+                raise RuntimeError("invalid blueprint pool weight")
+            if "unreleased" in source and (source["unreleased"] is not True or source.get("missions") or source.get("event")):
+                raise RuntimeError("conflicting blueprint source evidence")
+            if "event" in source:
+                event = source["event"]
+                if (not isinstance(event, dict) or not isinstance(event.get("name"), str) or not event["name"].strip()
+                        or type(event.get("percent")) is not int or not 0 < event["percent"] <= 100
+                        or type(event.get("points")) is not int or event["points"] <= 0):
+                    raise RuntimeError("invalid blueprint event reward")
             members = Counter()
             for mission in source.get("missions") or []:
                 mission_systems(mission)
@@ -433,28 +484,41 @@ def validate_mission_rewards(index: dict[str, Any]) -> None:
 
 
 def dedupe_sources(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    seen = set()
-    unique = []
+    # LIVE pools can repeat the same candidate. Count distinct products, not
+    # entries, and don't let a zero-weight row hide a positive one.
+    unique = {}
     for source in sources:
         key = (source.get("poolId"), source.get("poolName"))
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(source)
-    return unique
+        if key not in unique or unique[key].get("weight") == 0:
+            unique[key] = source
+    return list(unique.values())
 
 
 def build_index(mission_data: dict[str, Any], crafting: dict[str, Any], items_data: dict[str, Any]) -> dict[str, Any]:
     version = mission_data.get("version") or crafting.get("version") or items_data.get("version")
     mission_rewards = build_mission_rewards(mission_data)
     mission_rewards["version"] = version
+    evidence = load_json(Path(__file__).with_name("blueprint_source_evidence.json"))
+    reviewed = evidence["pools"] if version == evidence["version"] else {}
     items = items_data.get("items") or []
     item_by_entity = {item.get("entityClass"): item for item in items if item.get("entityClass")}
-    sources_by_record, pool_meta = build_source_maps(mission_data)
-    known = {b.get("guid") for b in crafting.get("blueprints") or []}
-    if any(not row.get("blueprintRecord") or row["blueprintRecord"] not in known
-           for pool in (mission_data.get("blueprintPools") or {}).values() for row in pool.get("blueprints") or []):
-        raise RuntimeError("reward pool references unknown blueprint")
+    known = {b.get("guid"): b.get("productEntityClass") for b in crafting.get("blueprints") or []}
+    if len(known) != len(crafting.get("blueprints") or []) or not all(known):
+        raise RuntimeError("missing or duplicate blueprint ID")
+    sources_by_record, pool_meta = build_source_maps(mission_data, known)
+    contract_ids = {mid for c in mission_data.get("contracts") or []
+                    for mid in [c.get("id"), *(c.get("contractDefinitionIds") or [])]}
+    expected_members = set()
+    for pool_id, pool in (mission_data.get("blueprintPools") or {}).items():
+        for row in pool.get("blueprints") or []:
+            guid = row.get("blueprintRecord")
+            if not guid or guid not in known:
+                raise RuntimeError("reward pool references unknown blueprint")
+            expected_members.add((pool_id, guid))
+            if row.get("entityClass") and known[guid] and row["entityClass"] != known[guid]:
+                raise RuntimeError("reward pool product does not match blueprint ID")
+            if row.get("weight") is not None and (not finite(row["weight"]) or row["weight"] < 0):
+                raise RuntimeError("invalid blueprint pool weight")
     dismantle_config = normalize_dismantle_config(crafting)
 
     records = []
@@ -480,6 +544,15 @@ def build_index(mission_data: dict[str, Any], crafting: dict[str, Any], items_da
         manufacturer_counts[manufacturer] = manufacturer_counts.get(manufacturer, 0) + 1
 
         sources = dedupe_sources(sources_by_record.get(blueprint.get("guid"), []))
+        # A non-release flag pertains to a specific LIVE definition, never to
+        # the product itself. A corrected contract always supersedes it.
+        for source in sources:
+            proof = reviewed.get(source["poolId"])
+            if (proof and not source["missions"] and not source.get("event")
+                    and source["poolName"] == proof["poolName"] and source["poolSource"] == proof["poolSource"]
+                    and proof["members"].get(blueprint["guid"]) == product_name
+                    and proof["unreleased"] and contract_ids.isdisjoint(proof["unreleased"])):
+                source["unreleased"] = True
         stats = {
             "itemType": clean((item or {}).get("itemType"), clean(blueprint.get("gear"))),
             "attachType": clean((item or {}).get("attachType")),
@@ -524,6 +597,8 @@ def build_index(mission_data: dict[str, Any], crafting: dict[str, Any], items_da
                 "materials": materials,
                 "sources": sources,
                 "sourceCount": sum(source.get("missionCount", 0) for source in sources),
+                **({"isDefault": True} if blueprint.get("isDefault") is True else {}),
+                **({"recipeIssue": True} if blueprint.get("cigDataError") is True else {}),
                 "hasKnownIssue": bool(blueprint.get("cigDataError") or blueprint.get("knownIssue")),
                 "search": search_blob,
             }
@@ -532,7 +607,8 @@ def build_index(mission_data: dict[str, Any], crafting: dict[str, Any], items_da
     records.sort(key=lambda record: (record["category"]["id"], record["name"].lower()))
     index = {
         "generatedFrom": "SCMDB public data",
-        "sourcePolicy": {"schemaVersion": 1, "gameplay": "scmdb", "fallback": "verified-gaps-only"},
+        "sourcePolicy": {"schemaVersion": 1, "acquisitionVersion": ACQUISITION_SCHEMA,
+                         "gameplay": "scmdb", "fallback": "verified-gaps-only"},
         "version": version,
         "missionRewards": mission_rewards,
         "counts": {
@@ -550,43 +626,36 @@ def build_index(mission_data: dict[str, Any], crafting: dict[str, Any], items_da
     }
     if items_data.get("version"):
         attach_item_stats(index, items_data)
+    # Mission validation covers contracts within a pool, not a missing product within that pool.
+    actual_members = {(s["poolId"], r["id"]) for r in records for s in r["sources"]}
+    if expected_members != actual_members:
+        raise RuntimeError("blueprint membership differs from the selected LIVE reward pools")
     return index
 
 
-def build_live_index(selected: dict[str, str], *, etags: dict[str, str] | None = None,
+def build_live_index(selected: dict[str, str], *, fingerprints: dict[str, str] | None = None,
                      cache_dir: Path | None = None) -> dict | None:
-    """Rebuild all three locked inputs together, including same-LIVE corrections."""
+    """Read each locked source once. A matching LIVE name alone is never sufficient."""
     version = selected["version"]
     filenames = (selected["file"], f"crafting_blueprints-{version}.json", f"crafting_items-{version}.json")
-    inputs = {}
-    validators = {}
-
-    def read(filename: str, previous: str = "") -> None:
+    inputs = []
+    digests = {}
+    for filename in filenames:
         if cache_dir and (cache_dir / filename).exists():
-            payload, tag = load_json(cache_dir / filename), ""
+            payload = load_json(cache_dir / filename)
         else:
-            result = fetch_source(f"{BASE_URL}/{filename}", etag=previous)
-            if result is None:
-                return
-            payload, tag = result
+            payload = fetch_json(f"{BASE_URL}/{filename}")
         if not isinstance(payload, dict) or str(payload.get("version") or "").lower() != version.lower():
             raise RuntimeError(f"SCMDB source version does not match the selected LIVE: {filename}")
-        inputs[filename] = payload
-        if tag:
-            validators[filename] = tag
-
-    for filename in filenames:
-        previous = etags.get(filename, "") if isinstance(etags, dict) and not inputs else ""
-        read(filename, previous)
-    if not inputs:
+        inputs.append(payload)
+        content = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        digests[filename] = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    changed = [name for name in filenames if (fingerprints or {}).get(name) != digests[name]]
+    print("SCMDB inputs checked:", ", ".join(filenames), "changed or unverified:", ", ".join(changed) or "none")
+    if fingerprints == digests:
         return None
-    # Only files that returned 304 before the first change still need their bodies.
-    for filename in filenames:
-        if filename not in inputs:
-            read(filename)
-    index = build_index(*(inputs[name] for name in filenames))
-    if validators:
-        index["sourcePolicy"]["etags"] = validators
+    index = build_index(*inputs)
+    index["sourcePolicy"]["fingerprints"] = digests
     return index
 
 

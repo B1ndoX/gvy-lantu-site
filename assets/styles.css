@@ -799,34 +799,9 @@ input:focus {
   background: transparent;
 }
 
-.source-toggle {
+.filter-group[data-filter-group="source"] {
   grid-area: source;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 34px;
-  margin-top: 0;
-  padding: 0 8px;
-  border: 1px solid rgba(113, 220, 255, 0.22);
-  border-radius: 10px;
-  color: var(--muted);
-  background: var(--surface-control);
-  box-shadow: var(--shadow-control);
-  font-size: 12px;
-  font-weight: 730;
-  white-space: nowrap;
-}
-
-.source-toggle input {
-  width: 14px;
-  min-height: 14px;
-  accent-color: var(--cyan);
-}
-
-.source-toggle[hidden] {
-  display: none;
+  grid-template-columns: auto 86px;
 }
 
 html[data-query-mode="dismantle"] .filter-body {
@@ -1111,17 +1086,29 @@ html[data-query-mode="dismantle"] .reset-button {
   white-space: nowrap;
 }
 
-.source-badge.muted {
-  color: var(--muted-soft);
+.source-badge[data-source="unknown"] {
+  color: var(--muted);
   border-color: rgba(113, 220, 255, 0.16);
   background: var(--surface-inset);
 }
 
-html[data-query-mode="craft"] .source-badge:not(.muted) {
+.source-badge[data-source="mission"] {
   border-color: rgba(156, 204, 245, 0.36);
   color: #9cccf5;
   background: var(--surface-hover);
 }
+
+[data-source="limited"] { --source-color: #ffcf73; }
+[data-source="default"] { --source-color: #91e9be; }
+[data-source="unavailable"] { --source-color: #ffc491; }
+.source-badge:is([data-source="limited"], [data-source="default"], [data-source="unavailable"]) {
+  color: var(--source-color);
+  border-color: color-mix(in srgb, currentColor 44%, transparent);
+  background: color-mix(in srgb, currentColor 10%, var(--surface-inset));
+}
+.detail-head-labels [data-source] { color: var(--source-color, inherit); }
+.detail-head-labels [data-source="unknown"] { color: var(--muted); }
+.detail-head-labels [data-source="mission"] { color: #9cccf5; }
 
 .load-more-results,
 .retry-load {
@@ -2217,7 +2204,13 @@ button.source-mission-button:focus-visible, .mission-blueprint-row:focus-visible
 }
 .mission-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px 18px; scrollbar-width: thin; scrollbar-color: rgba(126, 221, 242, 0.42) transparent; }
 .mission-reward-note { margin: 0 0 14px; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.base-stats > summary, .mission-requirements > summary { color: var(--orange); cursor: pointer; font-size: 14px; font-weight: 800; line-height: 1.5; }
+.base-stats > summary, .recipe-preview > summary, .mission-requirements > summary { color: var(--orange); cursor: pointer; font-size: 14px; font-weight: 800; line-height: 1.5; }
+.recipe-warning, .event-reward { font-size: 13px; line-height: 1.55; }
+.recipe-warning { color: #ffa699; margin: 12px 0; }
+.event-reward strong { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; white-space: normal; overflow-wrap: anywhere; }
+.event-reward strong small, .event-reward b { color: var(--orange); }
+.event-reward b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.event-reward > span { color: var(--muted); }
 .base-stats > summary small { margin-left: 8px; color: var(--muted); font-size: 11px; font-weight: 500; }
 .base-stats[open] > summary { margin-bottom: 10px; }
 .base-stats .detail-note { margin: 8px 0 0; }
@@ -2386,6 +2379,7 @@ input[type="checkbox"]:not(:focus) {
   }
 
   .base-stats > summary:hover,
+  .recipe-preview > summary:hover,
   .mission-requirements > summary:hover {
     color: #ffdda2;
   }
@@ -2741,6 +2735,7 @@ input[type="checkbox"]:not(:focus) {
   .filter-group[data-filter-group="component-type"],
   .filter-group[data-filter-group="grade"],
   .filter-group[data-filter-group="size"],
+  .filter-group[data-filter-group="source"],
   .filter-group[data-filter-group="mission-type"] {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 6px;
@@ -2752,11 +2747,6 @@ input[type="checkbox"]:not(:focus) {
 
   .filter-menu {
     max-width: calc(100vw - 96px);
-  }
-
-  .source-toggle {
-    justify-self: start;
-    width: auto;
   }
 
   .reset-button {

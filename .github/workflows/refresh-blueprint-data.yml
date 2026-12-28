@@ -3,10 +3,7 @@ name: Refresh blueprint data
 on:
   schedule:
     # Requested cadence; actual start times may vary. Same-build corrections are allowed.
-    - cron: "17 */4 * * *"
-    # Rebuild the current LIVE snapshot twice monthly. This catches same-version
-    # upstream corrections and keeps GitHub scheduled workflows active.
-    - cron: "43 17 1,15 * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -63,7 +60,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; } || [ "${{ github.event.schedule }}" = "43 17 1,15 * *" ]; then
+          maintenance=false
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            maintenance=$(python -c 'from scripts.write_refresh_heartbeat import maintenance_due; print(str(maintenance_due()).lower())')
+          fi
+          echo "maintenance=$maintenance" >> "$GITHUB_OUTPUT"
+          if [ "$maintenance" = true ] || [ "${{ inputs.force }}" = "true" ]; then
             python scripts/refresh_blueprint_data.py --force
           else
             python scripts/refresh_blueprint_data.py
@@ -93,7 +95,7 @@ jobs:
           npm run build
 
       - name: Record maintenance heartbeat
-        if: github.event.schedule == '43 17 1,15 * *'
+        if: steps.blueprint_refresh.outputs.maintenance == 'true' && steps.blueprint_refresh.outcome == 'success' && steps.mineral_locations.outcome == 'success'
         run: |
           python scripts/write_refresh_heartbeat.py \
             --run-id "${{ github.run_id }}" \

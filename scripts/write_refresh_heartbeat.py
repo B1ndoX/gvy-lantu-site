@@ -5,13 +5,24 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 HEARTBEAT_PATH = ROOT / ".github" / "refresh-heartbeat.json"
 VALID_OUTCOMES = {"success", "failure", "cancelled", "skipped"}
+
+
+def maintenance_due(path: Path = HEARTBEAT_PATH, now: datetime | None = None) -> bool:
+    """Use the last committed heartbeat so a missed run cannot skip maintenance."""
+    now = now or datetime.now(timezone.utc)
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        last = datetime.fromisoformat(saved["lastMaintenanceAt"])
+        return not timedelta(0) <= now - last < timedelta(days=14)
+    except (FileNotFoundError, KeyError, ValueError, TypeError):
+        return True
 
 
 def heartbeat_payload(

@@ -47,8 +47,9 @@ class PublicCopyTests(unittest.TestCase):
         self.assertLess(detail.index('<h2>'), detail.index('<h3>规格</h3>'))
         self.assertLess(detail.index('<h3>规格</h3>'), detail.index('<dl class="craft-specs"'))
         self.assertLess(detail.index('<dl class="craft-specs"'), detail.index('${renderBaseStats(record)}'))
-        self.assertLess(detail.index('${renderBaseStats(record)}'), detail.index('${renderQualitySummary(record)}'))
-        self.assertLess(detail.index('${renderQualitySummary(record)}'), detail.index('<h3>制作材料</h3>'))
+        self.assertIn('const qualitySummary = renderQualitySummary(record);', detail)
+        self.assertLess(detail.index('${renderBaseStats(record)}'), detail.index('${qualitySummary}'))
+        self.assertLess(detail.index('${qualitySummary}'), detail.index('<h3>制作材料</h3>'))
         self.assertNotIn('detail-tags', detail)
         self.assertEqual(detail.count('<h3>规格</h3>'), 1)
         self.assertNotIn('recordManufacturer(record)', detail)
@@ -217,7 +218,7 @@ class PublicCopyTests(unittest.TestCase):
 
     def test_task_source_badges_use_a_separate_color_without_changing_other_badges(self) -> None:
         styles = (ROOT / "assets" / "styles.css").read_text(encoding="utf-8")
-        badge = styles.split('html[data-query-mode="craft"] .source-badge:not(.muted) {', 1)[1].split("}", 1)[0]
+        badge = styles.split('.source-badge[data-source="mission"] {', 1)[1].split("}", 1)[0]
         self.assertIn("color: #9cccf5", badge)
         self.assertIn("rgba(156, 204, 245, 0.36)", badge)
         default = styles.split(".source-badge {", 1)[1].split("}", 1)[0]

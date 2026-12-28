@@ -49,8 +49,15 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("exit 1", report)
         self.assertIn('git revert --no-edit "${{ steps.commit_refresh.outputs.commit_sha }}"', self.workflow)
 
+    def test_single_six_hour_schedule_includes_due_maintenance(self):
+        self.assertEqual(self.workflow.count("cron:"), 1)
+        self.assertIn('cron: "17 */6 * * *"', self.workflow)
+        self.assertIn('if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then', self.workflow)
+        self.assertIn("maintenance_due()", self.workflow)
+        self.assertIn('if [ "$maintenance" = true ] || [ "${{ inputs.force }}" = "true" ]; then', self.workflow)
+        self.assertIn("steps.blueprint_refresh.outputs.maintenance == 'true' && steps.blueprint_refresh.outcome == 'success' && steps.mineral_locations.outcome == 'success'", self.workflow)
+
     def test_backup_upload_includes_hidden_directory_with_two_week_retention(self) -> None:
-        self.assertIn('cron: "17 */4 * * *"', self.workflow)
         self.assertIn('node --test tests/*.test.mjs', self.workflow)
         self.assertIn("--check-backup-capacity", self.workflow)
         self.assertIn("steps.capacity.outputs.upload == 'true'", self.workflow)

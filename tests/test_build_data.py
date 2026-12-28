@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import sys
 import unittest
 from io import BytesIO
@@ -11,25 +12,77 @@ from urllib.error import HTTPError
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_data import (build_index, build_live_index, fetch_source, normalize_dismantle_config,
+from build_data import (build_index, build_live_index, fetch_json, normalize_dismantle_config,
                         normalize_modifier, validate_mission_rewards)
 
 
 class BuildDataTests(unittest.TestCase):
-    def test_conditional_fetch_only_skips_a_validated_not_modified_response(self):
-        url = "https://example.test/data.json"
-        def not_modified():
-            return HTTPError(url, 304, "Not Modified", {}, BytesIO())
+    def test_nonrelease_evidence_expires_and_does_not_hide_new_tasks_or_variants(self):
+        version = "5.0.0-live.99"
+        proof = {"version": version, "pools": {"p": {"poolName": "Reward", "poolSource": "test",
+                 "members": {"id": "Gun"}, "unreleased": ["contract"]}}}
+        def source(ver=version, name="Gun", tasks=None):
+            data = {"version": ver, "contracts": tasks or [], "blueprintPools": {
+                "p": {"name": "Reward", "source": "test", "blueprints": [{"blueprintRecord": "id", "weight": 1}]}}}
+            crafting = {"dismantle": {"efficiency": 0.5, "dismantleTimeSeconds": 0,
+                                      "blacklistedResources": [], "blacklistedEntityClasses": []},
+                        "blueprints": [{"guid": "id", "productName": name}]}
+            with patch("build_data.load_json", return_value=proof):
+                return build_index(data, crafting, {})["records"][0]["sources"][0]
+        self.assertTrue(source()["unreleased"])
+        self.assertNotIn("unreleased", source("5.0.0-live.100"))
+        self.assertNotIn("unreleased", source(name="Gun Camo"))
+        self.assertNotIn("unreleased", source(tasks=[{"id": "other", "contractDefinitionIds": ["contract"]}]))
+        for mid in ("contract", "new"):
+            active = source(tasks=[{"id": mid, "blueprintRewards": [{"blueprintPool": "p", "chance": 1}]}])
+            self.assertNotIn("unreleased", active)
+            self.assertEqual(active["missionCount"], 1)
 
-        with patch("urllib.request.urlopen", side_effect=not_modified()) as request:
-            self.assertIsNone(fetch_source(url, attempts=1, etag='"old"'))
-            self.assertEqual(request.call_args.args[0].get_header("If-none-match"), '"old"')
-        with patch("urllib.request.urlopen", side_effect=not_modified()) as request, self.assertRaises(HTTPError):
-            fetch_source(url, attempts=1, etag="*")
-        self.assertIsNone(request.call_args.args[0].get_header("If-none-match"))
-        for error in (not_modified(), HTTPError(url, 503, "Unavailable", {}, BytesIO())):
+    def test_pool_repeated_member_is_one_source_and_zero_cannot_mask_positive(self):
+        crafting = {"dismantle": {"efficiency": 0.5, "dismantleTimeSeconds": 0,
+                                  "blacklistedResources": [], "blacklistedEntityClasses": []},
+                    "blueprints": [{"guid": "id", "productEntityClass": "standard"}]}
+        data = {"blueprintPools": {"pool": {"blueprints": [
+            {"blueprintRecord": "id", "weight": w} for w in [0, 1, 1]]}}}
+        record = build_index(data, crafting, {})["records"][0]
+        self.assertEqual([s["weight"] for s in record["sources"]], [1])
+        with patch("build_data.dedupe_sources", return_value=[]), self.assertRaisesRegex(RuntimeError, "membership"):
+            build_index(data, crafting, {})
+
+    def test_pool_identity_is_not_inferred_from_display_name(self):
+        product = {"guid": "id", "productEntityClass": "standard"}
+        with self.assertRaisesRegex(RuntimeError, "duplicate blueprint"):
+            build_index({}, {"blueprints": [product, product]}, {})
+        pools = {"p": {"blueprints": [{"blueprintRecord": "id", "entityClass": "camo"}]}}
+        with self.assertRaisesRegex(RuntimeError, "product does not match"):
+            build_index({"blueprintPools": pools}, {"blueprints": [product]}, {})
+
+    def test_only_explicit_flags_survive_as_unlock_and_recipe_evidence(self):
+        crafting = {"dismantle": {"efficiency": 0.5, "dismantleTimeSeconds": 0,
+                                  "blacklistedResources": [], "blacklistedEntityClasses": []},
+                    "blueprints": [{"guid": "a", "isDefault": True}, {"guid": "b", "cigDataError": True},
+                                   {"guid": "c", "isDefault": "false", "cigDataError": "false"}]}
+        records = build_index({}, crafting, {})["records"]
+        self.assertEqual([r["id"] for r in records if r.get("isDefault")], ["a"])
+        self.assertEqual([r["id"] for r in records if r.get("recipeIssue")], ["b"])
+
+    def test_poll_reads_gzip_body_even_if_etag_would_be_unchanged(self):
+        url = "https://example.test/data.json"
+        response = BytesIO(gzip.compress(b'{"changed":true}'))
+        response.headers = {"Content-Encoding": "gzip", "ETag": '"old"'}
+        with patch("urllib.request.urlopen", return_value=response) as request:
+            self.assertEqual(fetch_json(url, attempts=1), {"changed": True})
+            headers = request.call_args.args[0]
+            self.assertIsNone(headers.get_header("If-none-match"))
+            self.assertEqual(headers.get_header("Cache-control"), "no-cache")
+        for code in (304, 503):
+            error = HTTPError(url, code, "No usable body", {}, BytesIO())
             with patch("urllib.request.urlopen", side_effect=error), self.assertRaises(HTTPError):
-                fetch_source(url, attempts=1, etag="" if error.code == 304 else '"old"')
+                fetch_json(url, attempts=1)
+        html = BytesIO(b"<html>blocked</html>")
+        html.headers = {}
+        with patch("urllib.request.urlopen", return_value=html), self.assertRaisesRegex(RuntimeError, "HTML"):
+            fetch_json(url, attempts=1)
 
     def test_new_board_mission_and_blueprint_use_the_same_live_recipe_and_pool_ids(self):
         version = "5.1.0-live.42"
@@ -52,23 +105,23 @@ class BuildDataTests(unittest.TestCase):
                             {"type": "resource", "resourceName": "Ore", "quantity": amount, "minQuality": quality}]}]}
                     ]} for name, seconds, amount, quality in [("first", 10, 1, 0), ("added", 42, 0.25, 500)]]}
         inputs = dict(zip(names, [missions, crafting, {"items": []}]))
-        tags = {key: f'"{i}"' for i, key in enumerate(names)}
+        def fetch(url):
+            return {"version": version, **inputs[url.rsplit("/", 1)[1]]}
 
-        def fetch(url, etag):
-            key = url.rsplit("/", 1)[1]
-            if etag == tags[key]:
-                return None
-            return {"version": version, **inputs[key]}, tags[key]
-
-        with patch("build_data.fetch_source", side_effect=fetch) as request:
-            self.assertIsNone(build_live_index(selection, etags=tags))
+        with patch("build_data.fetch_json", side_effect=fetch) as request:
+            initial = build_live_index(selection)
+            fingerprints = initial["sourcePolicy"]["fingerprints"]
+            request.reset_mock()
+            self.assertIsNone(build_live_index(selection, fingerprints=fingerprints))
             self.assertEqual(request.call_count, 3)
             for changed in names:
                 request.reset_mock()
-                index = build_live_index(selection, etags={**tags, changed: '"previous"'})
+                inputs[changed]["sameVersionEdit"] = 1
+                index = build_live_index(selection, fingerprints=fingerprints)
+                del inputs[changed]["sameVersionEdit"]
                 validate_mission_rewards(index)
-                self.assertEqual(index["sourcePolicy"]["etags"], tags)
-                self.assertEqual(request.call_count, 3 + names.index(changed))
+                self.assertNotEqual(index["sourcePolicy"]["fingerprints"][changed], fingerprints[changed])
+                self.assertEqual(request.call_count, 3)
                 rows = {r["id"]: r for r in index["records"]}
                 added = rows["added"]
                 self.assertEqual([m["id"] for m in added["sources"][0]["missions"]], ["added"])
@@ -81,11 +134,21 @@ class BuildDataTests(unittest.TestCase):
                 self.assertEqual(added["tiers"][0]["slots"][0]["options"],
                                  [{"kind": "resource", "name": "Ore", "quantity": 0.25, "minQuality": 500}])
             missions["contracts"][1]["availableSystems"] = ["Pyro", "Stanton"]
-            corrected = build_live_index(selection)
+            corrected = build_live_index(selection, fingerprints=fingerprints)
             self.assertEqual(corrected["missionRewards"]["systems"], [{"name": "Pyro"}, {"name": "Stanton"}])
+            pools = missions["blueprintPools"]
+            pools["first-pool"], pools["added-pool"] = pools["added-pool"], pools["first-pool"]
+            for enabled in (False, True):
+                missions["contracts"][1]["requiredScenarios"] = [{"enabled": enabled}]
+                corrected = build_live_index(selection, fingerprints=corrected["sourcePolicy"]["fingerprints"])
+                validate_mission_rewards(corrected)
+                first = next(r for r in corrected["records"] if r["id"] == "first")
+                self.assertEqual(first["sources"][0]["missions"][0]["id"], "added")
+                req = corrected["missionRewards"]["missions"]["added"]["requirements"]
+                self.assertEqual(req.get("scenarioDisabled", False), not enabled)
             inputs[names[2]]["version"] = "5.0.0-live.1"
             with self.assertRaisesRegex(RuntimeError, "selected LIVE"):
-                build_live_index(selection)
+                build_live_index(selection, fingerprints=fingerprints)
             inputs[names[2]]["version"] = version
             crafting["blueprints"].pop()
             with self.assertRaisesRegex(RuntimeError, "unknown blueprint"):
