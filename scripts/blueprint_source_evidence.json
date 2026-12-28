@@ -1,0 +1,54 @@
+{
+  "version": "5.0.0-live.13486822",
+  "contractRevision": "e121b38935123723e4b6a74a29efd9213ac67a15",
+  "pools": {
+    "61b089a0-880c-41da-a2c2-482a1bffe96f": {
+      "poolName": "BP_MISSIONREWARD_RDC_Boss",
+      "poolSource": "blueprintmissionpools",
+      "members": {
+        "3aa99a29-3177-4008-b88c-efe0c93c2b3f": "Monde Arms Crimson Camo",
+        "ca04f474-538a-4d73-8b76-2c20d0433f0f": "Monde Arms Daimyo",
+        "6fb3b3ad-e39e-4d6b-a97a-84f7bad75b89": "Monde Core Crimson Camo",
+        "7839dc1c-2881-406f-9f83-a1caaa99da25": "Monde Core Daimyo",
+        "c2677899-cd03-45ac-ae90-8e9de0792c14": "Monde Helmet Crimson Camo",
+        "a0cfd9bb-9c32-4679-825c-3c7496b85cc6": "Monde Helmet Daimyo",
+        "51bb9eda-cc14-4b64-8b92-0565638d5d0d": "Monde Legs Crimson Camo",
+        "1df6b82c-8b0d-4179-8138-94f33f1bd073": "Monde Legs Daimyo",
+        "80304f3a-bfd9-4eaa-a0b3-dee61872377b": "R97 \"Scorched\" Shotgun",
+        "b08ee11e-5e2c-4fe5-9a10-b99c2a105d9b": "R97 Shotgun",
+        "34b5ab94-a752-427a-8cc4-757c5797783c": "R97 Shotgun Magazine (18 cap)"
+      },
+      "unreleased": [
+        "98b24f3b-4e52-4214-9d1d-0eb9fa1b03e1",
+        "dd077557-c0e7-4c50-b81b-155775fca22c"
+      ]
+    },
+    "e7b17f94-74ef-4337-9aa9-11f25fbb4d2a": {
+      "poolName": "BP_REWARDS_AssistShipInCombatB",
+      "poolSource": "48blueprints",
+      "members": {
+        "61ec59f2-84dd-4ede-8751-49820e8bb126": "Tailwind Flight Helmet Blackbolt",
+        "59464ab4-fff9-4727-9013-1bccf176f612": "Tailwind Flight Helmet Green Streak",
+        "4a8393d9-81a5-43da-86a1-0257d810ade4": "Tailwind Flight Suit"
+      },
+      "unreleased": [
+        "eacc9ce4-1675-4dad-b419-cab6b94e93b7"
+      ]
+    },
+    "ed1f79f8-28a6-4d86-9f47-ac7a8dda8564": {
+      "poolName": "BP_REWARDS_AssistShipInCombatA",
+      "poolSource": "48blueprints",
+      "members": {
+        "968d85a2-6ee1-494e-b528-3ddae793a808": "CoverAll",
+        "55c76311-f8ea-462a-94c4-3156a8707279": "ForceWall",
+        "dd81d455-8f3d-4552-9082-98de9333991f": "FullBlock",
+        "fca087e5-c043-4638-99e8-3c0bd668ab89": "Deadbolt I Cannon",
+        "82b2cc9d-aa04-4dfa-8bc1-bd972c17276d": "Deadbolt II Cannon",
+        "d5e2dda5-e104-4e50-887e-10a583b6064d": "Deadbolt III Cannon"
+      },
+      "unreleased": [
+        "eacc9ce4-1675-4dad-b419-cab6b94e93b7"
+      ]
+    }
+  }
+}

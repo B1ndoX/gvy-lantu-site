@@ -31,7 +31,7 @@ from check_production_health import (
     validate_production_snapshot,
     wait_for_production,
 )
-from write_refresh_heartbeat import heartbeat_payload
+from write_refresh_heartbeat import heartbeat_payload, maintenance_due, write_heartbeat
 
 
 class ProductionHealthTests(unittest.TestCase):
@@ -133,6 +133,19 @@ class ProductionHealthTests(unittest.TestCase):
         self.assertEqual(payload["lastMaintenanceAt"], "2026-08-18T08:00:00Z")
         self.assertEqual(payload["blueprintRefresh"], "success")
         self.assertEqual(payload["mineralLocationsRefresh"], "success")
+
+    def test_maintenance_is_folded_into_the_next_successful_poll(self):
+        from datetime import timedelta
+
+        now = datetime(2026, 8, 18, 8, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "heartbeat.json"
+            self.assertTrue(maintenance_due(path, now))
+            path.write_text("{", encoding="utf-8")
+            self.assertTrue(maintenance_due(path, now))
+            write_heartbeat(path, heartbeat_payload("123", "abc", "success", "success", "success", now))
+            for hours in (-1, 0, 335, 336, 342):
+                self.assertEqual(maintenance_due(path, now + timedelta(hours=hours)), not 0 <= hours < 336)
 
     def test_reads_compressed_production_json(self) -> None:
         import check_production_health

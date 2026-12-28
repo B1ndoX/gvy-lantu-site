@@ -104,7 +104,7 @@ test("facet counts equal the actual normalized click result, including parent sw
   const selection = changes => api.normalizeFilterSelection({...initial, ...changes}, records);
   const states = [selection(), selection({ category: "ship_weapon", size: "3" }),
     selection({ category: "ship_component", componentType: "cooler", grade: "2" }),
-    selection({ category: "ship_component", componentType: "quantumdrive", sourceOnly: true }),
+    selection({ category: "ship_component", componentType: "quantumdrive", source: "mission" }),
     selection({ query: "VK-00" }), selection({ favoritesOnly: true, favorites: new Set(records.slice(0, 5).map((record) => record.id)) })];
   for (const filters of states) {
     const model = api.buildFilterModel(records, filters);
@@ -163,7 +163,9 @@ test("raw unique blueprint membership independently verifies material and missio
               const inputs = mode === "craft" ? (record.tiers[0]?.slots || []).flatMap((slot) => slot.options) : record.dismantle.outputs;
               return inputs.some((item) => item.name === option.value);
             }
-            return record.sources.some((source) => source.missions.some((mission) => mission.missionType === option.value));
+            return record.sources.some(source => source.weight !== 0 && source.missions.some(mission =>
+              mission.missionType === option.value && mission.chance !== 0
+              && !data.missionRewards.missions[mission.id].requirements.scenarioDisabled));
           }).length;
           assert.equal(option.count, expected, `${mode}/${category}/${key}/${option.value}`);
         }
@@ -172,9 +174,27 @@ test("raw unique blueprint membership independently verifies material and missio
   }
 });
 
+test("acquisition uses mutually exclusive source counts and respects search, size and mode", () => {
+  const list = [
+    {sources: [{missions: [{id: "contract", title: "Test"}]}]},
+    {isDefault: true, sources: [{missions: []}]},
+    {sources: [{event: {name: "Autumn", points: 400, percent: 50}, missions: []}]},
+    {sources: [{missions: []}]}, {}, {recipeIssue: true}, {sources: [{unreleased:true,missions:[]}]},
+  ].map((r,i) => api.prepareRecord({...makeRecord(String(i), "weapon", i % 2 + 1, null, "ship_weapon"), ...r}));
+  const filters = selection({source: "limited"}, list);
+  const facet = api.buildFilterModel(list, filters).source;
+  assert.deepEqual(Object.fromEntries(facet.options.map(o => [o.value, o.count])),
+    {all: 7, mission: 1, default: 1, limited: 1, unavailable: 1, unknown: 3});
+  assert.deepEqual(matches({...filters, query: "Autumn"}, list).map(r => r.id), ["2"]);
+  assert.equal(matches({...filters, size: "2"}, list).length, 0);
+  const recovery = selection({source: "limited", mode: "dismantle"}, list);
+  assert.equal(recovery.source, "all");
+  assert.equal(api.buildFilterModel(list, recovery).source.disabled, true);
+});
+
 test("filter preparation preserves every raw snapshot field", () => {
   for (let index = 0; index < live.length; index++) {
-    const { _filterValues, _searchText, ...raw } = live[index];
+    const { _filterValues, _searchText, _missionCount, ...raw } = live[index];
     assert.deepEqual(raw, data.records[index]);
   }
 });

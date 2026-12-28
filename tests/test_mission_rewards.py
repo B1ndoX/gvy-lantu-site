@@ -17,6 +17,16 @@ from translate_index_google import collect_strings, translate_mission_rewards
 
 
 class MissionRewardTests(unittest.TestCase):
+    def test_scenario_requires_explicit_closure_and_recovers(self):
+        data = self.data()
+        for values, closed in [([False], True), ([False, False], True), ([True, False], False),
+                               ([None], False), ([0], False), ([True], False), ([], False)]:
+            data["contracts"][0]["requiredScenarios"] = [{"enabled": v} for v in values]
+            rewards = build_mission_rewards(data)
+            req = rewards["missions"]["one"]["requirements"]
+            self.assertEqual(req.get("scenarioDisabled", False), closed)
+            self.assertEqual("requiredScenarios" in req.get("additionalRestrictions", []), bool(values))
+
     def test_board_issuer_ranks_and_description_are_contract_specific(self):
         data = self.data()
         data["factions"] = {"org": {"name": "Company", "nameKey": "@company_from"},
@@ -102,6 +112,43 @@ class MissionRewardTests(unittest.TestCase):
                                 "items": [{"name": "Test Magazine", "amount": 20}]}]}]},
             ],
         }
+
+    def test_event_evidence_requires_matching_track_points_contract_and_pool(self):
+        data = self.data()
+        data["eventScopes"] = {"track": {"eventName": "RoX", "tiers": [{"minPoints": 200}, {"minPoints": 800}]}}
+        data["contracts"][0]["completionTags"] = [{"tag": "track", "count": 40}]
+        data["blueprintPools"]["new"] = {
+            "source": "xenothreat2rewards", "name": "BP_REWARDS_Xenothreat2_25_04",
+            "blueprints": [{"blueprintRecord": "new-id", "weight": 1, "entityClass": "new-entity"}]}
+        products = {"new-id": "new-entity"}
+
+        def source(payload):
+            return build_source_maps(payload, products)[0]["new-id"][0]
+
+        self.assertEqual(source(data)["event"]["points"], 200)
+        self.assertEqual(source(data)["missionCount"], 0)
+        for change in (
+            lambda d: d.update(eventScopes={}),
+            lambda d: d["eventScopes"].update(other=d["eventScopes"]["track"]),
+            lambda d: d["contracts"][0].update(completionTags=[{"tag": "other", "count": 40}]),
+            lambda d: d["eventScopes"]["track"].update(tiers=[{"minPoints": 100}, {"minPoints": 800}]),
+            lambda d: d["blueprintPools"]["new"].update(source="ors"),
+            lambda d: d["blueprintPools"]["new"].update(name="Other_25_04"),
+            lambda d: d["blueprintPools"]["new"]["blueprints"][0].update(entityClass="wrong"),
+            lambda d: d["blueprintPools"]["new"]["blueprints"][0].update(weight=0),
+            lambda d: d["blueprintPools"]["new"]["blueprints"].append({"blueprintRecord": "bp"}),
+        ):
+            other = copy.deepcopy(data)
+            change(other)
+            self.assertNotIn("event", source(other))
+
+        sources, _ = build_source_maps(data, products)
+        index = {"records": [{"sources": pools} for pools in sources.values()],
+                 "missionRewards": build_mission_rewards(data), "version": data["version"]}
+        validate_mission_rewards(index)
+        sources["new-id"][0]["event"]["percent"] = 101
+        with self.assertRaisesRegex(RuntimeError, "event reward"):
+            validate_mission_rewards(index)
 
     def test_contract_identity_system_fallback_and_pool_chance_are_preserved(self):
         data = self.data()

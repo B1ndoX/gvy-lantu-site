@@ -64,9 +64,10 @@ test("source trailing chevrons center within their own row rather than the first
 test("filter links roundtrip exact public result membership and sorting without exporting private state", () => {
   const api = app();
   for (const changes of [{}, {size: "0"}, {size: "3", sort: "sources"},
-    {category: "ship_component", componentType: "quantumdrive", grade: "2", sourceOnly: true},
+    {category: "ship_component", componentType: "quantumdrive", grade: "2", source: "mission"},
+    {source: "limited"}, {source: "default"}, {source: "unknown"}, {source: "unavailable"},
     {query: "VK-00", sort: "name"}, {query: "斯坦顿"},
-    {mode: "dismantle", material: "Borase", sourceOnly: true}]) {
+    {mode: "dismantle", material: "Borase", source: "mission"}]) {
     const initial = {...api.state, ...changes, favoritesOnly: true, favorites: new Set(["private-id"])};
     const list = initial.mode === "dismantle" ? api.state.records.filter(api.hasDismantleOutputs) : api.state.records;
     const normalized = api.normalizeFilterSelection(initial, list);
@@ -78,6 +79,8 @@ test("filter links roundtrip exact public result membership and sorting without 
     assert.equal(result.error, undefined);
     assert.equal(result.selection.favoritesOnly, false);
     assert.equal(result.selection.sort, normalized.sort);
+    assert.equal(result.selection.source, normalized.source);
+    if (normalized.source === "mission") assert.equal(params.get("source"), "1");
     assert.equal(params.has("blueprint"), false);
     assert.doesNotMatch(link.href, /private|favorite|quality|craftPlan/);
     assert.deepEqual(ids(api, result.selection), ids(api, {...normalized, favoritesOnly: false}));
@@ -187,8 +190,9 @@ test("every imported recipe and mission uses its own current inputs, not a fixed
   for (const [id, mission] of api.state.missions) {
     const req = data.missionRewards.missions[id].requirements;
     const tags = api.renderMissionTags(mission, req);
-    assert.equal(tags.includes("tag-board"), ["career","notice"].includes(req.board?.kind), id);
-    assert.equal(tags.includes("tag-wrist"), req.board === null && req.parentId === null && req.hideInMobiGlas === false, id);
+    assert.equal(tags.includes("tag-board"), !req.scenarioDisabled && ["career","notice"].includes(req.board?.kind), id);
+    assert.equal(tags.includes("tag-wrist"), !req.scenarioDisabled && req.board === null && req.parentId === null && req.hideInMobiGlas === false, id);
+    assert.equal(tags.includes("任务场景未开放"), !!req.scenarioDisabled, id);
     assert.equal(tags.includes("tag-subtask"), Boolean(req.parentId), id);
   }
   for (const record of data.records) {

@@ -19,9 +19,10 @@ from pathlib import Path
 from typing import Any
 
 from scmdb_versions import is_live_version, select_latest_live_version, version_sort_key
-from build_data import BASE_URL, build_live_index, fetch_json, finite, reward_items, validate_dismantle, validate_mission_rewards, validate_modifier
+from build_data import ACQUISITION_SCHEMA, BASE_URL, build_live_index, fetch_json, finite, reward_items, validate_dismantle, validate_mission_rewards, validate_modifier
 from scmdb_item_stats import validate_item_stats
-from official_localization import SNAPSHOT, SOURCE_POLICY, LocalizationPending, refresh_snapshot, series, validate_name_continuity
+from official_localization import (ADAPTER_VERSION, SNAPSHOT, SOURCE_POLICY, LocalizationPending, load_snapshot,
+                                   refresh_snapshot, series, validate_name_continuity, validate_snapshot)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -427,7 +428,7 @@ def same_blueprint_content(candidate: dict, current: dict) -> bool:
         content = index.copy()
         content.pop("dataUpdatedAt", None)
         if "sourcePolicy" in content:
-            content["sourcePolicy"] = {k: v for k, v in content["sourcePolicy"].items() if k != "etags"}
+            content["sourcePolicy"] = {k: v for k, v in content["sourcePolicy"].items() if k not in ("etags", "fingerprints")}
         return content
 
     return bool(current.get("dataUpdatedAt")) and business_data(candidate) == business_data(current)
@@ -435,14 +436,24 @@ def same_blueprint_content(candidate: dict, current: dict) -> bool:
 
 def localization_for_refresh(current: dict, latest_version: str) -> tuple[dict | None, bool]:
     localization = current.get("localization") or {}
+    applied = localization.get("nasOfficial") or {}
     try:
         snapshot, changed = refresh_snapshot(latest_version)
     except (LocalizationPending, OSError) as error:
         if current.get("version") == latest_version and not localization.get("pendingOfficial"):
-            raise
+            # A delivery outage must not block same-build mission corrections. Never
+            # substitute a different language pack or accept invalid source data.
+            if not isinstance(error, OSError) or applied.get("adapterVersion") != ADAPTER_VERSION:
+                raise
+            snapshot = load_snapshot()
+            validate_snapshot(snapshot, latest_version)
+            if any(applied.get(key) != snapshot["metadata"].get(key)
+                   for key in ("sourceSha256", "adapterVersion", "sourcePolicy", "sourceVersionLabel")):
+                raise RuntimeError("cached NAS snapshot does not match published localization") from error
+            print(f"::warning::NAS check failed ({type(error).__name__}); retaining verified same-LIVE localization")
+            return snapshot, False
         print(f"::warning::Official localization pending for {latest_version}: {type(error).__name__}: {error}")
         return None, False
-    applied = localization.get("nasOfficial") or {}
     return snapshot, changed or bool(localization.get("pendingOfficial")) or any(
         applied.get(key) != snapshot["metadata"].get(key)
         for key in ("sourceSha256", "adapterVersion"))
@@ -477,14 +488,15 @@ def refresh(force: bool) -> bool:
     official_snapshot, snapshot_changed = localization_for_refresh(current, latest_version)
     force = force or snapshot_changed
     force = force or (current.get("sourcePolicy") or {}).get("schemaVersion") != 1
+    force = force or (current.get("sourcePolicy") or {}).get("acquisitionVersion") != ACQUISITION_SCHEMA
     try:
         validate_mission_rewards(current)
         validate_item_stats(current)
     except RuntimeError:
         print("Mission/item-stat schema is missing or outdated; rebuilding the selected LIVE snapshot.")
         force = True
-    etags = (current.get("sourcePolicy") or {}).get("etags") if current_version == latest_version and not force else None
-    built = build_live_index(selected, etags=etags)
+    fingerprints = (current.get("sourcePolicy") or {}).get("fingerprints") if current_version == latest_version and not force else None
+    built = build_live_index(selected, fingerprints=fingerprints)
     if built is None:
         report_products(current, current)
         if not any(PUBLIC_RECORD_FIELDS_TO_REMOVE.intersection(r) for r in current["records"]):

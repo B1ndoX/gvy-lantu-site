@@ -10,10 +10,82 @@ function app(document = { querySelector: () => ({}), querySelectorAll: () => [] 
   runInNewContext("globalThis.api.renderResults = renderResults;", context);
   runInNewContext("Object.assign(globalThis.api, {renderMissionTags, shareUrl, renderMissionPlaces});", context);
   runInNewContext("globalThis.api.positionFilterMenu = positionFilterMenu;", context);
-  runInNewContext("globalThis.api.renderCompactableQualityValue = renderCompactableQualityValue; globalThis.api.fitQualitySummary = fitQualitySummary;", context);
+  runInNewContext("Object.assign(globalThis.api, {renderCompactableQualityValue, fitQualitySummary, acquisition, aggregateQualityEffects, renderMaterialQuality});", context);
   context.api.state.data = { missionRewards: { systems: [{ name: "Nyx", nameZh: "尼克斯" }, { name: "Pyro", nameZh: "派罗" }], missions: {} } };
   return context.api;
 }
+
+test("disabled, prior, unreleased and equipment awards are not live blueprint contracts", () => {
+  const api = app();
+  const paused = {id:"paused", title:"Defense", missionType:"Mercenary"};
+  const req = {scenarioDisabled:true, board:null, parentId:null, hideInMobiGlas:false};
+  api.state.data.missionRewards.missions.paused = {requirements:req};
+  const r = {sources:[{missions:[paused]}]};
+  assert.equal(api.acquisition(r), "unavailable");
+  assert.equal(api.recordMissionTypes(r).length, 0);
+  assert.match(api.renderSources(r), /data-mission-id="paused"/);
+  assert.match(api.renderSources({...r, isDefault: true}), /默认解锁[^]*未开放/);
+  assert.doesNotMatch(api.renderMissionTags(paused,req), /手环接取/);
+  r.sources.push({missions:[{id:"open",title:"Open",missionType:"Refueling"}]});
+  assert.equal(api.acquisition(r), "mission");
+  assert.equal(api.recordMissionTypes(r).length, 1);
+  assert.match(api.renderSources(r), /任务 1[^]*未开放/);
+  r.sources = [{missions:[{id:"zero", chance:0}]}];
+  assert.equal(api.acquisition(r), "unknown");
+  r.sources = [{unreleased:true, missions:[]}];
+  assert.equal(api.acquisition(r), "unavailable");
+  r.sources.push({missions:[]});
+  assert.equal(api.acquisition(r), "unknown");
+  assert.equal(api.renderSources(r), "");
+  r.sources = [{history:{missions:[{title:"Past"}]},gearEvent:"Other"}];
+  assert.equal(api.acquisition(r), "unknown");
+  assert.equal(api.renderSources(r), "");
+  assert.match(api.renderMissionPools([{id:"p",trigger:"accept",chance:1}]), /接取任务/);
+});
+
+test("event milestones are not direct missions; a confirmed second channel is not lost", () => {
+  const api = app();
+  const event = {name: "Track <one>", points: 120000, percent: 100};
+  const r = {sources: [{event, missions: []}, {event, missions: []}]};
+  assert.equal(api.acquisition(r), "limited");
+  const html = api.renderSources(r);
+  assert.match(html, /Track &lt;one&gt;/);
+  assert.equal(html.match(/120,000/g).length, 1);
+  assert.match(html, /100%/);
+  assert.doesNotMatch(html, /任务来源|当前可领/);
+  r.sources.push({missions: [{id: "first", title: "First"}]});
+  assert.equal(api.acquisition(r), "mission");
+  assert.match(api.renderSources(r), /120,000[\s\S]*任务来源[\s\S]*First/);
+  r.sources = [{missions: [], poolName: "Xenothreat"}];
+  assert.equal(api.acquisition(r), "unknown");
+  assert.doesNotMatch(api.renderSources(r), /限时/);
+  r.isDefault = true;
+  assert.equal(api.acquisition(r), "default");
+  assert.match(api.renderSources(r), /默认解锁/);
+  assert.equal(api.acquisition({sources: []}), "unknown");
+});
+
+test("suspect mitigation is isolated without changing the recipe or valid temperature effects", () => {
+  const api = app();
+  const modifier = {propertyKey: "armor_damagemitigation", startQuality: 0, endQuality: 1000, modifierAtStart: 9, modifierAtEnd: 1.1};
+  const slots = [{modifiers: [modifier]}, {modifiers: [{...modifier, propertyKey: "armor_temperaturemin", modifierAtStart: 0.9}]}];
+  const r = {id: "example", tiers: [{slots}]};
+  assert.equal(api.acquisition(r), "unknown");
+  assert.equal(api.renderMaterialQuality(r, slots[0], 0), "");
+  assert.deepEqual([...api.aggregateQualityEffects(r).keys()], ["armor_temperaturemin"]);
+  r.qualityStats = [{label: "blocked", value: 30, properties: [modifier.propertyKey]},
+    {label: "valid", value: 40, properties: ["armor_temperaturemin"]}];
+  assert.doesNotMatch(api.renderQualitySummaryContent(r), /blocked/);
+  assert.match(api.renderQualitySummaryContent(r), /valid/);
+  assert.equal(modifier.modifierAtStart, 9);
+  modifier.modifierAtStart = 0.9;
+  assert.equal(api.acquisition(r), "unknown");
+  assert.equal(api.aggregateQualityEffects(r).size, 2);
+  assert.match(api.renderQualitySummaryContent(r), /blocked/);
+  r.recipeIssue = true;
+  assert.equal(api.aggregateQualityEffects(r).size, 0);
+  assert.equal(api.renderMaterialQuality(r, slots[1], 1), "");
+});
 
 test("large quality values keep full precision unless a layout explicitly chooses compact text", () => {
   const api = app();
@@ -56,8 +128,12 @@ test("quality fitting keeps large values with their label and restores full text
       };
     },
   };
-  const summary = {querySelectorAll:()=>[card],append(){probes++;}};
+  let closed = true;
+  const summary = {closest:()=>closed ? {} : null, querySelectorAll:()=>[card],append(){probes++;}};
   const api = app({querySelector:s=>s==="#detailPanel"?{querySelector:()=>summary}:{},querySelectorAll:()=>[]});
+  api.fitQualitySummary();
+  assert.equal(probes, 0);
+  closed = false;
   api.fitQualitySummary();
   assert.deepEqual(numbers.map(n=>n.textContent),numbers.map(n=>n.dataset.short));
   assert.equal(card.style.minHeight,"");
@@ -296,13 +372,17 @@ test("mission dialog explains independent draws without hiding verified pools as
     body: { style: {}, insertAdjacentHTML: (_, value) => { html = value; } },
   });
   api.state.missions.set("mission", { title: "Same[蓝图]<script>", systems: ["Nyx"] });
-  api.state.data.missionRewards.missions.mission = { pools: [{ id: "first" }, { id: "second" }], items: [] };
+  api.state.rewardPools.set("zero-weight", new Map());
+  api.state.data.missionRewards.missions.mission = { pools: [
+    { id: "first" }, { id: "second" }, { id: "zero", chance: 0 }, { id: "zero-weight" },
+  ], items: [] };
   api.openMissionInfo("mission");
   assert.equal(shown, true);
   assert.match(html, /<h2 id="missionDialogTitle" tabindex="-1" autofocus>Same&lt;script&gt;<\/h2>/);
   assert.doesNotMatch(html, /<button[^>]*autofocus/);
   assert.doesNotMatch(html, /\[蓝图\]/);
   assert.match(html, /本任务含 2 个蓝图奖励池/);
+  assert.equal((html.match(/class="mission-pool"/g) || []).length, 2);
   assert.match(html, /各池独立按对应条件及触发概率发放 1 张蓝图/);
   assert.match(html, /已集齐的池不再发放/);
   assert.match(html, /并非一次全部获得/);

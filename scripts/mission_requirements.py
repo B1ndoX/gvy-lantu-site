@@ -145,8 +145,12 @@ def build_requirements(contract: dict, data: dict, locations: dict) -> dict:
     extra = []
     if contract.get("reputationLockout"):
         extra.append("reputationLockout")
-    if contract.get("requiredScenarios"):
+    scenarios = contract.get("requiredScenarios")
+    if scenarios:
         extra.append("requiredScenarios")
+        # Mixed or unknown conditions are not proof that the mission is disabled.
+        if isinstance(scenarios, list) and all(isinstance(s, dict) and s.get("enabled") is False for s in scenarios):
+            result["scenarioDisabled"] = True
     if prerequisite.get("subLocationVariants"):
         extra.append("subLocationVariants")
     known = {"location", "locality", "locationProperty", "tagSearchLocations", "crimeStat", "completedContractTags", "subLocationVariants"}
@@ -178,6 +182,9 @@ def validate_ranks(group: dict, *, additional: bool = False) -> None:
 def validate_requirements(value: dict, locations: dict) -> None:
     if not isinstance(value, dict):
         raise RuntimeError("invalid mission requirements")
+    if "scenarioDisabled" in value and (value["scenarioDisabled"] is not True
+                                        or "requiredScenarios" not in value.get("additionalRestrictions", [])):
+        raise RuntimeError("invalid mission scenario status")
     parent = value.get("parentId")
     if parent is not None and (not isinstance(parent, str) or not parent.strip()):
         raise RuntimeError("invalid mission parent ID")

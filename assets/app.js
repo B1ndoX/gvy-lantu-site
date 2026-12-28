@@ -14,7 +14,7 @@ const state = {
   material: "all",
   missionType: "all",
   query: "",
-  sourceOnly: false,
+  source: "all",
   favoritesOnly: false,
   favorites: new Set(),
   qualityValues: {},
@@ -34,7 +34,11 @@ const SOURCE_TASK_PREVIEW_LIMIT = 12;
 const SOURCE_TASK_MIN_HIDDEN = 4;
 const FAVORITES_STORAGE_KEY = "gvy-lantu-favorite-blueprints-v1";
 const PLAN_STORAGE_KEY = "gvy-lantu-craft-plan-v1";
-const FILTER_KEYS = ["category", "componentType", "size", "grade", "componentClass", "material", "missionType", "manufacturer"];
+const FILTER_KEYS = ["category", "componentType", "size", "grade", "componentClass", "material", "missionType", "manufacturer", "source"];
+const SOURCE_LABELS = {
+  mission: "任务奖励", default: "默认解锁", limited: "限时蓝图",
+  unavailable: "无法获取", unknown: "暂无途径",
+};
 const GRADED_COMPONENT_TYPES = new Set(["cooler", "powerplant", "shield", "quantumdrive", "radar"]);
 let searchInputTimer = 0;
 let mineralOpener = null;
@@ -71,7 +75,7 @@ const els = {
   manufacturerFilters: document.querySelector("#manufacturerFilters"),
   materialFilters: document.querySelector("#materialFilters"),
   missionTypeFilters: document.querySelector("#missionTypeFilters"),
-  sourceOnly: document.querySelector("#sourceOnly"),
+  sourceFilters: document.querySelector("#sourceFilters"),
   sourceToggle: document.querySelector("#sourceToggle"),
   sourceSort: document.querySelector("#sourceSort"),
   resultMetaLabel: document.querySelector("#resultMetaLabel"),
@@ -202,7 +206,7 @@ function toggleFavorite(recordId) {
 
 function setSlotQuality(record, slotIndex, value) {
   const slot = getFirstTier(record).slots?.[slotIndex];
-  if (!slot?.modifiers?.length) return;
+  if (!canAdjustQuality(record, slot)) return;
   const quality = Math.round(Math.max(qualitySlotMinimum(slot), Math.min(1000, Number.isFinite(value) ? value : qualitySlotBaseline(slot))));
   state.qualityValues[qualitySlotKey(record, slotIndex)] = quality;
   state.qualityConfirmed[qualitySlotKey(record, slotIndex)] = true;
@@ -249,6 +253,7 @@ function planTotals(plan, records) {
   for (const row of validPlan(plan)) {
     const record = records.find(item => item.id === row.recordId);
     if (!record) { warnings.push(`当前版本未收录：${row.recordId}`); continue; }
+    if (record.recipeIssue) warnings.push(`${recordName(record)}：配方数据异常，材料合计仅供参考`);
     const tier = getFirstTier(record);
     const time = tier.craftTimeSeconds;
     if (typeof time === "number" && Number.isFinite(time) && time >= 0) seconds += time * row.quantity;
@@ -486,7 +491,7 @@ function filterShareUrl(filters = state) {
   if (query.length > 1000) throw new Error("搜索词过长，无法生成筛选链接。");
   if (query) params.set("q", query);
   for (const key of FILTER_KEYS) if (!["all", "none"].includes(selection[key])) params.set(key, selection[key]);
-  if (mode === "craft" && selection.sourceOnly) params.set("source", "1");
+  if (selection.source === "mission") params.set("source", "1");
   if (["name", "sources"].includes(selection.sort)) params.set("sort", selection.sort);
   if (state.data.version) params.set("live", state.data.version);
   if (params.toString().length > 12000) throw new Error("筛选链接过长，无法生成分享链接。");
@@ -497,23 +502,23 @@ function filterShareUrl(filters = state) {
 }
 
 function parseSharedFilters(params) {
-  const keys = ["view", "v", "mode", "q", "source", "sort", "live", ...FILTER_KEYS];
+  const keys = ["view", "v", "mode", "q", "sort", "live", ...FILTER_KEYS];
   if (params.toString().length > 12000 || params.get("view") !== "filters" || params.get("v") !== "1"
     || !["craft", "dismantle"].includes(params.get("mode"))
     || keys.some(key => params.getAll(key).length > 1)
     || keys.some(key => (params.get(key) || "").length > (key === "q" ? 1000 : 300))
-    || (params.has("source") && !["0", "1"].includes(params.get("source")))
+    || (params.has("source") && !["0", "1", ...Object.keys(SOURCE_LABELS)].includes(params.get("source")))
     || (params.has("sort") && !["relevance", "name", "sources"].includes(params.get("sort")))) {
     return {error: "筛选链接格式无效或版本不支持，未应用该链接。"};
   }
   const selection = {mode: params.get("mode"), query: (params.get("q") || "").trim(),
-    sort: params.get("sort") || "relevance", sourceOnly: params.get("source") === "1", favoritesOnly: false};
+    sort: params.get("sort") || "relevance", favoritesOnly: false};
   for (const key of FILTER_KEYS) selection[key] = params.get(key) || (key === "componentType" || key === "componentClass" ? "none" : "all");
+  if (selection.source === "1") selection.source = "mission";
+  if (selection.source === "0") selection.source = "all";
   const records = selection.mode === "dismantle" ? state.records.filter(hasDismantleOutputs) : state.records;
   const normalized = normalizeFilterSelection(selection, records);
-  normalized.sourceOnly = normalized.mode === "craft" && normalized.sourceOnly;
-  const adjusted = FILTER_KEYS.some(key => params.has(key) && selection[key] !== normalized[key])
-    || (selection.mode === "dismantle" && selection.sourceOnly);
+  const adjusted = FILTER_KEYS.some(key => params.has(key) && selection[key] !== normalized[key]);
   const changedVersion = params.has("live") && params.get("live") !== state.data.version;
   return {selection: normalized, adjusted, changedVersion};
 }
@@ -565,7 +570,6 @@ function restoreSharedLocation() {
   closeDropdowns();
   Object.assign(state, result.selection, {selectedId: null});
   els.searchInput.value = state.query;
-  els.sourceOnly.checked = state.sourceOnly;
   updateModeUI();
   document.querySelectorAll(".sort").forEach(button => {
     button.classList.toggle("active", button.dataset.sort === state.sort);
@@ -860,7 +864,7 @@ function materialKind(item) {
 }
 
 function materialSlot(item) {
-  const label = preferZh(item.slotZh, item.slot);
+  const label = item.slot === "<= PLACEHOLDER =>" ? "材料槽位未命名" : preferZh(item.slotZh, item.slot);
   const count = item.slotData?.options?.length;
   return count > 1 ? label + " · " + count + " 选 1" : label;
 }
@@ -899,9 +903,29 @@ function modifierFactor(modifier, quality) {
   return startValue + (endValue - startValue) * progress;
 }
 
+function suspectModifier(modifier) {
+  // Full-range mitigation multipliers should not fall severalfold as quality rises.
+  return modifier.propertyKey === "armor_damagemitigation" && !modifier.additive
+    && modifier.startQuality === 0 && modifier.endQuality === 1000
+    && modifier.modifierAtEnd > 0 && modifier.modifierAtStart > Math.max(1, 2 * modifier.modifierAtEnd);
+}
+
+function canAdjustQuality(record, slot) {
+  return !record.recipeIssue && slot?.modifiers?.some(modifier => !suspectModifier(modifier));
+}
+
+function recipeWarning(record) {
+  if (record.recipeIssue) return "配方数据异常，材料仅供参考，已暂停品质模拟。";
+  if (getFirstTier(record).slots?.some(slot => slot.modifiers?.some(suspectModifier))) {
+    return "伤害减免系数异常，已暂停该项模拟。";
+  }
+  return "";
+}
+
 function modifierGroups(slot) {
   const groups = new Map();
   (slot?.modifiers || []).forEach((modifier) => {
+    if (suspectModifier(modifier)) return;
     const propertyKey = modifier.propertyKey || modifier.propertyName;
     if (!propertyKey) return;
     const key = `${propertyKey}:${modifier.additive ? "add" : "multiply"}`;
@@ -938,7 +962,7 @@ function renderQualityModifiers(slot, quality) {
 }
 
 function renderMaterialQuality(record, slot, slotIndex) {
-  if (!(slot?.modifiers || []).length) return "";
+  if (!canAdjustQuality(record, slot)) return "";
   const quality = qualitySlotValue(record, slot, slotIndex);
   const minimum = qualitySlotMinimum(slot);
   const confirmed = state.qualityConfirmed[qualitySlotKey(record, slotIndex)] === true;
@@ -955,6 +979,7 @@ function renderMaterialQuality(record, slot, slotIndex) {
 
 function aggregateQualityEffects(record) {
   const effects = new Map();
+  if (record.recipeIssue) return effects;
   getFirstTier(record).slots.forEach((slot, slotIndex) => {
     const quality = qualitySlotValue(record, slot, slotIndex);
     const baseline = qualitySlotBaseline(slot);
@@ -1015,7 +1040,7 @@ function renderCompactableQualityValue(value, digits, unit) {
 
 function fitQualitySummary() {
   const summary = els.detailPanel.querySelector("[data-quality-summary-content]");
-  if (!summary) return;
+  if (!summary || summary.closest(".recipe-preview:not([open])")) return;
   summary.querySelectorAll(".quality-result-item").forEach(card => {
     const numbers = [...card.querySelectorAll(".compact-number")];
     if (!numbers.length) return;
@@ -1054,9 +1079,9 @@ function qualityMetricValue(metric, effects) {
   return value;
 }
 
-function renderQualitySummaryContent(record) {
-  const effects = aggregateQualityEffects(record);
-  const metrics = record.qualityStats || [];
+function renderQualitySummaryContent(record, effects = aggregateQualityEffects(record)) {
+  const metrics = (record.qualityStats || []).filter(metric =>
+    (metric.properties || []).every(key => effects.has(key)));
   const coveredProperties = new Set(metrics.flatMap((metric) => metric.properties || []));
   const metricCards = metrics.map((metric) => {
     const baseValue = Number(metric.value);
@@ -1099,14 +1124,15 @@ function renderQualitySummaryContent(record) {
 }
 
 function renderQualitySummary(record) {
-  if (!aggregateQualityEffects(record).size) return "";
+  const effects = aggregateQualityEffects(record);
+  if (!effects.size) return "";
   return `
     <section class="detail-section quality-result-section" data-quality-summary>
       <div class="quality-result-heading">
         <h3>成品品质效果</h3>
         <span>Q500 标准</span>
       </div>
-      ${renderQualitySummaryContent(record)}
+      ${renderQualitySummaryContent(record, effects)}
     </section>
   `;
 }
@@ -1458,7 +1484,7 @@ function initMissionRewards() {
   for (const record of state.records) {
     for (const source of record.sources || []) {
       if (!state.rewardPools.has(source.poolId)) state.rewardPools.set(source.poolId, new Map());
-      state.rewardPools.get(source.poolId).set(record.id, record);
+      if (source.weight !== 0) state.rewardPools.get(source.poolId).set(record.id, record);
       for (const mission of source.missions || []) {
         if (mission.id) state.missions.set(mission.id, mission);
       }
@@ -1511,6 +1537,7 @@ function missionLabel(item) {
 }
 
 function missionChannel(req = {}) {
+  if (req.scenarioDisabled) return null;
   const {board, parentId, hideInMobiGlas} = req;
   if (board?.kind === "career") {
     return {tone: "board", label: "公会面板", terminal: missionLabel(board) || "公会合约"};
@@ -1527,6 +1554,7 @@ function renderMissionTags(mission, req = {}) {
   const tags = [];
   const add = (color, label) => tags.push(`<span class="mission-tag tag-${color}">${escapeHtml(label)}</span>`);
   if (mission.missionType) add("type", missionTypeLabel(mission));
+  if (req.scenarioDisabled) add("limited", "任务场景未开放");
   if (typeof req.illegal === "boolean") add(req.illegal ? "illegal" : "legal", req.illegal ? "非法任务" : "合法任务");
   const channel = missionChannel(req);
   if (channel) add(channel.tone, channel.label);
@@ -1646,7 +1674,7 @@ function renderMissionPrerequisites(req) {
   if (req.excludedContracts) add("完成后可能无法接取", req.excludedContracts.candidates,
     req.excludedContracts.candidates?.length ? "" : `${formatNumber(req.excludedContracts.tagCount)} 项记录`);
   if (req.linkedIntros?.length) add("派系入门（非必需）", req.linkedIntros);
-  const extraLabels = {reputationLockout: "其他派系声望限制", requiredScenarios: "活动状态限制", subLocationVariants: "子地点变体限制"};
+  const extraLabels = {reputationLockout: "其他派系声望限制", requiredScenarios: req.scenarioDisabled ? "所需场景未开放" : "活动状态限制", subLocationVariants: "子地点变体限制"};
   if (req.additionalRestrictions?.length) {
     const limits = req.additionalRestrictions.map(key => extraLabels[key] || "其他条件需在游戏内确认");
     entries.push(`<p>${escapeHtml([...new Set(limits)].join("、"))}</p>`);
@@ -1733,7 +1761,7 @@ function renderMissionPools(rewardPools) {
     const records = [...(state.rewardPools.get(pool.id)?.values() || [])]
       .sort((left, right) => recordName(left).localeCompare(recordName(right), "zh-CN"));
     const chance = formatChance(pool.chance);
-    const trigger = { complete: "完成任务", fail: "任务失败", abandon: "放弃任务" }[pool.trigger] || pool.trigger;
+    const trigger = { complete: "完成任务", accept: "接取任务", fail: "任务失败", abandon: "放弃任务" }[pool.trigger] || pool.trigger;
     const types = [...new Set(records.map((record) => record.category.id === "ship_component"
       ? recordComponentType(record) : record.category.label))];
     return `<section class="mission-pool">
@@ -1779,7 +1807,8 @@ function openMissionInfo(id, opener) {
   if (!mission || !rewards) return;
   if (document.querySelector(".mission-dialog")) return;
   const previousOverflow = document.body.style.overflow;
-  const req = rewards.requirements;
+  const req = rewards.requirements || {};
+  const pools = (rewards.pools || []).filter(pool => pool.chance !== 0 && state.rewardPools.get(pool.id)?.size !== 0);
   const faction = missionFaction(mission);
   const guild = missionChannel(req)?.terminal;
   const issuer = !guild && missionLabel(req?.issuer);
@@ -1804,10 +1833,11 @@ function openMissionInfo(id, opener) {
         <label class="share-link-label" data-mission-link hidden>请手动复制任务链接<input class="share-link-input" readonly aria-label="任务链接"></label>
         ${renderMissionRequirements(req)}
         <section class="mission-reward-section">
-          <h3>蓝图奖励</h3>
-          <p class="mission-reward-note">${rewards.pools.length === 1 ? "触发后从池中获得 1 张蓝图，集齐后不再发放。" : `本任务含 ${formatNumber(rewards.pools.length)} 个蓝图奖励池。各池独立按对应条件及触发概率发放 1 张蓝图，已集齐的池不再发放。以下为候选蓝图，并非一次全部获得。`}</p>
-          ${renderMissionPools(rewards.pools || [])}
-          <p class="mission-reward-meta">池触发概率不等于单张蓝图的掉率。获得的蓝图可能重复，集齐所需次数不确定。</p>
+          <h3>蓝图奖励${req.scenarioDisabled ? " · 配置参考" : ""}</h3>
+          ${pools.length ? `<p class="mission-reward-note">${pools.length === 1 ? "触发后从池中获得 1 张蓝图，集齐后不再发放。" : `本任务含 ${formatNumber(pools.length)} 个蓝图奖励池。各池独立按对应条件及触发概率发放 1 张蓝图，已集齐的池不再发放。以下为候选蓝图，并非一次全部获得。`}</p>
+          ${renderMissionPools(pools)}
+          <p class="mission-reward-meta">池触发概率不等于单张蓝图的掉率。获得的蓝图可能重复，集齐所需次数不确定。</p>`
+          : '<p class="mission-reward-note">暂无可发放的蓝图</p>'}
         </section>
         ${rewards.items?.length ? `<section class="mission-reward-section"><h3>物品奖励</h3><p class="mission-reward-note">以下为实物，与蓝图奖励分开计算。</p>${renderMissionItems(rewards.items)}</section>` : '<p class="mission-reward-meta no-items">暂无已记录的物品奖励</p>'}
       </div>
@@ -1953,9 +1983,25 @@ function renderRecordSummary(record, manufacturer = false) {
   return `<small${record.category.id === "ship_weapon" ? ' class="weapon-summary"' : ""} title="${escapeHtml(description)}">${escapeHtml(full)}</small>`;
 }
 
+function scenarioDisabled(mission) {
+  return state.data?.missionRewards?.missions?.[mission.id]?.requirements?.scenarioDisabled === true;
+}
+
+function currentMissions(record) {
+  return recordMissions(record).filter(m => !scenarioDisabled(m));
+}
+
+function parentMission(mission) {
+  return state.data?.missionRewards?.missions?.[mission.id]?.requirements?.parentId;
+}
+
+function routeCount(missions) {
+  return new Set(missions.map(m => parentMission(m) || m.id || m)).size;
+}
+
 function recordMissionTypes(record) {
-  const primary = recordMissions(record).filter(m => Object.hasOwn(m, "missionType"));
-  if (primary.length || state.data?.sourcePolicy?.schemaVersion === 1) {
+  const primary = currentMissions(record).filter(m => Object.hasOwn(m, "missionType"));
+  if (primary.length || record.sources?.length || state.data?.sourcePolicy?.schemaVersion === 1) {
     return [...new Set(primary.map(m => m.missionType).filter(Boolean))].map(name => ({name, label: missionTypeOrder.find(([id]) => id === name)?.[1] || name}));
   }
   const meta = recordFlowcld(record);
@@ -1967,11 +2013,23 @@ function recordMissionTypes(record) {
   }));
 }
 
+function acquisition(record) {
+  if (record._filterValues?.source) return record._filterValues.source[0];
+  const sources = record.sources || [];
+  const missions = recordMissions(record);
+  if (missions.some(m => !scenarioDisabled(m))) return "mission";
+  if (record.isDefault === true) return "default";
+  if (sources.some(source => source.event)) return "limited";
+  return sources.length && sources.every(s => s.unreleased || (s.missions?.length && s.missions.every(scenarioDisabled)))
+    ? "unavailable" : "unknown";
+}
+
 function recordSearchText(record) {
   const materials = getAllMaterials(record).flatMap((item) => [item.name, item.nameZh, materialZhName(item), materialName(item)]);
   const dismantleOutputs = getDismantleOutputs(record).flatMap((item) => [item.name, item.nameZh, materialZhName(item), materialName(item)]);
   const missionTypes = recordMissionTypes(record).flatMap((type) => [type.name, type.label]);
   const sourceFields = (record.sources || []).flatMap((source) => [
+    source.event?.name,
     source.poolName,
     source.poolNameZh,
     source.poolSource,
@@ -1990,6 +2048,7 @@ function recordSearchText(record) {
   ]);
   const fields = [
     record.name,
+    SOURCE_LABELS[acquisition(record)],
     recordName(record),
     ...(record.zh?.nameAliases || []),
     record.category.id,
@@ -2022,6 +2081,7 @@ function recordSearchText(record) {
 function prepareRecord(record) {
   return {
     ...record,
+    _missionCount: routeCount(currentMissions(record)),
     _searchText: recordSearchText(record),
     _filterValues: Object.fromEntries([
       ...FILTER_KEYS.map((key) => [key, recordFilterValues(record, key, "craft")]),
@@ -2041,7 +2101,7 @@ function relevanceScore(record) {
   if (record.category.id === "ship_weapon") score += 14;
   if (record.category.id === "personal_weapon") score += 12;
   if (record.category.id === "weapon_attachment") score += 10;
-  score += Math.min(state.mode === "dismantle" ? getDismantleOutputs(record).length : (record.sourceCount || 0), 10);
+  score += Math.min(state.mode === "dismantle" ? getDismantleOutputs(record).length : (record._missionCount || 0), 10);
   if (recordName(record).toLowerCase().includes(state.query.toLowerCase())) score += 20;
   return score;
 }
@@ -2165,6 +2225,7 @@ function recordFilterValues(record, key, mode = state.mode) {
   if (key === "manufacturer") values = [record.manufacturer];
   if (key === "material") values = (mode === "dismantle" ? getDismantleOutputs(record) : getAllMaterials(record)).map((item) => item.name);
   if (key === "missionType") values = recordMissionTypes(record).map((type) => type.name);
+  if (key === "source") values = [acquisition(record)];
   return [...new Set(values.filter((value) => value !== null && value !== undefined && value !== "").map(String))];
 }
 
@@ -2179,6 +2240,7 @@ function filterDomain(records, key, mode) {
 
 function normalizeFilterSelection(filters, records) {
   const next = { ...filters };
+  if (next.mode !== "craft" || !Object.hasOwn(SOURCE_LABELS, next.source)) next.source = "all";
   if (!filterDomain(records, "category", next.mode).has(next.category)) next.category = "all";
   const components = records.filter((record) => record.category.id === "ship_component");
   if (next.category !== "ship_component" || !components.length) next.componentType = "none";
@@ -2197,16 +2259,16 @@ function recordMatchesFilters(record, filters, except = "") {
   for (const key of FILTER_KEYS) {
     const value = filters[key];
     if (key === except || value === "all" || value === "none") continue;
-    if (key === "missionType" && filters.mode === "dismantle") continue;
+    if ((key === "missionType" || key === "source") && filters.mode === "dismantle") continue;
     if (!recordFilterValues(record, key, filters.mode).includes(value)) return false;
   }
-  if (filters.mode === "craft" && filters.sourceOnly && !(record.sourceCount > 0)) return false;
   if (filters.favoritesOnly && !filters.favorites.has(record.id)) return false;
   const query = normalizeSearchText(filters.query);
   return !query || (record._searchText || recordSearchText(record)).includes(query);
 }
 
 function filterCandidates(records, key, filters) {
+  if (key === "source") return filters.mode === "craft" ? Object.entries(SOURCE_LABELS) : [];
   const scope = key === "category" ? records : key === "componentType"
     ? records.filter((record) => record.category.id === filters.category) : filterScope(records, filters);
   if (key === "componentType" && filters.category !== "ship_component") return [];
@@ -2287,8 +2349,7 @@ function setMode(mode) {
   state.manufacturer = "all";
   state.material = "all";
   state.missionType = "all";
-  state.sourceOnly = false;
-  els.sourceOnly.checked = false;
+  state.source = "all";
   updateModeUI();
   applyFilters();
 }
@@ -2302,8 +2363,7 @@ function resetFilters() {
   state.manufacturer = "all";
   state.material = "all";
   state.missionType = "all";
-  state.sourceOnly = false;
-  els.sourceOnly.checked = false;
+  state.source = "all";
   setSelectValue(els.categoryFilters, state.category);
   setSelectValue(els.componentTypeFilters, state.componentType);
   setSelectValue(els.sizeFilters, state.size);
@@ -2312,6 +2372,7 @@ function resetFilters() {
   setSelectValue(els.manufacturerFilters, state.manufacturer);
   setSelectValue(els.materialFilters, state.material);
   setSelectValue(els.missionTypeFilters, state.missionType);
+  setSelectValue(els.sourceFilters, state.source);
   applyFilters();
 }
 
@@ -2413,14 +2474,10 @@ function bindEvents() {
   bindFilterSelect(els.manufacturerFilters, "manufacturer");
   bindFilterSelect(els.materialFilters, "material");
   bindFilterSelect(els.missionTypeFilters, "missionType");
+  bindFilterSelect(els.sourceFilters, "source");
 
   els.modeTabs.forEach((button) => {
     button.addEventListener("click", () => setMode(button.dataset.mode));
-  });
-
-  els.sourceOnly.addEventListener("change", (event) => {
-    state.sourceOnly = event.target.checked;
-    applyFilters();
   });
 
   els.favoritesToggle.addEventListener("click", () => {
@@ -2517,6 +2574,7 @@ function bindEvents() {
     if (mineralSignalContains(event.target)) clearTimeout(mineralSignalCloseTimer);
   });
   els.detailPanel.addEventListener("toggle", event => {
+    if (event.target.matches(".recipe-preview") && event.target.open) fitQualitySummary();
     if (!event.target.open && mineralSignal && event.target.contains(mineralSignal.button)) closeLocationSignals();
     else if (mineralSignal?.pinned && event.target.closest(".mineral-overlay")) updateLocationSignalPosition();
     if (event.target.matches(".source-more") && event.target.open) {
@@ -2526,7 +2584,12 @@ function bindEvents() {
   document.addEventListener("scroll", event => {
     if (mineralSignal && !mineralSignal.panel.contains(event.target)) updateLocationSignalPosition();
   }, true);
+  let resultsWidth = window.innerWidth;
   window.addEventListener("resize", () => {
+    if (resultsWidth !== window.innerWidth) {
+      resultsWidth = window.innerWidth;
+      revealSelectedResult();
+    }
     updateLocationSignalPosition();
     document.querySelectorAll(".filter-select.open").forEach(select => positionFilterMenu(select));
     fitQualitySummary();
@@ -2650,8 +2713,8 @@ function applyFilters() {
   state.filtered.sort((a, b) => {
     if (state.sort === "name") return recordName(a).localeCompare(recordName(b), "zh-CN");
     if (state.sort === "sources") {
-      const aCount = state.mode === "dismantle" ? getDismantleOutputs(a).length : (a.sourceCount || 0);
-      const bCount = state.mode === "dismantle" ? getDismantleOutputs(b).length : (b.sourceCount || 0);
+      const aCount = state.mode === "dismantle" ? getDismantleOutputs(a).length : a._missionCount;
+      const bCount = state.mode === "dismantle" ? getDismantleOutputs(b).length : b._missionCount;
       return bCount - aCount || recordName(a).localeCompare(recordName(b), "zh-CN");
     }
     return relevanceScore(b) - relevanceScore(a) || recordName(a).localeCompare(recordName(b), "zh-CN");
@@ -2676,9 +2739,9 @@ function applyFilters() {
 
 function activeFilterCount() {
   const values = [state.category, state.size, state.grade, state.manufacturer, state.material];
-  if (state.mode === "craft") values.push(state.missionType);
+  if (state.mode === "craft") values.push(state.missionType, state.source);
   if (state.category === "ship_component") values.push(state.componentType, state.componentClass);
-  return values.filter((value) => value !== "all" && value !== "none").length + (state.mode === "craft" && state.sourceOnly ? 1 : 0) + (state.favoritesOnly ? 1 : 0);
+  return values.filter((value) => value !== "all" && value !== "none").length + (state.favoritesOnly ? 1 : 0);
 }
 
 function renderCounts() {
@@ -2710,9 +2773,10 @@ function renderResults() {
   const cards = visibleRecords
     .map((record) => {
       const outputCount = getDismantleOutputs(record).length;
+      const source = state.mode === "dismantle" ? "dismantle" : acquisition(record);
       const sourceLabel = state.mode === "dismantle"
         ? `${formatNumber(outputCount)} 种回收物`
-        : record.sourceCount > 0 ? "任务奖励" : "无任务来源";
+        : SOURCE_LABELS[source];
       return `
         <button class="result-card ${escapeHtml(record.category.id)}${record.id === state.selectedId ? " active" : ""}" type="button" data-id="${escapeHtml(record.id)}" aria-current="${record.id === state.selectedId ? "true" : "false"}">
           <span class="row-dot"></span>
@@ -2720,7 +2784,7 @@ function renderResults() {
             <strong>${escapeHtml(recordName(record))}</strong>
             <small title="${escapeHtml(recordSummary(record, true))}">（${escapeHtml(recordCompactSpecification(record))}）</small>
           </span>
-          <span class="source-badge ${state.mode === "craft" && !(record.sourceCount > 0) ? "muted" : ""}">${sourceLabel}</span>
+          <span class="source-badge" data-source="${source}">${sourceLabel}</span>
         </button>
       `;
     })
@@ -2831,12 +2895,17 @@ function renderDetail() {
 
   const materials = getAllMaterials(record);
   const specs = manufacturingSpecifications(record);
+  const source = acquisition(record);
+  const preview = source === "unavailable" || source === "unknown";
+  const sourceDetails = renderSources(record);
+  const warning = recipeWarning(record);
+  const qualitySummary = renderQualitySummary(record);
 
   els.detailPanel.innerHTML = `
     <div class="detail-scroll">
       <div class="detail-head">
         ${returnToResults}
-        <span class="detail-head-labels">蓝图详情 · ${record.sourceCount > 0 ? "任务奖励" : "暂无任务来源"}</span>
+        <span class="detail-head-labels">蓝图详情 · <span data-source="${source}">${source === "unknown" ? "暂无获取途径" : SOURCE_LABELS[source]}</span></span>
         <span class="detail-head-actions" role="group" aria-label="蓝图操作">
           <button type="button" class="favorite-detail-button" data-add-plan="${escapeHtml(record.id)}">加入制作清单</button>
           <button type="button" class="favorite-detail-button${isFavorite(record) ? " active" : ""}" data-toggle-favorite="${escapeHtml(record.id)}" aria-pressed="${isFavorite(record)}">${isFavorite(record) ? "已收藏" : "收藏蓝图"}</button>
@@ -2852,7 +2921,9 @@ function renderDetail() {
       </section>
 
       ${renderBaseStats(record)}
-      ${renderQualitySummary(record)}
+      ${warning ? `<p class="recipe-warning">${escapeHtml(warning)}</p>` : ""}
+      ${preview ? `<details class="detail-section recipe-preview"><summary>配方参考</summary>` : ""}
+      ${qualitySummary}
 
       <section class="detail-section">
         <h3>制作材料</h3>
@@ -2864,16 +2935,16 @@ function renderDetail() {
                     (item) => {
                       const locationInfo = mineralLocationInfo(item.name);
                       const locationLabel = locationInfo?.hasReliableLocations ? "矿点" : "暂无矿点";
-                      const hasQuality = item.optionIndex === 0 && Boolean(item.slotData?.modifiers?.length);
+                      const quality = item.optionIndex === 0 ? renderMaterialQuality(record, item.slotData, item.slotIndex) : "";
                       return `
-                    <div class="material-item${hasQuality ? " has-quality" : ""}">
+                    <div class="material-item${quality ? " has-quality" : ""}">
                       <button class="material-summary material-item-button" type="button" data-mineral="${escapeHtml(item.name)}">
                         <span>
                           <strong>${escapeHtml(materialName(item))}</strong>
                           <small>${escapeHtml(materialSlot(item))} · ${escapeHtml(materialKind(item))}${["resource", "item"].includes(item.kind) ? ` · <span class="material-unit">${item.kind === "resource" ? "SCU" : "件"}</span>` : ""}${item.minQuality > 1 ? ` · <span class="material-min-quality">最低品质 ${formatNumber(item.minQuality)}</span>` : ""}</small>
                         </span>
                       </button>
-                      ${hasQuality ? renderMaterialQuality(record, item.slotData, item.slotIndex) : ""}
+                      ${quality}
                       <span class="material-side">
                         <button class="material-location-badge" type="button" data-mineral="${escapeHtml(item.name)}">${locationLabel}</button>
                         <strong>x${formatNumber(item.quantity)}</strong>
@@ -2888,10 +2959,11 @@ function renderDetail() {
         </div>
       </section>
 
-      <section class="detail-section">
-        <h3>获取方法</h3>
-        <div class="source-list">${renderSources(record)}</div>
-      </section>
+      ${preview ? "</details>" : ""}
+      ${sourceDetails ? `<section class="detail-section">
+        <h3>${source === "unavailable" ? "未开放任务" : "获取方法"}</h3>
+        <div class="source-list">${sourceDetails}</div>
+      </section>` : ""}
     </div>
   `;
   fitQualitySummary();
@@ -2901,6 +2973,7 @@ function recordMissions(record) {
   const missions = new Map();
   for (const source of record.sources || []) {
     for (const mission of source.missions || []) {
+      if (mission.chance === 0 || source.weight === 0) continue;
       const key = mission.id || JSON.stringify([mission.debugName, mission.title, mission.faction, mission.rewardUEC, mission.systems]);
       if (!missions.has(key)) missions.set(key, mission);
     }
@@ -2940,26 +3013,35 @@ function toggleSourceVariants(button, expanded = button.getAttribute("aria-expan
 }
 
 function renderSources(record) {
-  const missions = recordMissions(record);
-  if (!missions.length) {
-    return `
-      <div class="source-item">
-        <strong>暂无任务来源</strong>
-        <small>无</small>
-      </div>
-    `;
+  const all = recordMissions(record);
+  const active = all.filter(m => !scenarioDisabled(m));
+  const closed = all.filter(scenarioDisabled);
+  const children = active.filter(parentMission);
+  const missions = [...active.filter(m => !parentMission(m)), ...children, ...closed];
+  const notices = [];
+  if (record.isDefault === true) notices.push('<div class="source-item"><strong>默认解锁，无需领取任务。</strong></div>');
+  const events = (record.sources || []).map(source => source.event).filter(Boolean);
+  for (const event of events) {
+    notices.push(`<div class="source-item event-reward">
+      <strong>${escapeHtml(event.name)}<small>往期限时活动</small></strong>
+      <span>活动进度 <b>${formatNumber(event.percent)}%</b> · 累计 <b>${formatNumber(event.points)}</b> 积分</span>
+    </div>`);
   }
-
+  const extra = [...new Set(notices)].join("");
+  if (!missions.length) return extra;
   const renderMission = (mission) => {
     const reward = mission.rewardUEC != null ? ` · ${formatNumber(mission.rewardUEC)} aUEC` : "";
     const faction = missionFaction(mission) ? ` · ${escapeHtml(missionFaction(mission))}` : "";
     const type = missionTypeLabel(mission);
     const detail = mission.id && state.data.missionRewards?.missions?.[mission.id];
     const channel = detail?.requirements && missionChannel(detail.requirements);
-    const cue = channel?.tone === "board" ? ` <span class="source-channel tag-board">· ${channel.label}</span>` : "";
+    const hint = scenarioDisabled(mission) ? (acquisition(record) === "unavailable" ? "" : "未开放") : channel?.tone === "board" ? channel.label : "";
+    const cue = hint ? ` <span class="source-channel tag-board">· ${hint}</span>`
+      : parentMission(mission) ? " · 子任务" : "";
     const systems = missionSystemLabels(mission);
     const systemText = systems ? `<b>${escapeHtml(systems)}</b> · ` : "";
-    const content = `<strong>${renderMissionText(missionTitle(mission))}</strong> <small>· ${systemText}<span class="source-mission-type">${escapeHtml(type)}</span>${faction}${reward}${cue}</small>`;
+    const trigger = mission.trigger === "accept" ? " · 接取时触发" : "";
+    const content = `<strong>${renderMissionText(missionTitle(mission))}</strong> <small>· ${systemText}<span class="source-mission-type">${escapeHtml(type)}</span>${faction}${reward}${cue}${trigger}</small>`;
     return detail ? `<button type="button" class="source-mission-button" data-mission-id="${escapeHtml(mission.id)}" aria-haspopup="dialog" title="查看任务奖励">${content}<span aria-hidden="true">›</span></button>` : `<div class="source-mission-button">${content}</div>`;
   };
   const rows = groupSourceMissions(missions).map((group, index) => {
@@ -2972,10 +3054,15 @@ function renderSources(record) {
   });
   const previewCount = rows.length - SOURCE_TASK_PREVIEW_LIMIT < SOURCE_TASK_MIN_HIDDEN
     ? rows.length : SOURCE_TASK_PREVIEW_LIMIT;
+  const counts = [
+    active.length > children.length && `任务 ${formatNumber(active.length - children.length)}`,
+    children.length && `子任务 ${formatNumber(children.length)}`,
+  ].filter(Boolean);
   return `
+    ${extra}
     <div class="source-item">
-      <strong>任务来源</strong>
-      <span class="source-line"><span>任务 ${formatNumber(missions.length)}</span></span>
+      ${active.length ? `<strong>任务来源</strong>
+        <span class="source-line">${counts.map(label => `<span>${label}</span>`).join("")}</span>` : ""}
       <ul class="source-missions">${rows.slice(0, previewCount).join("")}</ul>
       ${rows.length > previewCount ? `<details class="source-more">
         <summary><span class="source-expand-label">展开全部 ${formatNumber(missions.length)} 条任务</span><span class="source-collapse-label">收起更多任务</span></summary>

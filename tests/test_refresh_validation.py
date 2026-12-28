@@ -19,10 +19,10 @@ import refresh_blueprint_data as rb
 
 
 class RefreshValidationTests(unittest.TestCase):
-    def test_refresh_uses_validators_only_for_unchanged_live_and_localization(self):
+    def test_refresh_uses_content_fingerprints_only_for_unchanged_live_and_localization(self):
         index = self.valid_index()
-        etags = {"tasks.json": '"old"'}
-        index["sourcePolicy"] = {"schemaVersion": 1, "etags": etags}
+        fingerprints = {"tasks.json": "a" * 64}
+        index["sourcePolicy"] = {"schemaVersion": 1, "acquisitionVersion": rb.ACQUISITION_SCHEMA, "fingerprints": fingerprints}
         same = {"version": index["version"], "file": "tasks.json"}
         new = {"version": "5.1.0-live.42", "file": "next.json"}
         with (patch.object(rb, "load_json", return_value=index),
@@ -33,7 +33,7 @@ class RefreshValidationTests(unittest.TestCase):
               patch.object(rb, "backup_current_data") as backup,
               patch.object(rb, "replace_if_exists") as replace):
             for selected, changed, force, expected in [
-                (same, False, False, etags), (new, False, False, None),
+                (same, False, False, fingerprints), (new, False, False, None),
                 (same, True, False, None), (same, False, True, None),
             ]:
                 manifest.return_value = [selected]
@@ -41,12 +41,15 @@ class RefreshValidationTests(unittest.TestCase):
                 build.side_effect = TimeoutError
                 with self.assertRaises(TimeoutError):
                     rb.refresh(force)
-                build.assert_called_with(selected, etags=expected)
+                build.assert_called_with(selected, fingerprints=expected)
             manifest.return_value = [same]
             build.side_effect = None
             build.return_value = None
             self.assertFalse(rb.refresh(False))
-            build.assert_called_with(same, etags=etags)
+            build.assert_called_with(same, fingerprints=fingerprints)
+            del index["sourcePolicy"]["acquisitionVersion"]
+            self.assertFalse(rb.refresh(False))
+            build.assert_called_with(same, fingerprints=None)
             backup.assert_not_called()
             replace.assert_not_called()
 
@@ -122,6 +125,30 @@ class RefreshValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "bad hash"):
                 localization_for_refresh(pending, live)
 
+    def test_same_live_network_outage_requires_the_exact_verified_localization(self):
+        live = "5.0.0-live.42"
+        meta = {"adapterVersion": ADAPTER_VERSION, "sourceSha256": "a" * 64,
+                "sourcePolicy": rb.SOURCE_POLICY, "sourceVersionLabel": "5.0"}
+        current = {"version": live, "localization": {"nasOfficial": meta}}
+        snapshot = {"metadata": dict(meta)}
+        with (patch.object(rb, "refresh_snapshot", side_effect=TimeoutError),
+              patch.object(rb, "load_snapshot", return_value=snapshot),
+              patch.object(rb, "validate_snapshot") as validate):
+            self.assertEqual(localization_for_refresh(current, live), (snapshot, False))
+            validate.assert_called_once_with(snapshot, live)
+            for field in meta:
+                snapshot["metadata"] = {**meta, field: "wrong"}
+                with self.assertRaisesRegex(RuntimeError, "does not match published"):
+                    localization_for_refresh(current, live)
+            snapshot["metadata"] = dict(meta)
+            validate.side_effect = RuntimeError("invalid entries")
+            with self.assertRaisesRegex(RuntimeError, "invalid entries"):
+                localization_for_refresh(current, live)
+            self.assertEqual(localization_for_refresh(current, "5.1.0-live.1"), (None, False))
+        with patch.object(rb, "refresh_snapshot", side_effect=RuntimeError("bad hash")):
+            with self.assertRaisesRegex(RuntimeError, "bad hash"):
+                localization_for_refresh(current, live)
+
     def test_location_guard_counts_places_and_contract_reach_separately(self):
         place = {"name": "Station", "system": "Pyro", "type": "Station"}
         old = {"missionRewards": {"locations": {"a:property:0": place, "b:property:0": place}}}
@@ -179,6 +206,7 @@ class RefreshValidationTests(unittest.TestCase):
         new = self.valid_index()
         old["sourcePolicy"] = {"schemaVersion": 1}
         new["sourcePolicy"] = {"schemaVersion": 1, "etags": {"merged.json": '"new"'}}
+        new["sourcePolicy"]["fingerprints"] = {"merged.json": "b" * 64}
         new["dataUpdatedAt"] = "2026-12-14T00:00:00Z"
         self.assertTrue(same_blueprint_content(new, old))
         new["records"][0]["tiers"][0]["slots"][0]["options"][0]["quantity"] = 2
