@@ -21,7 +21,7 @@ NAS_PATH = "/volume1/docker/starcitizen-shared-input/localization/data/localizat
 SOURCE_REPO = "B1ndoX/gvy-lantu-site"
 SOURCE_BRANCH = "nas-localization"
 MAX_SOURCE_BYTES = 20 * 1024 * 1024
-ADAPTER_VERSION = 10
+ADAPTER_VERSION = 11
 SOURCE_POLICY = "nas-chinese-only-v1"
 MISSION_TOKEN = re.compile(r"~mission\(([^()\r\n]+)\)", re.IGNORECASE)
 MISSION_PLACEHOLDERS = {"LOCATION": "地点", "TARGET": "目标", "SHIP": "飞船", "OBJECTS": "目标物体", "CLAIM": "编号"}
@@ -214,6 +214,10 @@ def domain(key: str) -> str:
         return "slot"
     if key.startswith("statname_gpp_"):
         return "property"
+    if (re.fullmatch(r"nyx_socialstation_\d+|collector_station_\d+_name|executivehangar_p\d+_l\d+", key)
+            or re.fullmatch(r"(?:asteroidcluster_\d+base_pyro_encounter|ab_mine_pyro)_region[a-z_]+_\d+", key)
+            or key in ("miningasteroidbase_001", "asteroidcluster_001", "maps_amenities_clinic")):
+        return "mission-location"
     if key.startswith("rr_") or re.match(r"^(stanton|pyro|nyx)(\d|$|_?star$)", key) or key == "delamar":
         return "location"
     return "other"
@@ -731,6 +735,28 @@ class OfficialNames:
         if description:
             requirements["descriptionZh"] = description
 
+    def mission_place(self, place: dict) -> tuple[str, str] | None:
+        """Resolve only verified location labels; keep dynamic station and cluster IDs."""
+        name = place.get("name") or ""
+        match = self.resolve(name, "mission-location")
+        if match and re.search(r"[\u3400-\u9fff]", match[0]):
+            return (f"{match[0]} ({name})", match[1]) if name.startswith(("RAB-", "RMB-", "PYAM-")) else match
+        if place.get("type") == "LandingZone" and name == "Levski" and place.get("system") in ("Nyx", "", None):
+            return self.resolve(name, "other", "text_level_info_subtitle_levski")
+        if name.endswith(" System") and self.resolve(name.removesuffix(" System"), "location"):
+            return self.resolve(name, "mission-label", name.replace(" ", ""))
+        if name == "Asteroid Mining Base":
+            return self.resolve(name, "mission-location", "miningasteroidbase_001")
+        if cluster := re.fullmatch(r"Cluster ([A-Z]{3}-\d+)", name):
+            label = self.resolve("Cluster", "mission-location", "asteroidcluster_001")
+            if label:
+                return f"{label[0]} {cluster[1]}", label[1]
+        if clinic := re.fullmatch(r"(PYAM-FARSTAT-\d+-\d+) Clinic", name):
+            label = self.resolve("Clinic", "mission-location", "maps_amenities_clinic")
+            if label:
+                return f"{clinic[1]} {label[0]}", label[1]
+        return None
+
     def apply_index(self, index: dict) -> dict:
         changes = []
         unresolved = set()
@@ -738,6 +764,10 @@ class OfficialNames:
 
         def assign(target, field, raw, group, key=""):
             match = self.resolve(raw, group, key)
+            if not match and group == "location" and field == "nameZh" and "type" in target:
+                match = self.mission_place(target)
+                if match and not re.search(r"[\u3400-\u9fff]", match[0]):
+                    match = None
             if not match or loses_chinese(target.get(field), match[0]):
                 if raw:
                     unresolved.add((group, raw))
@@ -833,10 +863,14 @@ class OfficialNames:
         reward_data = index.get("missionRewards") or {}
         for system in reward_data.get("systems") or []:
             assign(system, "nameZh", system.get("name", ""), "location")
-        for location in (reward_data.get("locations") or {}).values():
+        places = list((reward_data.get("locations") or {}).values())
+        for location in places:
             raw = location.get("name", "")
             assign(location, "nameZh", raw, "location", raw.lstrip("@") if raw.startswith("@") else "")
             assign(location, "systemZh", location.get("system", ""), "location")
+        # Synthetic references may repeat the same named place without its translation.
+        inherit_labels([p for p in places if not p.get("nameZh") and p.get("system")],
+                       places, ("name", "system", "type"))
         for mid, mission in reward_data.get("missions", {}).items():
             requirements = mission.get("requirements") or {}
             self.apply_mission_access(requirements, contract_tokens.get(mid, {}))

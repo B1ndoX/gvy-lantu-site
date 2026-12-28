@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from scmdb_versions import is_live_version, select_latest_live_version, version_sort_key
-from build_data import fetch_json, finite, reward_items, validate_dismantle, validate_mission_rewards, validate_modifier
+from build_data import BASE_URL, build_live_index, fetch_json, finite, reward_items, validate_dismantle, validate_mission_rewards, validate_modifier
 from scmdb_item_stats import validate_item_stats
 from official_localization import SNAPSHOT, SOURCE_POLICY, LocalizationPending, refresh_snapshot, series, validate_name_continuity
 
@@ -27,7 +27,6 @@ from official_localization import SNAPSHOT, SOURCE_POLICY, LocalizationPending, 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 BACKUP_DIR = ROOT / ".data-backups"
-SCMDB_VERSIONS_URL = "https://scmdb.net/data/versions.json"
 OFFICIAL_LOCALIZATION_ASSETS = DATA_DIR / "official-localization"
 OFFICIAL_LOCALIZATION_SOURCE = "data/official-localization/localization/starcitizen"
 BACKUP_RETENTION_DAYS = 14
@@ -57,13 +56,6 @@ def load_json(path: Path, default: Any) -> Any:
 
 def write_json_compact(path: Path, payload: Any) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True), encoding="utf-8")
-
-
-def fetch_latest_live_scmdb_version(attempts: int = 3) -> str:
-    versions = fetch_json(SCMDB_VERSIONS_URL, attempts)
-    if not versions:
-        raise RuntimeError("SCMDB versions.json returned no versions")
-    return select_latest_live_version(versions)["version"]
 
 
 def run(args: list[str], *, allow_failure: bool = False) -> bool:
@@ -255,6 +247,8 @@ def mission_coverage(index: dict[str, Any]) -> dict[str, int]:
             "conditions": sum(any(key in (detail.get("requirements") or {}) for key in ("canBeShared", "minStanding", "crimeStat")) for detail in rewards.values()),
             "locations": len(places),
             "mobiGlas visibility": sum("hideInMobiGlas" in (detail.get("requirements") or {}) for detail in rewards.values()),
+            "parent checks": sum("parentId" in (detail.get("requirements") or {}) for detail in rewards.values()),
+            "board checks": sum("board" in (detail.get("requirements") or {}) for detail in rewards.values()),
             "board types": sum(bool(((detail.get("requirements") or {}).get("board") or {}).get("kind")) for detail in rewards.values()),
             **{field: sum(bool((detail.get("requirements") or {}).get(field)) for detail in rewards.values())
                for field in ("acceptLocations", "missionLocations", "regions", "board", "additionalStandings")},
@@ -429,7 +423,14 @@ def validate_index(path: Path, expected_version: str, previous: dict[str, Any] |
 
 
 def same_blueprint_content(candidate: dict, current: dict) -> bool:
-    return bool(current.get("dataUpdatedAt")) and {**candidate, "dataUpdatedAt": current["dataUpdatedAt"]} == current
+    def business_data(index):
+        content = index.copy()
+        content.pop("dataUpdatedAt", None)
+        if "sourcePolicy" in content:
+            content["sourcePolicy"] = {k: v for k, v in content["sourcePolicy"].items() if k != "etags"}
+        return content
+
+    return bool(current.get("dataUpdatedAt")) and business_data(candidate) == business_data(current)
 
 
 def localization_for_refresh(current: dict, latest_version: str) -> tuple[dict | None, bool]:
@@ -465,7 +466,8 @@ def report_products(index: dict, previous: dict) -> None:
 def refresh(force: bool) -> bool:
     current = load_json(DATA_DIR / "blueprint-index.json", {})
     current_version = str(current.get("version") or "")
-    latest_version = fetch_latest_live_scmdb_version()
+    selected = select_latest_live_version(fetch_json(f"{BASE_URL}/versions.json"))
+    latest_version = selected["version"]
     print(f"current SCMDB version: {current_version or 'none'}")
     print(f"latest LIVE version:   {latest_version}")
     if is_live_version(current_version) and version_sort_key(current_version) > version_sort_key(latest_version):
@@ -481,10 +483,12 @@ def refresh(force: bool) -> bool:
     except RuntimeError:
         print("Mission/item-stat schema is missing or outdated; rebuilding the selected LIVE snapshot.")
         force = True
-    if current_version == latest_version and not force:
+    etags = (current.get("sourcePolicy") or {}).get("etags") if current_version == latest_version and not force else None
+    built = build_live_index(selected, etags=etags)
+    if built is None:
         report_products(current, current)
         if not any(PUBLIC_RECORD_FIELDS_TO_REMOVE.intersection(r) for r in current["records"]):
-            print("SCMDB version unchanged; keeping existing data cache.")
+            print("All three SCMDB sources unchanged; keeping existing data cache.")
             return False
         with tempfile.TemporaryDirectory(prefix="gvy-compact-") as directory:
             target = DATA_DIR / "blueprint-index.json"
@@ -515,16 +519,8 @@ def refresh(force: bool) -> bool:
         copy_if_exists(DATA_DIR / "local-polish-names.json", local_names)
 
         validate_flowcld_calibration(flowcld)
-        run(
-            [
-                sys.executable,
-                "scripts/build_data.py",
-                "--out",
-                str(index_path),
-                "--version",
-                latest_version,
-            ]
-        )
+        write_json_compact(index_path, built)
+        del built
         translate_args = [
             sys.executable,
             "scripts/translate_index_google.py",

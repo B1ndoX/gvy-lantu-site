@@ -187,6 +187,11 @@ def validate_requirements(value: dict, locations: dict) -> None:
             raise RuntimeError("invalid mission board ID")
         if "kind" in board and not isinstance(board["kind"], str):
             raise RuntimeError("invalid mission board kind")
+        if "hallGuide" in board:
+            ref = board["hallGuide"]
+            if (board.get("kind") != "career" or value.get("acceptLocations") or not isinstance(ref, str)
+                    or (locations.get(ref) or {}).get("type") != "Planet"):
+                raise RuntimeError("invalid guild hall guide reference")
         if "reach" in board and (not isinstance(board["reach"], dict) or not isinstance(board["reach"].get("name"), str)):
             raise RuntimeError("invalid mission board reach")
     for field in BOOLEAN_FIELDS:

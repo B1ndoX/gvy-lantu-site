@@ -6,6 +6,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -120,6 +121,59 @@ class MissionRewardTests(unittest.TestCase):
         index["missionRewards"]["missions"].pop("one")
         with self.assertRaisesRegex(RuntimeError, "reference is missing"):
             validate_mission_rewards(index)
+
+    def test_hall_guide_follows_live_identity_not_contract_title_or_destination(self):
+        data = self.data()
+        data["version"] = "5.0.1-live.42"
+        planet = {"name": "Nyx I", "guid": "2a8a3554-b2f2-489d-a50c-5adff46cbf1b", "navIcon": "Planet"}
+        data["regions"] = {"Nyx": {"system": "Nyx", "locations": [planet]}}
+        data["boardPools"] = {"new": {"kind": "career", "terminals": [{"label": "New Desk"}]}}
+        first, second = data["contracts"]
+        for contract in (first, second):
+            contract.update(board={"id": "new", "reach": "Global"}, parentId=None)
+        first.pop("availableSystems")
+        second["systems"] = ["Nyx"]
+        first["locations"] = ["end"]
+        data["locationPools"] = {"end": {"name": "Target site", "system": "Pyro"}}
+
+        def requirements():
+            return build_mission_rewards(data)["missions"]["one"]["requirements"]
+
+        req = requirements()
+        self.assertNotIn("acceptLocations", req)
+        self.assertEqual(req["board"]["hallGuide"], planet["guid"])
+        self.assertEqual(req["missionLocations"], ["end"])
+        with patch.dict(second, {"systems": ["Pyro", "Nyx"], "blueprintRewards": []}):
+            self.assertNotIn("hallGuide", requirements()["board"])
+        with patch.dict(second, {"prerequisites": {"tagSearchLocations": [{"planet": "Other"}]}}):
+            self.assertNotIn("hallGuide", requirements()["board"])
+        with patch.dict(second, {"prerequisites": {"location": [{"name": "Station", "guid": "station"}]}}):
+            explicit = build_mission_rewards(data)["missions"]["two"]["requirements"]
+            self.assertNotIn("hallGuide", explicit["board"])
+            self.assertEqual(explicit["acceptLocations"], ["station"])
+        first["prerequisites"] = {"locality": [{"name": "Nyx"}]}
+        self.assertIn("hallGuide", requirements()["board"])
+        for field, value in (("systems", ["Pyro"]), ("availableSystems", ["Nyx", "Stanton"]),
+                             ("prerequisites", {"locality": [{"name": "Other"}]}),
+                             ("prerequisites", {"locationProperty": {"resolvedLocations": None}}),
+                             ("prerequisites", {"location": [{"name": "Station", "guid": "station"}]}),
+                             ("parentId", "two")):
+            with self.subTest(field=field, value=value), patch.dict(first, {field: value}):
+                self.assertNotIn("hallGuide", requirements()["board"])
+        for field, value in (("guid", "replacement"), ("name", "Nyx II"), ("navIcon", "Star")):
+            with self.subTest(field=field), patch.dict(planet, {field: value}):
+                self.assertNotIn("hallGuide", requirements()["board"])
+        rewards = build_mission_rewards(data)
+        sources, _ = build_source_maps(data)
+        index = {"version": data["version"], "missionRewards": rewards, "records": [{"sources": sources["bp"]}]}
+        validate_mission_rewards(index)
+        rewards["missions"]["one"]["requirements"]["board"]["hallGuide"] = "end"
+        with self.assertRaisesRegex(RuntimeError, "guild hall guide"):
+            validate_mission_rewards(index)
+        for version in ("5.1.0-live.1", "5.0.0-ptu.42", "5.0.0-preview-live.1"):
+            data["version"] = version
+            self.assertNotIn("hallGuide", requirements()["board"])
+            self.assertEqual(requirements()["board"]["name"], "New Desk")
 
     def test_rejects_duplicate_or_missing_contract_ids(self):
         for value in ("", "one"):

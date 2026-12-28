@@ -19,6 +19,37 @@ import refresh_blueprint_data as rb
 
 
 class RefreshValidationTests(unittest.TestCase):
+    def test_refresh_uses_validators_only_for_unchanged_live_and_localization(self):
+        index = self.valid_index()
+        etags = {"tasks.json": '"old"'}
+        index["sourcePolicy"] = {"schemaVersion": 1, "etags": etags}
+        same = {"version": index["version"], "file": "tasks.json"}
+        new = {"version": "5.1.0-live.42", "file": "next.json"}
+        with (patch.object(rb, "load_json", return_value=index),
+              patch.object(rb, "fetch_json") as manifest,
+              patch.object(rb, "localization_for_refresh") as names,
+              patch.object(rb, "build_live_index") as build,
+              patch.object(rb, "report_products"),
+              patch.object(rb, "backup_current_data") as backup,
+              patch.object(rb, "replace_if_exists") as replace):
+            for selected, changed, force, expected in [
+                (same, False, False, etags), (new, False, False, None),
+                (same, True, False, None), (same, False, True, None),
+            ]:
+                manifest.return_value = [selected]
+                names.return_value = (None, changed)
+                build.side_effect = TimeoutError
+                with self.assertRaises(TimeoutError):
+                    rb.refresh(force)
+                build.assert_called_with(selected, etags=expected)
+            manifest.return_value = [same]
+            build.side_effect = None
+            build.return_value = None
+            self.assertFalse(rb.refresh(False))
+            build.assert_called_with(same, etags=etags)
+            backup.assert_not_called()
+            replace.assert_not_called()
+
     def test_translation_interruption_keeps_complete_cache_and_index(self):
         from translate_index_google import save_json
         for compact in (False, True):
@@ -142,10 +173,12 @@ class RefreshValidationTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 validate_index(self.write_index(payload), payload["version"])
 
-    def test_only_timestamp_is_ignored(self):
+    def test_timestamp_and_http_validators_are_not_gameplay_changes(self):
         from refresh_blueprint_data import same_blueprint_content
         old = self.valid_index()
         new = self.valid_index()
+        old["sourcePolicy"] = {"schemaVersion": 1}
+        new["sourcePolicy"] = {"schemaVersion": 1, "etags": {"merged.json": '"new"'}}
         new["dataUpdatedAt"] = "2026-12-14T00:00:00Z"
         self.assertTrue(same_blueprint_content(new, old))
         new["records"][0]["tiers"][0]["slots"][0]["options"][0]["quantity"] = 2
@@ -204,6 +237,11 @@ class RefreshValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "mobiGlas visibility"):
             validate_mission_coverage(snapshot({"board": {"id": "b", "kind": "career"}}), previous)
         validate_mission_coverage(snapshot({"board": {"id": "b", "kind": "notice"}, "hideInMobiGlas": True}), previous)
+        previous = snapshot({"board": None, "parentId": None, "hideInMobiGlas": False})
+        with self.assertRaisesRegex(RuntimeError, "parent checks"):
+            validate_mission_coverage(snapshot({"board": None, "hideInMobiGlas": False}), previous)
+        with self.assertRaisesRegex(RuntimeError, "board checks"):
+            validate_mission_coverage(snapshot({"parentId": None, "hideInMobiGlas": False}), previous)
 
     def test_rejects_missing_update_timestamp(self) -> None:
         payload = self.valid_index()

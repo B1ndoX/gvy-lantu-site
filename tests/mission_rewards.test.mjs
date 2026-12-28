@@ -144,6 +144,7 @@ test("each mission renders only its explicit pools as one draw per pool, not all
     stats: {}, sources: [{ poolId, missions: [mission] }],
   }));
   api.state.records = [...records(17, "easy", nyx), ...records(7, "hard", nyx), ...records(3, "unrelated", pyro)];
+  api.state.selectedId = "hard-3";
   api.initMissionRewards();
   const html = api.renderMissionPools([{ id: "easy", chance: 1, trigger: "complete" },
     { id: "hard", chance: 0.5, trigger: "complete" }]);
@@ -154,6 +155,8 @@ test("each mission renders only its explicit pools as one draw per pool, not all
   assert.match(html, /完成任务 · 池触发概率 100%/);
   assert.match(html, /池触发概率 50%/);
   assert.equal((html.match(/data-mission-blueprint=/g) || []).length, 24);
+  assert.equal((html.match(/aria-current="true"/g) || []).length, 1);
+  assert.match(html, /data-mission-blueprint="hard-3" aria-current="true"/);
   assert.doesNotMatch(html, /unrelated|范围未确认|单张掉率|1\/17/);
   assert.match(api.renderMissionPools([{ id: "easy" }]), /池触发概率未注明/);
   assert.doesNotMatch(api.renderMissionPools([{ id: "missing" }]), /0 选 1/);
@@ -259,6 +262,30 @@ test("direct and grouped item rewards preserve quantities and ownership conditio
   assert.match(api.renderMissionItems([]), /暂无已记录/);
 });
 
+test("current reward returns to the existing detail without replacing the current search or filters", () => {
+  let closeCount = 0;
+  let onClick;
+  const dialog = {
+    addEventListener(name, listener) { if (name === "click") onClick = listener; },
+    showModal() {}, close() { closeCount++; },
+  };
+  let mounted = false;
+  const api = app({
+    querySelector: selector => selector === ".mission-dialog" ? (mounted ? dialog : null) : {},
+    querySelectorAll: () => [],
+    body: { style: {}, insertAdjacentHTML() { mounted = true; } },
+  });
+  const record = { id: "selected" };
+  Object.assign(api.state, { selectedId: record.id, records: [record], filtered: [record], query: "TS", favoritesOnly: true });
+  api.state.missions.set("mission", { title: "A", systems: ["Nyx"] });
+  api.state.data.missionRewards.missions.mission = { pools: [], items: [] };
+  api.openMissionInfo("mission", {});
+  onClick({ target: { closest: selector => selector === "[data-mission-blueprint]" ? { dataset: { missionBlueprint: record.id } } : null } });
+  assert.equal(closeCount, 1);
+  assert.equal(api.state.query, "TS");
+  assert.equal(api.state.favoritesOnly, true);
+});
+
 test("mission dialog explains independent draws without hiding verified pools as unconfirmed", () => {
   let html = "";
   let shown = false;
@@ -272,7 +299,8 @@ test("mission dialog explains independent draws without hiding verified pools as
   api.state.data.missionRewards.missions.mission = { pools: [{ id: "first" }, { id: "second" }], items: [] };
   api.openMissionInfo("mission");
   assert.equal(shown, true);
-  assert.match(html, /<h2 id="missionDialogTitle">Same&lt;script&gt;<\/h2>/);
+  assert.match(html, /<h2 id="missionDialogTitle" tabindex="-1" autofocus>Same&lt;script&gt;<\/h2>/);
+  assert.doesNotMatch(html, /<button[^>]*autofocus/);
   assert.doesNotMatch(html, /\[蓝图\]/);
   assert.match(html, /本任务含 2 个蓝图奖励池/);
   assert.match(html, /各池独立按对应条件及触发概率发放 1 张蓝图/);
@@ -408,7 +436,7 @@ test("requirements keep optional entry points, distinct locations, false flags a
   assert.match(html, /非一次性任务/);
   assert.match(html, /45 分钟/);
   assert.match(html, /派罗区域 A/);
-  assert.match(html, /任务候选地点（非接取保证）/);
+  assert.match(html, /任务执行候选地点/);
   assert.match(html, /死局空间站 · 派罗/);
   assert.match(api.renderMissionRequirements(null), /接取条件未记录/);
 });
@@ -417,7 +445,7 @@ test("mission links contain only contract identity and labels keep unknown flags
   const api = app();
   assert.equal(api.shareUrl({mission: "a&b"}), "https://example.test/#mission=a%26b");
   assert.equal(api.renderMissionTags({}, {}), "");
-  const html = api.renderMissionTags({missionType:"Mercenary"}, {illegal:true, canBeShared:false, board:{kind:"career",name:"Contracts"}});
+  const html = api.renderMissionTags({missionType:"Mercenary"}, {illegal:true, canBeShared:false, hideInMobiGlas:true, board:{kind:"career",name:"Contracts"}});
   assert.match(html, /雇佣兵.*非法任务.*公会面板.*不可共享/);
   assert.doesNotMatch(html, /<button/);
 });
@@ -434,14 +462,15 @@ test("the same region and mission destinations share a list only on a complete m
   assert.equal(api.renderMissionPlaces(req).match(/<li>/g).length, 2);
 });
 
-test("mission access displays both organizations, a single exact rank, and no invented board access", () => {
+test("mission access keeps the terminal and reputation without claiming wrist exclusivity", () => {
   const api = app();
   const rank = {name:"Neutral",nameZh:"中立",minReputation:0,owners:[{name:"安保公司"}]};
   const req = {board:{kind:"career",name:"公会合约"},hideInMobiGlas:false,minStanding:rank,maxStanding:rank,
     additionalStandings:[{owner:{name:"独立公会"},minStanding:{name:"新秀"},maxStanding:{name:null,minReputation:800}}],
     descriptionZh:"<script>[目标]"};
   const html = api.renderMissionRequirements(req);
-  assert.match(html, /「公会合约」终端。手环接取未确认/);
+  assert.match(html, /接取地点.*公会大厅.*接取终端.*公会合约/);
+  assert.doesNotMatch(html, /接取方式|手环/);
   assert.match(html, /<summary>声望明细<\/summary>/);
   assert.equal(html.match(/中立/g).length,1);
   assert.doesNotMatch(html, /mobiGlas|<script>/);
@@ -450,43 +479,119 @@ test("mission access displays both organizations, a single exact rank, and no in
   assert.match(html, /&lt;script&gt;<span class="mission-placeholder">\[目标\]/);
 });
 
-test("sources and dialogs use contract-specific channels, with no inferred terminals or pickup sites", () => {
+test("pickup badges use the contract board and distinguish absent data from explicit nulls", () => {
   const api = app();
   const missions = api.state.data.missionRewards.missions;
-  const standard = {board:null, parentId:null, hideInMobiGlas:false};
   const board = {id:"new", kind:"career", name:"<Guild>", reach:{name:"Global"}};
   const cases = [
-    [{...standard,board,hideInMobiGlas:true}, "公会面板", "手环（mobiGlas）不显示"],
-    [{...standard,board}, "公会面板", "手环接取未确认"],
-    [{board}, "公会面板", "手环接取未确认"],
-    [{board:{id:"n",kind:"notice"}}, "个人合约板", "当地的个人合约板"],
-    [{...standard,board:{id:"b",kind:"unknown"}}, "面板待确认", "类型未确认"],
-    [{...standard,board:{id:"missing"}}, "面板待确认", "类型未确认"],
-    [standard, "手环查找", "不保证当前可接"],
-    [{...standard,parentId:"p"}, "子任务", "先查看主任务"],
-    [{...standard,hideInMobiGlas:true}, "渠道待确认", "不显示"],
-    [{hideInMobiGlas:false}, "渠道待确认", "接取方式未注明"],
-    [{board:null,parentId:null}, "渠道待确认", "接取方式未注明"],
+    {board,hideInMobiGlas:true}, {board,hideInMobiGlas:false}, {board},
+    {board:{id:"n",kind:"notice"},hideInMobiGlas:true},
+    {board:{id:"b",kind:"unknown"},hideInMobiGlas:true},
+    {board:{id:"missing"}}, {board:null, parentId:null, hideInMobiGlas:false},
+    {parentId:"p",board:null,hideInMobiGlas:false}, {hideInMobiGlas:true}, {hideInMobiGlas:false}, {},
+    {board:null,parentId:null}, {board:null,parentId:null,hideInMobiGlas:true},
+    {board:null,hideInMobiGlas:false}, {parentId:null,hideInMobiGlas:false},
+    {board:{id:"future",kind:"future"},parentId:null,hideInMobiGlas:false},
   ];
-  const sources = cases.map(([req,label,description],i) => {
+  api.state.missions.set("p",{title:"主合同"});
+  const sources = cases.map((req,i) => {
     const id = String(i);
     missions[id] = {requirements:req,pools:[{id:"p",trigger:"complete",chance:1}],items:[]};
     const source = {id, title:"Same", systems:["Nyx"], missionType:"Mercenary"};
     const html = api.renderMissionRequirements(req);
-    assert.ok(api.renderMissionTags(source,req).includes(label));
-    assert.ok(html.includes(description));
-    assert.doesNotMatch(html, /<Guild>|Nyx I|全球|手环可接|双渠道/);
-    if (req.board === board) assert.match(html, /&lt;Guild&gt;.*未注明具体站点/);
+    const tags = api.renderMissionTags(source,req);
+    assert.equal(tags.includes("公会面板"), i<3);
+    assert.equal(tags.includes("个人合约板"), i===3);
+    assert.equal(tags.includes("手环接取"), i===6);
+    assert.equal(tags.includes("子任务"), i===7);
+    assert.equal(html.includes("接取终端"), i<3);
+    assert.doesNotMatch(html, /手环|接取方式|关联终端/);
+    assert.doesNotMatch(html+tags, /<Guild>|Nyx I|全球|手环查找|不保证|未确认|未注明具体站点/);
+    if (i===0) assert.match(html, /公会大厅.*&lt;Guild&gt;.*任务范围.*全星球/);
+    if (req.parentId) assert.match(html, /主任务.*主合同/);
     return source;
   });
   const html = api.renderSources({sources:[{missions:sources}]});
-  assert.doesNotMatch(html,/data-source-variants=/);
-  const labels = [...html.matchAll(/class="source-channel [^"]+">· ([^<]+)</g)].map(m=>m[1]);
-  assert.deepEqual(labels,cases.map(([,label]) => label));
+  assert.doesNotMatch(html,/data-source-variants=|手环/);
+  assert.equal(html.match(/class="source-channel /g).length,4);
+  assert.match(html,/data-mission-id="0"[^]*?公会面板/);
   api.state.data.missionRewards.locations = {a:{name:"Station"}};
-  const places = api.renderMissionRequirements({board,acceptLocations:["a"]});
-  assert.match(places,/接取位置.*Station/);
-  assert.doesNotMatch(places,/未注明具体站点/);
+  assert.match(api.renderMissionRequirements({board,acceptLocations:["a"]}), /接取地点.*Station/);
+});
+
+test("a guild guide is not a pickup restriction; explicit locations and new snapshots take priority", () => {
+  const api = app();
+  const data = api.state.data;
+  data.version = data.missionRewards.version = "8.2.1-live.1";
+  data.missionRewards.locations = {
+    body:{type:"Planet",name:"Nova II",nameZh:"新星 II",system:"Nova"},
+    end:{name:"Target site"}, station:{name:"Station"}, gate:{name:"Gate"}, port:{name:"Port"},
+  };
+  const board = {kind:"career",nameZh:"运输合约",hallGuide:"body"};
+  const req = {board,issuer:{name:"<Fleet>"},missionLocations:["end"],regions:[{name:"Nova",locations:["body"]}]};
+  const render = () => api.renderMissionRequirements(req);
+  for (const [name,label] of [["Global","全星球 · 各公会大厅均可接取"],["Local","本地限定"],
+                              ["Regional","区域限定"],["Intra-System","星系范围"],["Other","其他范围"]]) {
+    board.reach = {name, nameZh:name === "Other" ? "其他范围" : ""};
+    const html = render();
+    assert.match(html,/接取地点.*新星 II（Nova II）地表公会大厅.*接取终端.*运输合约.*→ &lt;Fleet&gt;.*任务范围/);
+    assert.ok(html.includes(label));
+    assert.equal(html.includes("各公会大厅均可接取"),name === "Global");
+    assert.doesNotMatch(html,/接取区域|手环|<Fleet>/);
+    assert.match(html,/区域覆盖地点[^]*任务执行候选地点[^]*Target site/);
+  }
+  board.reach = {name:"Global"};
+  req.acceptLocations = ["station"];
+  assert.match(render(),/接取地点.*Station.*接取终端/);
+  assert.doesNotMatch(render(),/公会大厅/);
+  req.acceptLocations.push("gate", "port");
+  assert.match(render(),/3 处位置限制[^]*接取位置条件[^]*Station.*Gate.*Port/);
+  delete req.acceptLocations;
+  data.version = "8.3.0-live.2";
+  assert.doesNotMatch(render(),/地表公会大厅|各公会大厅均可接取/);
+  delete board.reach;
+  assert.doesNotMatch(render(),/任务范围/);
+});
+
+test("new contracts follow the board across systems without inventing a fixed pickup location", () => {
+  const api = app();
+  const req = {board:{kind:"career",id:"new-guild",nameZh:"新公会合约"},parentId:null,
+    hideInMobiGlas:true,illegal:false,canBeShared:true};
+  const mission = {id:"new-contract", title:"New", systems:[], missionType:"Mercenary"};
+  const record = {id:"new-blueprint",name:"New",category:{id:"other",label:"其他"},stats:{},
+    sources:[{poolId:"pool",missions:[mission]}]};
+  api.state.data.missionRewards.missions[mission.id] = {requirements:req,pools:[]};
+  assert.equal(api.missionSystemLabels(mission),"");
+  assert.doesNotMatch(api.recordSearchText(record), /星系未注明|尼克斯/);
+  assert.match(api.renderSources(record), /<small>· <span class="source-mission-type">雇佣兵<\/span>.*公会面板/);
+  assert.doesNotMatch(api.renderSources(record), /星系未注明|尼克斯|<b><\/b>|·\s*·/);
+  assert.match(api.renderMissionRequirements(req), /公会大厅.*接取终端.*新公会合约/);
+  assert.match(api.renderMissionTags(mission,req), /合法任务.*公会面板.*可共享/);
+  mission.systems = ["Pyro","New System"];
+  assert.match(api.renderSources(record), /派罗 \(Pyro\) \/ New System.*公会面板/);
+  assert.match(api.recordSearchText(record), /派罗/);
+  req.board = null;
+  req.hideInMobiGlas = false;
+  mission.systems = [];
+  assert.match(api.renderMissionTags(mission,req), /合法任务.*tag-wrist">手环接取<\/span>.*可共享/);
+  assert.doesNotMatch(api.renderMissionRequirements(req)+api.renderSources(record), /公会面板|新公会|手环|接取方式/);
+  assert.match(api.renderSources(record), /星系未注明/);
+});
+
+test("cross-system regions use verified star names in the summary and expanded list", () => {
+  const api = app();
+  const locations = api.state.data.missionRewards.locations = {
+    a:{type:"Star",name:"Stanton",system:"Stanton",nameZh:"斯坦顿",systemZh:"斯坦顿"},
+    b:{type:"Star",name:"Nyx",system:"Nyx",nameZh:"尼克斯",systemZh:"尼克斯"},
+  };
+  const req = {regions:[{name:"StantonAndNyx",locations:["a","b"]}],missionLocations:["a","b"]};
+  const html = api.renderMissionRequirements(req);
+  assert.equal(html.match(/斯坦顿 \/ 尼克斯/g).length,2);
+  assert.doesNotMatch(html,/StantonAndNyx|斯坦顿 · 斯坦顿|尼克斯 · 尼克斯/);
+  locations.b.type = "Station";
+  assert.doesNotMatch(api.renderMissionRequirements(req), /斯坦顿 \/ 尼克斯|StantonAndNyx/);
+  req.regions[0].nameZh = "本地名称";
+  assert.match(api.renderMissionRequirements(req), /本地名称/);
 });
 
 test("base stats preserve exact units and escape labels, while dismantling includes items", () => {
