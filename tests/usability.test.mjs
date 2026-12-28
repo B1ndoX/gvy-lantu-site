@@ -11,7 +11,7 @@ function app() {
   runInNewContext(`${source}\nglobalThis.api = {state, prepareRecord, missionVariantKey, groupSourceMissions,
     recordMissions, initMissionRewards, renderSources, filterShareUrl, parseSharedFilters, normalizeFilterSelection,
     recordMatchesFilters, blueprintShareUrl, hasDismantleOutputs, craftPlanText, planMaterialQuantity, renderPlanBody,
-    materialSlot, getAllMaterials, renderDismantle};`, context);
+    materialSlot, getAllMaterials, renderDismantle, planTotals, renderMissionTags};`, context);
   context.api.state.data = data;
   context.api.state.records = data.records.map(context.api.prepareRecord);
   return context.api;
@@ -179,6 +179,30 @@ test("every real source keeps its exact task IDs, raw data, search and reward re
   const sourceMissionIds = new Set(data.records.flatMap(record =>
     (record.sources || []).flatMap(source => (source.missions || []).map(mission => mission.id))).filter(Boolean));
   assert.deepEqual([...api.state.missions.keys()].sort(), [...sourceMissionIds].sort());
+});
+
+test("every imported recipe and mission uses its own current inputs, not a fixed ID list", () => {
+  const api = app();
+  api.initMissionRewards();
+  for (const [id, mission] of api.state.missions) {
+    const req = data.missionRewards.missions[id].requirements;
+    const tags = api.renderMissionTags(mission, req);
+    assert.equal(tags.includes("tag-board"), ["career","notice"].includes(req.board?.kind), id);
+    assert.equal(tags.includes("tag-wrist"), req.board === null && req.parentId === null && req.hideInMobiGlas === false, id);
+    assert.equal(tags.includes("tag-subtask"), Boolean(req.parentId), id);
+  }
+  for (const record of data.records) {
+    const tier = record.tiers[0];
+    const totals = api.planTotals([{recordId: record.id, quantity: 3}], [record]);
+    const key = item => JSON.stringify([item.kind, item.name, item.minQuality]);
+    const expected = new Map();
+    for (const slot of tier.slots) {
+      const item = slot.options[0];
+      expected.set(key(item), (expected.get(key(item)) || 0) + item.quantity * 3);
+    }
+    assert.equal(totals.seconds, (tier.craftTimeSeconds ?? 0) * 3, record.id);
+    assert.deepEqual(new Map(Array.from(totals.materials, item => [key(item), item.quantity])), expected, record.id);
+  }
 });
 
 test("copied plan matches displayed totals, units and separate quality minima without changing storage", () => {

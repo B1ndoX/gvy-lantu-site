@@ -7,20 +7,23 @@ import argparse
 import copy
 import json
 import math
+import re
 import sys
 import time
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from scmdb_versions import select_latest_live_version
+from scmdb_versions import is_live_version, select_latest_live_version
 from scmdb_item_stats import attach_item_stats
 from mission_requirements import build_requirements, validate_requirements
 
 
 BASE_URL = "https://scmdb.net/data"
 MISSION_REWARDS_SCHEMA = 3
+ENTITY_TAG = re.compile(r'(?:W/)?"[!#-~]{1,256}"')
 
 
 def load_json(path: Path) -> Any:
@@ -29,29 +32,35 @@ def load_json(path: Path) -> Any:
 
 
 def fetch_json(url: str, attempts: int = 3) -> Any:
+    data, _ = fetch_source(url, attempts)
+    return data
+
+
+def fetch_source(url: str, attempts: int = 3, etag: str = "") -> tuple[Any, str] | None:
+    """Return data with its own validator; only a conditional 304 means unchanged."""
+    headers = {"User-Agent": "GVY Lantu Site/1.0"}
+    if isinstance(etag, str) and ENTITY_TAG.fullmatch(etag):
+        headers["If-None-Match"] = etag
     for attempt in range(1, attempts + 1):
-        request = urllib.request.Request(url, headers={"User-Agent": "GVY Lantu Site/1.0"})
+        request = urllib.request.Request(url, headers=headers)
         try:
             with urllib.request.urlopen(request, timeout=45) as response:
                 body = response.read().decode("utf-8-sig")
                 if body.lstrip().startswith("<"):
                     raise RuntimeError(f"SCMDB returned HTML instead of JSON: {url}")
-                return json.loads(body)
-        except Exception:
+                tag = response.headers.get("ETag", "")
+                return json.loads(body), tag if ENTITY_TAG.fullmatch(tag) else ""
+        except Exception as error:
+            if isinstance(error, urllib.error.HTTPError):
+                error.close()
+                if "If-None-Match" in headers and error.code == 304:
+                    return None
             if attempt == attempts:
                 raise
             wait_seconds = attempt * 2
             print(f"SCMDB request failed; retrying in {wait_seconds}s ({attempt}/{attempts})", file=sys.stderr)
             time.sleep(wait_seconds)
     raise RuntimeError("SCMDB request retries were exhausted")
-
-
-def read_source(cache_dir: Path | None, filename: str, url: str) -> Any:
-    if cache_dir:
-        cached = cache_dir / filename
-        if cached.exists():
-            return load_json(cached)
-    return fetch_json(url)
 
 
 def clean(value: Any, fallback: str = "") -> str:
@@ -300,10 +309,47 @@ def validate_item_rewards(items: Any) -> None:
                 raise RuntimeError("invalid mission item reward name/amount")
 
 
+def guild_hall_guide(data: dict) -> dict | None:
+    """RSI describes a hall network, not a contract-specific pickup restriction."""
+    version = data.get("version") or ""
+    if not is_live_version(version):
+        return None
+    guides = load_json(Path(__file__).resolve().parents[1] / "data/guild-hall-guides.json")
+    series = re.match(r"^(\d+\.\d+)(?:\D|$)", version)
+    guide = guides.get(series[1]) if series else None
+    if not guide:
+        return None
+    region = (data.get("regions") or {}).get(guide["system"]) or {}
+    matches = [p for p in region.get("locations") or [] if p.get("guid") == guide["guid"]]
+    if (region.get("system") != guide["system"] or len(matches) != 1
+            or matches[0].get("name") != guide["planet"] or matches[0].get("navIcon") != "Planet"):
+        return None
+    # A new board network can appear within a LIVE series. Include non-blueprint contracts.
+    pools = data.get("boardPools") or {}
+    for contract in data.get("contracts") or []:
+        board = contract.get("board") or {}
+        if (pools.get(board.get("id")) or {}).get("kind") != "career":
+            continue
+        for field in ("systems", "availableSystems"):
+            if any(system != guide["system"] for system in contract.get(field) or []):
+                return None
+        prerequisites = contract.get("prerequisites") or {}
+        if any(area.get("name") != guide["system"] for area in prerequisites.get("locality") or []):
+            return None
+        for places in (prerequisites.get("location"), prerequisites.get("tagSearchLocations"),
+                       (prerequisites.get("locationProperty") or {}).get("resolvedLocations")):
+            for place in places or []:
+                if (place.get("system") and place["system"] != guide["system"]
+                        or place.get("planet") and place["planet"] != guide["planet"]):
+                    return None
+    return guide
+
+
 def build_mission_rewards(mission_data: dict[str, Any]) -> dict[str, Any]:
     missions = {}
     systems = set()
     locations = {}
+    guide = guild_hall_guide(mission_data)
     for contract in mission_data.get("contracts") or []:
         rewards = contract.get("blueprintRewards") or []
         if not rewards:
@@ -317,12 +363,21 @@ def build_mission_rewards(mission_data: dict[str, Any]) -> dict[str, Any]:
             pool = (mission_data.get("blueprintPools") or {}).get(reward.get("blueprintPool"))
             if not pool or not pool.get("blueprints"):
                 raise RuntimeError("mission reward references a missing or empty blueprint pool")
+        req = build_requirements(contract, mission_data, locations)
+        board = req.get("board") or {}
+        prerequisites = contract.get("prerequisites") or {}
+        if (guide and board.get("kind") == "career" and board.get("name") and not req.get("parentId")
+                and not req.get("acceptLocations") and not req.get("additionalRestrictions")
+                and not prerequisites.get("locationProperty") and not prerequisites.get("tagSearchLocations")):
+            # Keep the guide separate from acceptLocations and the mission's own systems.
+            locations.setdefault(guide["guid"], {"name": guide["planet"], "system": guide["system"], "type": "Planet"})
+            board["hallGuide"] = guide["guid"]
         missions[mission_id] = {
             "pools": [{"id": reward["blueprintPool"], "chance": reward.get("chance"),
                        "trigger": clean(reward.get("trigger"), "complete")}
                       for reward in rewards if reward.get("blueprintPool")],
             "items": items,
-            "requirements": build_requirements(contract, mission_data, locations),
+            "requirements": req,
         }
         systems.update(mission_systems(contract))
     return {"schemaVersion": MISSION_REWARDS_SCHEMA, "version": mission_data.get("version"),
@@ -498,6 +553,43 @@ def build_index(mission_data: dict[str, Any], crafting: dict[str, Any], items_da
     return index
 
 
+def build_live_index(selected: dict[str, str], *, etags: dict[str, str] | None = None,
+                     cache_dir: Path | None = None) -> dict | None:
+    """Rebuild all three locked inputs together, including same-LIVE corrections."""
+    version = selected["version"]
+    filenames = (selected["file"], f"crafting_blueprints-{version}.json", f"crafting_items-{version}.json")
+    inputs = {}
+    validators = {}
+
+    def read(filename: str, previous: str = "") -> None:
+        if cache_dir and (cache_dir / filename).exists():
+            payload, tag = load_json(cache_dir / filename), ""
+        else:
+            result = fetch_source(f"{BASE_URL}/{filename}", etag=previous)
+            if result is None:
+                return
+            payload, tag = result
+        if not isinstance(payload, dict) or str(payload.get("version") or "").lower() != version.lower():
+            raise RuntimeError(f"SCMDB source version does not match the selected LIVE: {filename}")
+        inputs[filename] = payload
+        if tag:
+            validators[filename] = tag
+
+    for filename in filenames:
+        previous = etags.get(filename, "") if isinstance(etags, dict) and not inputs else ""
+        read(filename, previous)
+    if not inputs:
+        return None
+    # Only files that returned 304 before the first change still need their bodies.
+    for filename in filenames:
+        if filename not in inputs:
+            read(filename)
+    index = build_index(*(inputs[name] for name in filenames))
+    if validators:
+        index["sourcePolicy"]["etags"] = validators
+    return index
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build blueprint-site/data/blueprint-index.json")
     parser.add_argument("--cache-dir", type=Path, help="Directory containing cached SCMDB JSON files")
@@ -505,7 +597,8 @@ def main() -> int:
     parser.add_argument("--version", help="Exact SCMDB LIVE version selected by the refresh pipeline")
     args = parser.parse_args()
 
-    versions = read_source(args.cache_dir, "versions.json", f"{BASE_URL}/versions.json")
+    cached = args.cache_dir and args.cache_dir / "versions.json"
+    versions = load_json(cached) if cached and cached.exists() else fetch_json(f"{BASE_URL}/versions.json")
     if not versions:
         print("No SCMDB versions found", file=sys.stderr)
         return 1
@@ -522,15 +615,7 @@ def main() -> int:
     else:
         selected = select_latest_live_version(versions)
 
-    version = selected["version"]
-    merged_file = selected["file"]
-
-    mission_data = read_source(args.cache_dir, merged_file, f"{BASE_URL}/{merged_file}")
-    crafting = read_source(args.cache_dir, f"crafting_blueprints-{version}.json", f"{BASE_URL}/crafting_blueprints-{version}.json")
-    items = read_source(args.cache_dir, f"crafting_items-{version}.json", f"{BASE_URL}/crafting_items-{version}.json")
-    if any(str(payload.get("version") or "").lower() != version.lower() for payload in (mission_data, crafting, items)):
-        raise RuntimeError("SCMDB source versions do not match the selected LIVE")
-    index = build_index(mission_data, crafting, items)
+    index = build_live_index(selected, cache_dir=args.cache_dir)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as handle:

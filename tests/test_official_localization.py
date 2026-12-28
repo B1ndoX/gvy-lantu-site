@@ -15,6 +15,41 @@ import official_localization as loc
 
 
 class OfficialLocalizationTests(unittest.TestCase):
+    def test_mission_places_use_exact_keys_preserve_codes_and_reject_ambiguity(self):
+        labels = {
+            "nyx_socialstation_001": ("People's Service Station Alpha", "人民服务空间站 阿尔法"),
+            "asteroidcluster_3base_pyro_encounter_regiona_001": ("RAB-ALPHA", "远星站-阿尔法"),
+            "ab_mine_pyro_regionb_med_004": ("RMB-TEST", "远矿站-测试"),
+            "collector_station_01_name": ("Wikelo Emporium Dasi Station", "维科洛百货 达西空间站"),
+            "asteroidcluster_001": ("", "小行星群"),
+            "maps_amenities_clinic,p": ("", "诊所"),
+        }
+        entries = {k: {"domain": loc.domain(k), "english": v[0], "chinese": v[1]} for k,v in labels.items()}
+        self.assertEqual({v["domain"] for v in entries.values()}, {"mission-location"})
+        entries.update({"nyx": {"domain": "location", "english": "", "chinese": "尼克斯"},
+                        "nyxsystem": {"domain": "mission-label", "english": "", "chinese": "尼克斯星系"},
+                        "text_level_info_subtitle_levski": {"domain": "other", "english": "", "chinese": "列夫斯基"}})
+        names = loc.OfficialNames({"entries": entries})
+        for raw, expected in [("Nyx System", "尼克斯星系"), ("Cluster BGR-560", "小行星群 BGR-560"),
+                              ("RAB-ALPHA", "远星站-阿尔法 (RAB-ALPHA)"), ("PYAM-FARSTAT-1-2 Clinic", "PYAM-FARSTAT-1-2 诊所"),
+                              ("People's Service Station Alpha", "人民服务空间站 阿尔法")]:
+            self.assertEqual(names.mission_place({"name": raw})[0], expected)
+        self.assertEqual(names.mission_place({"name": "Levski", "type": "LandingZone", "system": "Nyx"})[0], "列夫斯基")
+        self.assertIsNone(names.mission_place({"name": "Levski", "type": "LandingZone", "system": "Pyro"}))
+        self.assertIsNone(names.mission_place({"name": "RAB-ALPH"}))
+        self.assertIsNone(names.resolve("RAB-ALPHA", "location"))
+        entries["other"] = {"domain": "mission-location", "english": "RAB-ALPHA", "chinese": "其他站"}
+        self.assertIsNone(loc.OfficialNames({"entries": entries}).mission_place({"name": "RAB-ALPHA"}))
+
+    def test_mission_location_aliases_must_agree_on_name_system_and_type(self):
+        rows = {str(n): {"name": "Site", "system": system, "type": kind}
+                for n,(system,kind) in enumerate([("Nyx","Star"), ("Nyx","Star"), ("Pyro","Star"), ("Nyx","Station")])}
+        rows["0"]["nameZh"] = "地点"
+        loc.OfficialNames({"entries": {}}).apply_index({"records": [], "missionRewards": {"locations": rows}})
+        self.assertEqual(rows["1"]["nameZh"], "地点")
+        self.assertNotIn("nameZh", rows["2"])
+        self.assertNotIn("nameZh", rows["3"])
+
     def test_untranslated_new_source_does_not_erase_verified_nested_labels(self):
         names = loc.OfficialNames({"entries": {}})
         mission = {"title": "Test", "titleZh": "测试"}
